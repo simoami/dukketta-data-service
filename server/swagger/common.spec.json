@@ -1,0 +1,421 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Data Service API",
+    "version": "1.0",
+    "description": "Service to manage db persisted models"
+  },
+  "host": "localhost",
+  "definitions": {
+    "Project": {
+      "type": "object",
+      "title": "Project",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "startPeriod": {
+          "type": "string",
+          "format": "date"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "usd",
+            "eur"
+          ]
+        },
+        "forecastYears": {
+          "type": "integer",
+          "default": 1
+        },
+        "fiscalStartMonth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "default": 1
+        },
+        "templateId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "name",
+        "userId"
+      ]
+    },
+    "ProjectTemplate": {
+      "type": "object",
+      "title": "ProjectTemplate",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "startPeriod": {
+          "type": "string",
+          "format": "date"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "usd",
+            "eur"
+          ]
+        },
+        "forecastYears": {
+          "type": "integer",
+          "default": 1
+        },
+        "fiscalStartMonth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "default": 1
+        },
+        "shared": {
+          "type": "boolean",
+          "default": false
+        },
+        "data": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "name",
+        "userId",
+        "data"
+      ]
+    },
+    "Entity": {
+      "type": "object",
+      "title": "Entity",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "name",
+        "projectId",
+        "userId"
+      ]
+    },
+    "Group": {
+      "type": "object",
+      "title": "Group",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "default": 0
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "name",
+        "projectId",
+        "entityId",
+        "userId"
+      ]
+    },
+    "Flow": {
+      "type": "object",
+      "title": "Flow",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "inflow",
+            "outflow",
+            "loan"
+          ]
+        },
+        "cashFlow": {
+          "type": "string",
+          "enum": [
+            "operating",
+            "investing",
+            "financing"
+          ]
+        },
+        "profitLoss": {
+          "type": "string",
+          "enum": [
+            "direct", "indirect", "taxes", "dividends", "none"
+          ]
+        },
+        "profitLossSubcategory": {
+          "type": "string"
+        },
+        "balanceSheet": {
+          "type": "string",
+          "enum": [
+            "assets", "liabilities", "equity"
+          ]
+        },
+        "balanceSheetSubcategory": {
+          "type": "string"
+        },
+        "startPeriod": {
+          "type": "string",
+          "format": "date"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "default": 0
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "pricing": {
+          "$ref": "#/definitions/FlowPricing"
+        },
+        "forecast": {
+          "$ref": "#/definitions/FlowForecast"
+        },
+        "seasonality": {
+          "$ref": "#/definitions/FlowSeasonality"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "name",
+        "projectId",
+        "entityId",
+        "groupId"
+      ]
+    },
+    "FlowPricing": {
+      "type": "object",
+      "title": "FlowPricing",
+      "properties": {
+        "cash": {
+          "type": "array",
+          "format": "float",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "recognition": {
+          "type": "array",
+          "format": "float",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "invoice": {
+          "type": "array",
+          "format": "float",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "FlowForecast": {
+      "type": "object",
+      "title": "FlowForecast",
+      "properties": {
+        "price": {
+          "type": "array",
+          "format": "float",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "quantity": {
+          "type": "array",
+          "format": "float",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "FlowSeasonality": {
+      "type": "array",
+      "title": "FlowSeasonality",
+      "format": "float",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      }
+    },
+    "CommonResponse": {
+      "type": "object",
+      "title": "CommonResponse",
+      "description": "Common body for all responses",
+      "properties": {
+        "txnId": {
+          "type": "string"
+        },
+        "datetime": {
+          "type": "string"
+        },
+        "statusCode": {
+          "type": "integer",
+          "default": 200
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

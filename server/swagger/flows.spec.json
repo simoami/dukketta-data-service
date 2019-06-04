@@ -1,0 +1,180 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Flow Service",
+    "version": "1.0",
+    "description": "Service to manage flows"
+  },
+  "host": "localhost",
+  "paths": {
+    "/v1/flows": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "flows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "./server/swagger/common.spec.json#/definitions/Flow"
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ]
+            }
+          }
+        },
+        "operationId": "getFlows",
+        "tags": [
+          "flows"
+        ]
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "flow": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Flow"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "operationId": "createFlow",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/v1/flows/{id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "flow": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Flow"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "summary": "",
+        "operationId": "getFlowById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "flows"
+        ]
+      },
+      "put": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "flow": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Flow"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "operationId": "updateFlowById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "flows"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "",
+            "schema": {
+              "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+            }
+          }
+        },
+        "operationId": "deleteFlowById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "flows"
+        ]
+      }
+    }
+  },
+  "basePath": "/api",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "tags": [
+    {
+      "name": "flows"
+    }
+  ]
+}

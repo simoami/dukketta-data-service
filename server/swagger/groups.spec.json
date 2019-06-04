@@ -1,0 +1,222 @@
+{
+  "swagger": "2.0",
+    "info": {
+    "title": "Group Service",
+      "version": "1.0",
+        "description": "Service to manage groups"
+  },
+  "host": "localhost",
+    "paths": {
+    "/v1/groups": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+              "schema": {
+              "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "groups": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "./server/swagger/common.spec.json#/definitions/Group"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                  }
+                ]
+            }
+          }
+        },
+        "operationId": "getGroups",
+          "tags": [
+            "groups"
+          ]
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "",
+              "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Group"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+                "type": "object"
+            }
+          }
+        },
+        "operationId": "createGroup",
+          "tags": [
+            "groups"
+          ]
+      }
+    },
+    "/v1/groups/{id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+              "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Group"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+                "type": "object"
+            }
+          }
+        },
+        "summary": "",
+          "operationId": "getGroupById",
+            "parameters": [
+              {
+                "in": "path",
+                "name": "id",
+                "type": "string",
+                "required": true
+              }
+            ],
+              "tags": [
+                "groups"
+              ]
+      },
+      "put": {
+        "responses": {
+          "200": {
+            "description": "",
+              "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Group"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+                "type": "object"
+            }
+          }
+        },
+        "operationId": "updateGroupById",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "id",
+              "type": "string",
+              "required": true
+            }
+          ],
+            "tags": [
+              "groups"
+            ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "",
+              "schema": {
+              "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+            }
+          }
+        },
+        "operationId": "deleteGroupById",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "id",
+              "type": "string",
+              "required": true
+            }
+          ],
+            "tags": [
+              "groups"
+            ]
+      }
+    },
+    "/v1/groups/{id}/flows": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "flows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "./server/swagger/common.spec.json#/definitions/Flow"
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "summary": "",
+        "operationId": "getGroupFlowsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "groups"
+        ]
+      }
+        
+    }
+  },
+  "basePath": "/api",
+    "schemes": [
+      "http"
+    ],
+      "consumes": [
+        "application/json"
+      ],
+        "produces": [
+          "application/json"
+        ],
+          "tags": [
+            {
+              "name": "groups"
+            }
+          ]
+}

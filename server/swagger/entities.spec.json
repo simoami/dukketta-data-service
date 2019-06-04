@@ -1,0 +1,180 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Entity Service",
+    "version": "1.0",
+    "description": "Service to manage entities"
+  },
+  "host": "localhost",
+  "paths": {
+    "/v1/entities": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "entities": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "./server/swagger/common.spec.json#/definitions/Entity"
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ]
+            }
+          }
+        },
+        "operationId": "getEntities",
+        "tags": [
+          "entities"
+        ]
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "entity": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Entity"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "operationId": "createEntity",
+        "tags": [
+          "entities"
+        ]
+      }
+    },
+    "/v1/entities/{id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "entity": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Entity"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "summary": "",
+        "operationId": "getEntityById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "entities"
+        ]
+      },
+      "put": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "entity": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Entity"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "operationId": "updateEntityById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "entities"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "",
+            "schema": {
+              "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+            }
+          }
+        },
+        "operationId": "deleteEntityById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "entities"
+        ]
+      }
+    }
+  },
+  "basePath": "/api",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "tags": [
+    {
+      "name": "entities"
+    }
+  ]
+}

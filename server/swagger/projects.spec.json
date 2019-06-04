@@ -1,0 +1,180 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Project Service",
+    "version": "1.0",
+    "description": "Service to manage projects"
+  },
+  "host": "localhost",
+  "paths": {
+    "/v1/projects": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "./server/swagger/common.spec.json#/definitions/Project"
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ]
+            }
+          }
+        },
+        "operationId": "getProjects",
+        "tags": [
+          "projects"
+        ]
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Project"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "operationId": "createProject",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/v1/projects/{id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Project"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "summary": "",
+        "operationId": "getProjectById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "projects"
+        ]
+      },
+      "put": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "$ref": "./server/swagger/common.spec.json#/definitions/Project"
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "operationId": "updateProjectById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "projects"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "",
+            "schema": {
+              "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+            }
+          }
+        },
+        "operationId": "deleteProjectById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "projects"
+        ]
+      }
+    }
+  },
+  "basePath": "/api",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "tags": [
+    {
+      "name": "projects"
+    }
+  ]
+}

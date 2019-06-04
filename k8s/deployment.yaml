@@ -1,0 +1,73 @@
+apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: __APPNAME__
+  labels:
+    app: __APPNAME__
+spec:
+  replicas: __REPLICA__
+  revisionHistoryLimit: 1
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: __APPNAME__
+        env: production
+        tier: backend
+#      annotations:
+#        pod.beta.kubernetes.io/init-containers: '[
+#          {
+#            "name": "init-auth",
+#            "image": "busybox",
+#            "imagePullPolicy": "IfNotPresent",
+#            "command": ["sh", "-c", "until nslookup auth; do echo waiting for auth service; sleep 2; done;"]
+#          }
+#        ]'
+    spec:
+      containers:
+      - name: __APPNAME__
+        image: __DOCKER_IMAGE__
+        envFrom:
+          - configMapRef:
+              name: service-config
+        env:
+        - name: NODE_ENV
+          value: production
+        # - name: PORT
+        #   value: "80"
+        ports:
+        - containerPort: 3000
+          protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 10
+          timeoutSeconds: 10
+        resources:
+          requests:
+            cpu: 120m
+            memory: 200Mi
+          limits:
+            cpu: 180m
+            memory: 280Mi
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: __APPNAME__
+  labels:
+    app: __APPNAME__
+  annotations:
+    ingress.kubernetes.io/target-proxy: https-target
+spec:
+  type: NodePort
+  sessionAffinity: None
+  selector:
+    app: __APPNAME__
+    tier: backend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000

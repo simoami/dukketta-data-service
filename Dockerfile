@@ -1,0 +1,42 @@
+FROM node:10-alpine
+
+# Global NPM dependencies
+RUN apk --no-cache add curl && npm install pm2 -g
+
+# Prepare workspace
+RUN mkdir -p /usr/src/app
+WORKDIR /usr/src/app
+
+ARG NODE_ENV
+ENV NODE_ENV ${NODE_ENV:-production}
+ARG HOST
+ENV HOST ${HOST:-0.0.0.0}
+ARG PORT
+ENV PORT ${PORT:-3000}
+ARG DB_HOST
+ENV DB_PORT ${MONGODB_PORT:-27017}
+ARG DB_DATABASE
+ENV DB_DATABASE ${MONGODB_DATABASE:-dukketta}
+ARG DB_USER
+ENV DB_USER ${MONGODB_USER:-dukketta-user}
+ARG DB_PASSWORD
+ENV DB_PASSWORD ${MONGODB_PASSWORD}
+ARG COMMIT_REF
+ARG BUILD_DATE
+ENV APP_COMMIT_REF=${COMMIT_REF}
+ENV APP_BUILD_DATE=${BUILD_DATE}
+
+# Downstream dependency install
+COPY package.json /usr/src/app/
+RUN yarn install
+
+COPY . /usr/src/app
+RUN chown -R node:node /usr/src/app/
+USER node
+
+# Expose ports needed to use Keymetrics.io
+EXPOSE 80 443 43554
+EXPOSE 3000
+
+#CMD ["node", "server/server.js"]
+CMD ["pm2-runtime", "start", "ecosystem.config.js"]
