@@ -1,7 +1,7 @@
 FROM node:10-alpine
 
 # Global NPM dependencies
-RUN apk --no-cache add curl && npm install pm2 -g
+RUN apk --no-cache add curl && yarn install pm2 -g
 
 # Prepare workspace
 RUN mkdir -p /usr/src/app
@@ -14,13 +14,13 @@ ENV HOST ${HOST:-0.0.0.0}
 ARG PORT
 ENV PORT ${PORT:-3000}
 ARG DB_HOST
-ENV DB_PORT ${MONGODB_PORT:-27017}
+ENV DB_PORT ${DB_PORT:-27017}
 ARG DB_DATABASE
-ENV DB_DATABASE ${MONGODB_DATABASE:-dukketta}
+ENV DB_DATABASE ${DB_DATABASE:-dukketta}
 ARG DB_USER
-ENV DB_USER ${MONGODB_USER:-dukketta-user}
+ENV DB_USER ${DB_USER:-dukketta-user}
 ARG DB_PASSWORD
-ENV DB_PASSWORD ${MONGODB_PASSWORD}
+ENV DB_PASSWORD ${DB_PASSWORD}
 ARG COMMIT_REF
 ARG BUILD_DATE
 ENV APP_COMMIT_REF=${COMMIT_REF}
@@ -28,7 +28,7 @@ ENV APP_BUILD_DATE=${BUILD_DATE}
 
 # Downstream dependency install
 COPY package.json /usr/src/app/
-RUN yarn install
+RUN yarn install --production=false
 
 COPY . /usr/src/app
 RUN chown -R node:node /usr/src/app/
