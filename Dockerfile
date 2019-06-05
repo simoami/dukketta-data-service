@@ -1,7 +1,7 @@
 FROM node:10-alpine
 
 # Global NPM dependencies
-RUN apk --no-cache add curl && yarn global install pm2
+RUN apk --no-cache add curl && yarn global add pm2
 
 # Prepare workspace
 RUN mkdir -p /usr/src/app
