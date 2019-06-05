@@ -7,16 +7,15 @@ import commonResponse from 'plugins/common-response';
 import openApiSpec from 'plugins/openapi-spec';
 import * as database from 'lib/database'
 
-function build(opts) {
+function build(opts = {}) {
 
   const fastify = Fastify(opts)
 
   /* PLUGIN */
-  fastify
-    // augment reply object with http error code methods. Sets recommended prod defaults.
-    .register(require('fastify-sensible'), { errorHandler: false })
-    .register(openApiSpec)
-    .register(commonResponse)
+  // augment reply object with http error code methods. Sets recommended prod defaults.
+  fastify.register(require('fastify-sensible'), { errorHandler: false })
+  if (opts.openApiSpec) fastify.register(opts.openApiSpec)
+  if (opts.commonResponse) fastify.register(opts.commonResponse)
 
   /* DECORATOR */
 
@@ -53,7 +52,9 @@ if (require.main === module) {
       level: 'info'
     },
     requestIdHeader: 'x-request-id',
-    genReqId: (req) => (req.headers['x-request-id'] || uuidv4())
+    genReqId: (req) => (req.headers['x-request-id'] || uuidv4()),
+    openApiSpec,
+    commonResponse
   })
 
   fastify.log.info('Setup database configuration')

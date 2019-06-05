@@ -5,7 +5,8 @@
   "license": "MIT",
   "scripts": {
     "build": "babel server -d build --copy-files",
-    "test": "tap test/test-*.js --node-arg=--require --node-arg=@babel/register --nyc-arg=--require --nyc-arg=@babel/register ",
+    "test:unit": "tap server/test/test-*.js --node-arg=--require --node-arg=@babel/register --nyc-arg=--require --nyc-arg=@babel/register",
+    "test": "eslint . && yarn test:unit",
     "dev": "yarn db:migrate && nodemon --exec yarn babel:node -- server",
     "babel:node": "./node_modules/.bin/babel-node",
     "start": "yarn babel:node -- server",
@@ -34,12 +35,13 @@
   },
   "devDependencies": {
     "@babel/cli": "^7.4.4",
+    "@babel/core": "^7.4.5",
     "@babel/node": "^7.4.5",
+    "@babel/plugin-proposal-class-properties": "^7.4.4",
     "@babel/preset-env": "^7.4.5",
     "@babel/register": "^7.4.4",
     "babel-eslint": "^10.0.1",
     "babel-plugin-module-resolver": "^3.2.0",
-    "babel-preset-stage-1": "^6.24.1",
     "eslint-config-prettier": "^4.3.0",
     "fastify-cli": "^1.0.0",
     "tap": "^12.5.3"
@@ -47,16 +49,21 @@
   "babel": {
     "presets": [
       [
-        "env",
+        "@babel/preset-env",
         {
           "targets": {
             "node": "current"
           }
         }
-      ],
-      "stage-1"
+      ]
     ],
     "plugins": [
+      [
+        "@babel/plugin-proposal-class-properties",
+        {
+          "loose": true
+        }
+      ],
       [
         "module-resolver",
         {
