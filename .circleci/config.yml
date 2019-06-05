@@ -36,7 +36,7 @@ jobs:
             echo 'export GOOGLE_COMPUTE_ZONE="us-east1-b"' >> $BASH_ENV
             echo 'export GOOGLE_PROJECT_ID="wide-hexagon-233522"' >> $BASH_ENV
             echo 'export REGISTRY_URL="us.gcr.io"' >> $BASH_ENV
-            echo 'export APP_NAME="dataservice"' >> $BASH_ENV
+            echo 'export APP_NAME="data-service"' >> $BASH_ENV
             echo 'export ORG_NAME="dukketta"' >> $BASH_ENV
             echo 'export REPO_NAME="$ORG_NAME/$APP_NAME"' >> $BASH_ENV
             echo 'export IMAGE_NAME="$REPO_NAME:$CIRCLE_BRANCH"' >> $BASH_ENV
