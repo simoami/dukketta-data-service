@@ -34,6 +34,8 @@ COPY . /usr/src/app
 RUN chown -R node:node /usr/src/app/
 USER node
 
+RUN yarn build
+
 # Expose ports needed to use Keymetrics.io
 EXPOSE 80 443 43554
 EXPOSE 3000
