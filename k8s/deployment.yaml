@@ -37,12 +37,12 @@ spec:
         # - name: PORT
         #   value: "80"
         ports:
-        - containerPort: 3000
+        - containerPort: 8080
           protocol: TCP
         livenessProbe:
           httpGet:
             path: /healthz
-            port: 3000
+            port: 8080
           initialDelaySeconds: 20
           timeoutSeconds: 20
         resources:
@@ -62,12 +62,10 @@ metadata:
   annotations:
     ingress.kubernetes.io/target-proxy: https-target
 spec:
-  type: NodePort
-  sessionAffinity: None
+  type: ClusterIP
   selector:
     app: __APPNAME__
     tier: backend
   ports:
     - name: http
-      port: 80
-      targetPort: 3000
+      port: 8080
