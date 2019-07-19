@@ -1,0 +1,190 @@
+/**
+ * API Flow Controller
+ * @module
+ */
+import config from 'config'
+import got from 'got'
+
+import { getIdentityFromRequest, getTenantFromRequest } from 'lib/common'
+import { requireAuth } from 'services/AuthService'
+import FlowService from 'services/FlowService'
+import ProjectService from 'services/ProjectService'
+import Errors from 'lib/errors'
+
+const reportingServiceConfig = config.get('services.reportingService')
+const projectService = new ProjectService()
+const flowService = new FlowService()
+
+/**
+ * Get amortization schedule
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the amortization schedule
+ */
+exports.getLoanAmortizationSchedule = async (req, rep) => {
+  const identity = await getIdentityFromRequest(req)
+  // const tenant = getTenantFromRequest(req)
+  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  const url = `${reportingServiceConfig.url}/reporting/amortizationSchedule`
+  const { body } = await got.post(url, {
+    json: true,
+    body: req.body,
+    headers: { 'x-request-id': req.id }
+  })
+  return {
+    amortization: body.data
+  }
+}
+
+/**
+ * Get the balance sheet report
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the report
+ */
+exports.getBalanceSheet = async (req, rep) => {
+  const identity = await getIdentityFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  const { modelType, id } = req.params
+  const { period, scope, minYears } = req.query
+  let containerData
+  let projectId
+  if (modelType === 'project') {
+    containerData = await getFlowContainersByProjectId(id, scope, tenant.id)
+    projectId = containerData.project.id
+  } else {
+    containerData = await getFlowContainerById(id, tenant.id)
+    projectId = containerData.project.id
+  }
+  const project = await projectService.getProject(projectId, tenant.id, identity)
+  // ACCESS CHECK
+  project.$requireAccess(identity, 'reports:view')
+
+  Object.assign(containerData, { minYears: minYears || 0 })
+  const url = `${reportingServiceConfig.url}/reporting/balanceSheet/${modelType}?period=${period}`
+  const { body } = await got.post(url, {
+    json: true,
+    body: containerData,
+    headers: { 'x-request-id': req.id }
+  })
+  return {
+    report: body.report
+  }
+}
+
+/**
+ * Get the profit & loss report
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the report
+ */
+exports.getProfitLoss = async (req, rep) => {
+  const identity = await getIdentityFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  const { modelType, id } = req.params
+  const { period, scope, minYears } = req.query
+  let containerData
+  let projectId
+  if (modelType === 'project') {
+    containerData = await getFlowContainersByProjectId(id, scope, tenant.id)
+    projectId = containerData.project.id
+  } else {
+    containerData = await getFlowContainerById(id, tenant.id)
+    projectId = containerData.project.id
+  }
+  const project = await projectService.getProject(projectId, tenant.id, identity)
+  // ACCESS CHECK
+  project.$requireAccess(identity, 'reports:view')
+
+  Object.assign(containerData, { minYears: minYears || 0 })
+  const url = `${reportingServiceConfig.url}/reporting/profitLoss/${modelType}?period=${period}`
+  const { body } = await got.post(url, {
+    json: true,
+    body: containerData,
+    headers: { 'x-request-id': req.id }
+  })
+  return {
+    report: body.report
+  }
+}
+
+/**
+ * Get the cash flow report
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the report
+ */
+exports.getCashFlow = async (req, rep) => {
+  const identity = await getIdentityFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  const { modelType, id } = req.params
+  const { period, scope, minYears } = req.query
+  let containerData
+  let projectId
+  if (modelType === 'project') {
+    containerData = await getFlowContainersByProjectId(id, scope, tenant.id)
+    projectId = containerData.project.id
+  } else {
+    containerData = await getFlowContainerById(id, tenant.id)
+    projectId = containerData.project.id
+  }
+  const project = await projectService.getProject(projectId, tenant.id, identity)
+  // ACCESS CHECK
+  project.$requireAccess(identity, 'reports:view')
+
+  Object.assign(containerData, { minYears: minYears || 0 })
+  const url = `${reportingServiceConfig.url}/reporting/cashFlow/${modelType}?period=${period}`
+  const { body } = await got.post(url, {
+    json: true,
+    body: containerData,
+    headers: { 'x-request-id': req.id }
+  })
+  return {
+    report: body.report
+  }
+}
+
+async function getFlowContainerById(id, accountId) {
+  const flow = await flowService
+    .findById(id)
+    .withTenant(accountId)
+    .include(['group', 'entity', 'project'])
+  return {
+    project: flow.project,
+    flow: flow
+  }
+}
+
+async function getFlowContainersByProjectId(id, scope, accountId) {
+  const project = await projectService.findById(id).withTenant(accountId)
+  const criteria = [
+    {
+      name: 'projectId',
+      value: id
+    },
+    {
+      name: 'disabled',
+      value: false
+    }
+  ]
+  if (scope) {
+    criteria.push({ name: 'entityId', value: scope })
+  }
+  const flows = await flowService
+    .findByCriteria(criteria)
+    .withTenant(accountId)
+    .where('disabled', false)
+    .include(['entity', 'group]'])
+
+  return {
+    project,
+    flows
+  }
+}

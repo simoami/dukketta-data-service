@@ -1,8 +1,6 @@
-const fastifyPlugin = require('fastify-plugin');
-
+const fastifyPlugin = require('fastify-plugin')
 
 function commonWrapper(req, rep, payload) {
-
   if (!payload || typeof payload != 'object') {
     return payload
   }
@@ -11,15 +9,17 @@ function commonWrapper(req, rep, payload) {
   const datetime = new Date().toISOString()
   const statusCode = rep.res.statusCode || 200
 
-  return Object.assign({
-    txnId,
-    datetime,
-    statusCode
-  }, payload)
+  return Object.assign(
+    {
+      txnId,
+      datetime,
+      statusCode
+    },
+    payload
+  )
 }
 
-async function commonResponse (fastify, opts) {
-
+async function commonResponse(fastify, opts) {
   fastify.addHook('preSerialization', async (req, rep, payload) => {
     return commonWrapper(req, rep, payload)
   })
@@ -27,7 +27,7 @@ async function commonResponse (fastify, opts) {
 
 module.exports = fastifyPlugin(commonResponse, {
   name: 'common-response',
-  fastify: '2.x'
+  fastify: '>=2.x'
 })
 
 module.exports.commonWrapper = commonWrapper

@@ -33,10 +33,8 @@
             }
           }
         },
-        "operationId": "getEntities",
-        "tags": [
-          "entities"
-        ]
+        "operationId": "list",
+        "tags": ["entities"]
       },
       "post": {
         "responses": {
@@ -60,10 +58,8 @@
             }
           }
         },
-        "operationId": "createEntity",
-        "tags": [
-          "entities"
-        ]
+        "operationId": "create",
+        "tags": ["entities"]
       }
     },
     "/v1/entities/{id}": {
@@ -90,7 +86,7 @@
           }
         },
         "summary": "",
-        "operationId": "getEntityById",
+        "operationId": "get",
         "parameters": [
           {
             "in": "path",
@@ -99,9 +95,7 @@
             "required": true
           }
         ],
-        "tags": [
-          "entities"
-        ]
+        "tags": ["entities"]
       },
       "put": {
         "responses": {
@@ -125,7 +119,7 @@
             }
           }
         },
-        "operationId": "updateEntityById",
+        "operationId": "update",
         "parameters": [
           {
             "in": "path",
@@ -134,9 +128,7 @@
             "required": true
           }
         ],
-        "tags": [
-          "entities"
-        ]
+        "tags": ["entities"]
       },
       "delete": {
         "responses": {
@@ -147,7 +139,7 @@
             }
           }
         },
-        "operationId": "deleteEntityById",
+        "operationId": "delete",
         "parameters": [
           {
             "in": "path",
@@ -156,22 +148,53 @@
             "required": true
           }
         ],
-        "tags": [
-          "entities"
-        ]
+        "tags": ["entities"]
+      }
+    },
+    "/v1/entities/{id}/groups": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "./server/swagger/common.spec.json#/definitions/Group"
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "summary": "",
+        "operationId": "listEntityGroups",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": ["entities", "groups"]
       }
     }
   },
   "basePath": "/api",
-  "schemes": [
-    "http"
-  ],
-  "consumes": [
-    "application/json"
-  ],
-  "produces": [
-    "application/json"
-  ],
+  "schemes": ["http"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
   "tags": [
     {
       "name": "entities"

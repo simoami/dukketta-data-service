@@ -13,4 +13,58 @@ In this directory use:
 node_modules/.bin/knex migrate:make initial_schema
 node_modules/.bin/knex migrate:latest
 
+Specify the target config environment using `NODE_CONFIG_ENV` environment variable. Supported values are:
+- dev
+- production
+if unspecified, it defaults to the value of `NODE_ENV` or simply uses local env config.
+```
+export NODE_CONFIG_ENV=dev
+```
+
+## Migrate Schema
+```
+yarn db:migrate
+```
+## Roll back Schema
+```
+yarn db:rollback
+```
+## Load Seed data
+```
+yarn db:seed
+```
+
+## Generate a secret
+Each environment must have its own secret to sign and verify JWT token. 
+To generate a secret:
+```
+yarn auth:secret
+```
+
+## Generate a Password Hash
+A password hash can manually be generated for a given password:
+```
+yarn auth:hash <plain_password>
+```
+Example:
+```
+yarn auth:hash password
+> Password hash is ***REMOVED***
+```
+
+
+## Generate a JWT Token
+A password hash can manually be generated for testing purposes:
+```
+yarn auth:token <user_id> <token_version>
+```
+Example:
+```
+yarn auth:token 1 1
+> JWT authentication token for test user with id 1 and version 1 is:
+> ***REMOVED***
+```
+
+
+
 

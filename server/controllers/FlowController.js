@@ -1,0 +1,209 @@
+/**
+ * API Flow Controller
+ * @module
+ */
+
+import { getIdentityFromRequest, getTenantFromRequest } from 'lib/common'
+import { requireAuth } from 'services/AuthService'
+import FlowService from 'services/FlowService'
+import ProjectService from 'services/ProjectService'
+import GroupService from 'services/GroupService'
+import Errors from 'lib/errors'
+
+const projectService = new ProjectService()
+const flowService = new FlowService()
+const groupService = new GroupService()
+
+/**
+ * Lists flows
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the list of flows
+ */
+// exports.list = async (req, rep) => {
+//   // requireAuth(req.accessToken)
+//   const identity = await getIdentityFromRequest(req)
+//   const tenant = getTenantFromRequest(req)
+//   if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+
+//   const { include } = req.query
+//   let flows = await flowService
+//     .findAll(req.query)
+//     .withTenant(tenant.id)
+//     .include(
+//       [include, 'flowMembership.role.permissions'],
+//       '[flows,flowMembership.role.permissions]'
+//     )
+//     .modifyEager('flowMembership', builder => {
+//       builder.where('membershipId', identity.id)
+//     })
+
+//   flows = flows.filter(flow => {
+//     if (flow.$isOwner(identity)) return true
+//     if (!flow.public) return false
+//     if (identity.$hasAccess('flows:view')) return true
+//     return flow.$hasAccess('flows:view')
+//   })
+//   flows.forEach(p => {
+//     p.permissions =
+//       (p.flowMembership && p.flowMembership.role && p.flowMembership.role.permissions.slug) ||
+//       []
+//     delete p.flowMembership
+//   })
+//   // .where('flows.userId', '=', userId)
+//   return { flows }
+// }
+
+/**
+ * Gets a flow
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the flow
+ */
+exports.get = async (req, rep) => {
+  const identity = await getIdentityFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  // path params are passed as strings
+  const { id } = req.params
+  const { include } = req.query
+  const flow = await flowService
+    .findById(id)
+    .withTenant(tenant.id)
+    .include(include, '[group,entity,project]')
+  if (!flow) throw Errors.RESOURCE_NOT_FOUND()
+  const project = await projectService.getProject(flow.projectId, tenant.id, identity)
+  // ACCESS CHECK
+  project.$requireAccess(identity, 'projects:view')
+  return { flow }
+}
+
+/**
+ * Create a new flow
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the created flow
+ */
+exports.create = async (req, rep) => {
+  const identity = await getIdentityFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  // TODO validate model
+  const data = req.body
+
+  const group = await groupService.findById(data.groupId).withTenant(tenant.id)
+  if (!group) throw Errors.RESOURCE_NOT_FOUND()
+  const project = await projectService.getProject(group.projectId, tenant.id, identity)
+  // ACCESS CHECK
+  // create a group means you can edit the project
+  project.$requireAccess(identity, 'projects:edit')
+
+  Object.assign(data, {
+    accountId: tenant.id,
+    userId: identity.userId,
+    projectId: group.projectId,
+    entityId: group.entityId
+  })
+
+  const flow = await flowService.create(data)
+  return { flow }
+}
+
+/**
+ * Update a flow
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the updated flow
+ */
+exports.update = async (req, rep) => {
+  const identity = await getIdentityFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+
+  // path params are passed as strings
+  const { id } = req.params
+  // TODO support include
+  const { include } = req.query
+  const data = req.body
+  delete data.projectId
+  delete data.entityId
+  delete data.groupId
+  delete data.accountId
+  delete data.userId
+
+  const flow = await flowService
+    .findById(id)
+    .withTenant(tenant.id)
+    .include(include, '[group,entity,project]')
+  if (!flow) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  const project = await projectService.getProject(flow.projectId, tenant.id, identity)
+  // ACCESS CHECK
+  project.$requireAccess(identity, 'projects:edit')
+  await flowService.patch(flow, data)
+  return { flow }
+}
+
+/**
+ * Delete a flow
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object
+ */
+exports.delete = async (req, rep) => {
+  const identity = await getIdentityFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+
+  // path params are passed as strings
+  const { id } = req.params
+  const flow = await flowService.findById(id).withTenant(tenant.id)
+  if (!flow) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  const project = await projectService.getProject(flow.projectId, tenant.id, identity)
+  // ACCESS CHECK
+  project.$requireAccess(identity, 'projects:edit')
+  await flowService.delete(id)
+  rep.code(204).send()
+}
+
+/**
+ * List a flow's flows
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the updated flow
+ */
+exports.listGroupFlows = async (req, rep) => {
+  const identity = await getIdentityFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+
+  // path params are passed as strings
+  const { id } = req.params
+  const { include } = req.query
+  let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
+  // includes.push('groups')
+  const group = await groupService.findById(id).withTenant(tenant.id)
+  if (!group) throw Errors.RESOURCE_NOT_FOUND()
+  const project = await projectService.getProject(group.projectId, tenant.id, identity)
+  // ACCESS CHECK
+  project.$requireAccess(identity, 'projects:view')
+  const flows = await getGroupFlows(id, includes)
+  return { flows }
+}
+
+async function getGroupFlows(id, includes) {
+  const flows = await flowService
+    .findAll()
+    .include(includes, '[group,flow,project]')
+    .where('groupId', id)
+  return flows
+}

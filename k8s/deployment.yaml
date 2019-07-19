@@ -59,8 +59,6 @@ metadata:
   name: __APPNAME__
   labels:
     app: __APPNAME__
-  annotations:
-    ingress.kubernetes.io/target-proxy: https-target
 spec:
   type: ClusterIP
   selector:

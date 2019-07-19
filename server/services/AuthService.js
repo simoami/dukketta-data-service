@@ -1,0 +1,86 @@
+// implementation of the operations in the openapi specification
+import config from 'config'
+import assert from 'assert'
+import User from 'models/User'
+import Identity from 'models/Identity'
+import Auth from 'lib/auth'
+import Errors from 'lib/errors'
+import UserService from './UserService'
+import RoleService from './RoleService'
+import ResourceService from './ResourceService'
+const authConfig = config.get('services.auth')
+
+export default class AuthService {
+  authenticate = async (username, password, expiresIn) => {
+    const identity = await Identity.query()
+      .findOne(username ? { username } : { email })
+      .eager('user')
+      .skipUndefined()
+
+    if (!identity || !identity.user.active) {
+      throw Errors.AUTH_INVALID_CREDENTIALS()
+    }
+
+    const result = await Auth.compare(password, identity.password)
+    if (!result) {
+      throw Errors.AUTH_INVALID_CREDENTIALS()
+    }
+    const token = await Auth.getToken({ id: identity.userId }, authConfig.expiresIn)
+    return { token, identity }
+  }
+
+  /**
+   * Gets if a user has the required authorization to perform a
+   * specific action on a given resource
+   * @async
+   * @param {any} username the user name
+   * @param {any} action the action
+   * @param {any} resourceName the resource name
+   * @returns {boolean} true if authorized
+   */
+  canUser = async (username, action, resourceName) => {
+    const user = await UserService.findByUserName(username)
+
+    assert(user.roles instanceof Array, 'user entity should contain roles relation')
+
+    // How cool would be to use this functional style?
+    // return user.roles.some(async role => await exports.canRole(role.name, action, resourceName));
+    // Native promises do not support Promise.some and array methods do not know how to await...
+
+    // imperative way of looking for a role with the proper access rights
+    for (let i = 0; i < user.roles.length; i++) {
+      if (await AuthService.canRole(user.roles[i].name, action, resourceName)) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  /**
+   * Gets if a role has the required authorization to perform a
+   * specific action on a given resource
+   * @async
+   * @param {string} roleName the role name
+   * @param {string} action the action
+   * @param {string} resourceName the resource name
+   * @returns {boolean} true if authorized
+   */
+  canRole = async (roleName, action, resourceName) => {
+    const getRole = RoleService.findByName(roleName)
+    const getResource = ResourceService.findByName(resourceName)
+
+    const [role, resource] = await Promise.all([getRole, getResource])
+
+    // look for permission with provided action pointing to specified resource
+    const permissions = await role
+      .$relatedQuery('permissions')
+      .eager('resource')
+      .where('action', action)
+      .andWhere('resourceId', resource.id)
+
+    assert(permissions instanceof Array, 'role entity should contain permissions relation')
+
+    return permissions.length > 0
+  }
+}
