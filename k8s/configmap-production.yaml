@@ -7,9 +7,6 @@ data:
   MONGODB_HOST: mongo.mongo
   MONGODB_USER: dukketta-user
   MONGODB_PASSWORD: ***REMOVED***
-  DB_HOST: 10.49.176.5
-  DB_USER: dukketta-user
-  DB_PASSWORD: ***REMOVED***
   PUBLIC_SERVER_URL: https://app.dukketta.com
   PUBLIC_URL: https://app.dukketta.com
   SENDGRID_API_KEY: ***REMOVED***
