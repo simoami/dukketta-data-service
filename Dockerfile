@@ -3,8 +3,8 @@ FROM node:10-alpine
 # Install Python, Global Yarn dependencies
 RUN apk --no-cache add --virtual native-deps \
   g++ gcc libgcc libstdc++ linux-headers make python curl && \
-  yarn global add pm2 && \
-  apk del native-deps
+  yarn global add pm2
+  # apk del native-deps
 
 # Prepare workspace
 RUN mkdir -p /usr/src/app
