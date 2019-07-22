@@ -11,5 +11,7 @@ services:
     database: dukketta
     user: dukketta-user
     password: ***REMOVED***
+    env: development
+
 
 

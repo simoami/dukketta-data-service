@@ -10,11 +10,11 @@ const {
   secure,
   poolMin = 2,
   poolMax = 10,
-  debug = false
+  debug = false,
+  env = 'development'
 } = dbConfig
 
 const { knexSnakeCaseMappers } = require('objection')
-const env = process.env.NODE_ENV || 'development'
 const pg = require('pg')
 if (secure) {
   pg.defaults.ssl = true
