@@ -45,8 +45,8 @@ spec:
           httpGet:
             path: /healthz
             port: 8080
-          initialDelaySeconds: 20
-          timeoutSeconds: 20
+          initialDelaySeconds: 40
+          timeoutSeconds: 40
         resources:
           requests:
             cpu: 100m
