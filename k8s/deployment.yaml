@@ -30,9 +30,9 @@ spec:
         image: __DOCKER_IMAGE__
         envFrom:
           - configMapRef:
-            name: service-config
+              name: service-config
           - secretRef:
-            name: postgres-secret
+              name: postgres-secret
         env:
         - name: NODE_ENV
           value: production
