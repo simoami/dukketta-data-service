@@ -1,10 +1,16 @@
 const fastifyPlugin = require('fastify-plugin')
 import Auth from 'lib/auth'
+
+const ignoredUrls = ['/healthz']
 const REG_AUTH_HEADER = /^Bearer$/i
 const badRequestErrorMessage = 'Format is Authorization: Bearer [token]'
 
 async function accessToken(fastify, opts) {
   fastify.decorate('verifyAuthToken', async (req, rep, next) => {
+    const { url } = req.req
+    if (ignoredUrls.indexOf(url) > -1) {
+      return
+    }
     try {
       let token
       if (req.cookies && req.cookies.token) {

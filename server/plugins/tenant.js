@@ -2,11 +2,16 @@ import fastifyPlugin from 'fastify-plugin'
 import AccountService from '../services/AccountService'
 // import URL from 'url'
 
+const ignoredUrls = ['/healthz']
 const isValid = subdomain => !!subdomain
 
 async function tenant(fastify, opts) {
   const accountService = new AccountService()
   fastify.decorate('lookupTenant', async (request, reply, next) => {
+    const { url } = request.req
+    if (ignoredUrls.indexOf(url) > -1) {
+      return
+    }
     try {
       if (request.headers && request.headers.host) {
         let host = request.headers.host.split(':')[0]
