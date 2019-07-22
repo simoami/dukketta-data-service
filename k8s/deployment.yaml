@@ -49,10 +49,10 @@ spec:
           timeoutSeconds: 20
         resources:
           requests:
-            cpu: 80m
+            cpu: 100m
             memory: 200Mi
           limits:
-            cpu: 100m
+            cpu: 120m
             memory: 240Mi
 ---
 kind: Service
