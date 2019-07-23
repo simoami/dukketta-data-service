@@ -1,0 +1,50 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Account Service",
+    "version": "1.0",
+    "description": "Service to access accounts"
+  },
+  "host": "localhost",
+  "paths": {
+    "/v1/accounts": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "accounts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "./server/swagger/common.spec.json#/definitions/Account"
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ]
+            }
+          }
+        },
+        "operationId": "list",
+        "tags": ["accounts"]
+      }
+    }
+  },
+  "basePath": "/api",
+  "schemes": ["http"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "tags": [
+    {
+      "name": "accounts"
+    }
+  ]
+}

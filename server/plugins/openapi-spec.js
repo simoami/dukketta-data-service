@@ -1,15 +1,21 @@
-import openapiGlue from 'fastify-openapi-glue';
-import ProjectService from 'services/ProjectService';
-import EntityService from 'services/EntityService';
-import GroupService from 'services/GroupService';
-import FlowService from 'services/FlowService';
-import ProjectTemplateService from 'services/ProjectTemplateService';
 import path from 'path'
+import openapiGlue from 'fastify-openapi-glue'
+
+import UserController from 'controllers/UserController'
+import AuthController from 'controllers/AuthController'
+import AccountController from 'controllers/AccountController'
+import ProjectController from 'controllers/ProjectController'
+import EntityController from 'controllers/EntityController'
+import GroupController from 'controllers/GroupController'
+import FlowController from 'controllers/FlowController'
+import ReportController from 'controllers/ReportController'
+
+import ProjectTemplateService from 'services/ProjectTemplateService'
 
 const multiOptions = [
   {
     specification: path.join(__dirname, '../swagger/projects.spec.json'),
-    service: opts => new ProjectService(opts)
+    service: ProjectController
   },
   {
     specification: path.join(__dirname, '../swagger/project-templates.spec.json'),
@@ -17,18 +23,34 @@ const multiOptions = [
   },
   {
     specification: path.join(__dirname, '../swagger/entities.spec.json'),
-    service: opts => new EntityService(opts)
+    service: EntityController
   },
   {
     specification: path.join(__dirname, '../swagger/groups.spec.json'),
-    service: opts => new GroupService(opts)
+    service: GroupController
   },
   {
     specification: path.join(__dirname, '../swagger/flows.spec.json'),
-    service: opts => new FlowService(opts)
+    service: FlowController
+  },
+  {
+    specification: path.join(__dirname, '../swagger/users.spec.json'),
+    service: UserController
+  },
+  {
+    specification: path.join(__dirname, '../swagger/auth.spec.json'),
+    service: AuthController
+  },
+  {
+    specification: path.join(__dirname, '../swagger/accounts.spec.json'),
+    service: AccountController
+  },
+  {
+    specification: path.join(__dirname, '../swagger/reports.spec.json'),
+    service: ReportController
   }
-];
+]
 
-module.exports = async function (fastify, opts) {
-  multiOptions.forEach(options => fastify.register(openapiGlue, options));
-};
+module.exports = async function(fastify, opts) {
+  multiOptions.forEach(options => fastify.register(openapiGlue, options))
+}

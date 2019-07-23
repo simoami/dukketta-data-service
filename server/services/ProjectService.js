@@ -1,107 +1,99 @@
 // implementation of the operations in the openapi specification
-import Project from 'models/Project';
-import { getIdentityFromRequest } from 'lib/common'
-export default class ProjectService {
+import Project from 'models/Project'
+import PersistentService from './PersistentService'
+import Errors from 'lib/errors'
+export default class ProjectService extends PersistentService {
+  static model = Project
 
-  async getProjects(req, rep) {
+  getProject = async (id, accountId, identity, includes) => {
+    const project = await this.findById(id)
+      .withTenant(accountId)
+      .include(
+        ['projectMembership.role.permissions'].concat(includes || []),
+        '[entities,projectMembership.role.permissions]'
+      )
+      .modifyEager('projectMembership', builder => {
+        builder.where('membershipId', identity.id)
+      })
 
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
-
-    const { include, search } = req.query
-    let qb = Project.query()
-      .skipUndefined()
-      .where('projects.userId', '=', userId)
-    if (search) {
-      qb = qb.where('projects.name', 'ilike', `%${search}%`)
+    if (!project) {
+      throw Errors.RESOURCE_NOT_FOUND()
     }
-    qb = qb
-      .orderBy(['sortOrder', { column: 'createdAt', order: 'desc' }])
-      // For security reasons, limit the relations that can be fetched.
-      .allowEager('[entities]')
-      .eager(include)
-      // Order eagerly loaded entities by name.
-      .modifyEager('[entities]', qb => qb.orderBy(['sortOrder', { column: 'createdAt', order: 'desc' }]));
-    const projects = await qb
-    return { projects: projects }
+    // if (project.$isOwner(identity)) return project
+    // if (!project.public) {
+    //   throw Errors.RESOURCE_NOT_FOUND()
+    // }
+    // if (!identity.$hasAccess('projects:view') && !project.$hasAccess('projects:view')) {
+    //   throw Errors.AUTH_UNAUTHORIZED()
+    // }
+    return project
   }
 
-  async getProjectById(req, rep) {
+  // getProjectById = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
+  //   const { id } = req.params
+  //   const { include } = req.query
+  //   const project = await this.findById(id).include(include, '[entities]')
 
-    const id = req.params.id
-    const include = req.query.include
-    const project = await Project.query()
-      .findById(id)
-      .allowEager('[entities]')
-      .eager(include)
-      .modifyEager('[entities]', qb => qb.orderBy(['sortOrder', { column: 'createdAt', order: 'desc' }]));
+  //   if (!project) return rep.notFound('Project not found')
+  //   if (project.userId !== userId) return rep.forbidden()
+  //   return { project }
+  // }
 
-    if (!project) return rep.notFound('Project not found')
-    if (project.userId !== userId) return rep.forbidden()
-    return { project }
-  }
+  // createProject = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  async createProject(req, rep) {
+  //   const body = {
+  //     ...req.body,
+  //     userId, // force add the userId to prevent manipulation of target users
+  //     createdBy: userId
+  //   }
+  //   delete body.createdAt
+  //   delete body.updatedAt
+  //   delete body.updatedBy
 
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
-    
-    const body = {
-      ...req.body,
-      userId,// force add the userId to prevent manipulation of target users
-      createdBy: userId
-    };
-    delete body.createdAt;
-    delete body.updatedAt;
-    delete body.updatedBy;
+  //   const project = await this.create(body)
+  //   return { project }
+  // }
 
-    const project = await Project.query().insert(body)
-    return { project }
-  }
+  // updateProjectById = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  async updateProjectById(req, rep) {
+  //   const { id } = req.params
+  //   const { include } = req.query
+  //   const body = {
+  //     ...req.body,
+  //     updatedBy: userId
+  //   }
+  //   delete body.id
+  //   delete body.userId
+  //   delete body.createdAt
+  //   delete body.updatedAt
+  //   delete body.createdBy
 
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
+  //   let project = await this.findById(id)
+  //   if (!project) return rep.notFound('Project not found')
+  //   if (project.userId !== userId) return rep.forbidden()
 
-    const id = req.params.id
-    const include = req.query.include
-    const body = {
-      ...req.body,
-      updatedBy: userId
-    };
-    delete body.id;
-    delete body.userId;
-    delete body.createdAt;
-    delete body.updatedAt;
-    delete body.createdBy;
+  //   await this.patch(project, body)
+  //   project = await project.$query().include(include, '[entities]')
+  //   return { project }
+  // }
 
-    let project = await Project.query().findById(id)
-    if (!project) return rep.notFound('Project not found')
-    if (project.userId !== userId) return rep.forbidden()
+  // deleteProjectById = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-    await project.$query().patch(body)
-    project = await project.$query()
-      .allowEager('[entities]')
-      .eager(include)
-
-    return { project }
-  }
-
-  async deleteProjectById(req, rep) {
-
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
-
-    const id = req.params.id
-    const project = await Project.query().findById(id)
-    if (!project) return rep.notFound('Project not found')
-    if (project.userId !== userId) return rep.forbidden()
-    await Project.query().deleteById(id);
-    // rep.status(204).send()
-    return {};
-  }
+  //   const { id } = req.params
+  //   const project = await this.findById(id)
+  //   if (!project) return rep.notFound('Project not found')
+  //   if (project.userId !== userId) return rep.forbidden()
+  //   await this.remove(id)
+  //   // rep.status(204).send()
+  //   return {}
+  // }
 }

@@ -1,5 +1,6 @@
-import { Model } from 'objection';
-import uuidv4 from 'uuid/v4';
+import { Model } from 'objection'
+import uuidv4 from 'uuid/v4'
+import SearchQueryBuilder from './SearchQueryBuilder'
 
 export function mergeSchemas(...schemas) {
   return schemas.reduce(
@@ -9,47 +10,121 @@ export function mergeSchemas(...schemas) {
       required: [...mergedSchema.required, ...schema.required],
       properties: {
         ...mergedSchema.properties,
-        ...schema.properties,
-      },
+        ...schema.properties
+      }
     }),
     {
       required: [],
-      properties: {},
-    },
+      properties: {}
+    }
   )
 }
 
+// const toUnderscore = s => s.split(/(?=[A-Z])/).join('_').toLowerCase()
+
+// const toTableName = thiz => {
+//   if (thiz.constructor.name === 'Function') {
+//     // static context
+//     return toUnderscore(thiz.name);
+//   }
+
+//   // non-static context
+//   return toUnderscore(thiz.constructor.name);
+// }
+
 // models/BaseModel.js
 export default class BaseModel extends Model {
+  // /**
+  //  * Get the table used for this model.
+  //  *
+  //  * @returns {string} The database table used.
+  //  */
+  //   static get table() {
+  //     if (!this._table) {
+  //       this._table = toTableName(this);
+  //     }
+  //     return this._table;
+  //   }
+
+  //   /**
+  //    * Set the table used for this model.
+  //    *
+  //    * @param {string} t The database table to be used.
+  //    */
+  //   static set table(t) {
+  //     this._table = t;
+  //   }
+
   // Uses http://json-schema.org/latest/json-schema-validation.html
   static jsonSchema = {
     type: 'object',
     required: [],
     properties: {
       id: { type: 'string', minLength: 36, maxLength: 36 },
-      createdBy: { type: 'string' },
-      updatedBy: { type: 'string' },
-      createdAt: { type: 'date' },
-      updatedAt: { type: 'date' },
-    },
+      createdBy: { type: ['string', null] },
+      updatedBy: { type: ['string', null] },
+      createdAt: { type: ['date', null] },
+      updatedAt: { type: ['date', null] }
+    }
   }
 
   // Centralize the models.
   static modelPaths = [__dirname]
 
   // http://vincit.github.io/objection.js/#defaulteageralgorithm
-  static defaultEagerAlgorithm = Model.JoinEagerAlgorithm
+  // static defaultEagerAlgorithm = Model.JoinEagerAlgorithm
+  static QueryBuilder = SearchQueryBuilder
 
-  $beforeInsert() {
+  $is(model) {
+    return model && model.constructor === this.constructor && model.id === this.id
+  }
+
+  $beforeInsert(context) {
     if (!this.id) {
-      this.id = uuidv4();
+      this.id = uuidv4()
     }
     if (!this.createdAt) {
-      this.createdAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
+      this.createdAt = new Date()
+        .toISOString()
+        .slice(0, 19)
+        .replace('T', ' ')
+    }
+    if (context.user) {
+      this.createdBy = context.user.id
     }
   }
 
-  $beforeUpdate() {
-    this.updatedAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  $beforeUpdate(context) {
+    this.updatedAt = new Date()
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ')
+    if (context.user) {
+      this.updatedBy = context.user.id
+    }
+  }
+
+  /**
+   * Remove timestamp fields from the model
+   * @memberof BaseModel
+   */
+  $afterGet() {
+    delete this.createdAt
+    delete this.updatedAt
+    delete this.createdBy
+    delete this.updatedBy
+    delete this.deletedAt
+  }
+
+  /**
+   * Remove timestamp fields from the model
+   * @memberof BaseModel
+   */
+  $afterUpdate() {
+    delete this.createdAt
+    delete this.updatedAt
+    delete this.createdBy
+    delete this.updatedBy
+    delete this.deletedAt
   }
 }

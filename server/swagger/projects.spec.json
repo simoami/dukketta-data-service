@@ -33,7 +33,7 @@
             }
           }
         },
-        "operationId": "getProjects",
+        "operationId": "list",
         "tags": [
           "projects"
         ]
@@ -60,7 +60,7 @@
             }
           }
         },
-        "operationId": "createProject",
+        "operationId": "create",
         "tags": [
           "projects"
         ]
@@ -90,7 +90,7 @@
           }
         },
         "summary": "",
-        "operationId": "getProjectById",
+        "operationId": "get",
         "parameters": [
           {
             "in": "path",
@@ -125,7 +125,7 @@
             }
           }
         },
-        "operationId": "updateProjectById",
+        "operationId": "update",
         "parameters": [
           {
             "in": "path",
@@ -147,7 +147,7 @@
             }
           }
         },
-        "operationId": "deleteProjectById",
+        "operationId": "delete",
         "parameters": [
           {
             "in": "path",
@@ -158,6 +158,48 @@
         ],
         "tags": [
           "projects"
+        ]
+      }
+    },
+    "/v1/projects/{id}/entities": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "entities": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "./server/swagger/common.spec.json#/definitions/Entity"
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "summary": "",
+        "operationId": "listProjectEntities",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "projects",
+          "entities"
         ]
       }
     }

@@ -1,9 +1,11 @@
 module.exports = {
-  apps: [{
-    name: 'app',
-    script: './build/index.js',
-    port: 3000,
-    instances: 'max',
-    exec_mode: 'cluster'
-  }]
-};
+  apps: [
+    {
+      name: 'app',
+      script: './build/index.js',
+      instance_var: 'INSTANCE_ID',
+      instances: 'max',
+      exec_mode: 'cluster'
+    }
+  ]
+}

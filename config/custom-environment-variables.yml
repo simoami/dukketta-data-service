@@ -1,9 +1,20 @@
 host: HOST
 port: PORT
+publicUrl: PUBLIC_URL
+publicServerUrl: PUBLIC_SERVER_URL
+passwordResetUrl: PASSWORD_RESET_URL
+verifiedUrl: VERIFIED_URL
 services:
-  dbConfig:
+  auth:
+    secret: AUTH_SECRET
+  db:
     host: DB_HOST
     port: DB_PORT
     database: DB_DATABASE
     user: DB_USER
     password: DB_PASSWORD
+  sendgrid:
+    key: SENDGRID_API_KEY
+  reportingService:
+    url: REPORTING_SERVICE_URL
+

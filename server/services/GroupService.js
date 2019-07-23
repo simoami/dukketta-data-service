@@ -1,145 +1,117 @@
 // implementation of the operations in the openapi specification
-import Group from 'models/Group';
-import Entity from 'models/Entity';
-import { getIdentityFromRequest } from 'lib/common'
+import Group from 'models/Group'
+import PersistentService from './PersistentService'
 
-export default class GroupService {
+export default class GroupService extends PersistentService {
+  static model = Group
 
-  async getGroups(req, rep) {
+  // getGroups = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
+  //   const groups = await this.findAll(req.query)
+  //     .include(req.query.include, '[flows]')
+  //     .where('groups.userId', '=', userId)
+  //   return { groups }
+  // }
 
-    const { include, search } = req.query
-    let qb = Group.query()
-      .skipUndefined()
-      .where('groups.userId', '=', userId)
-    if (search) {
-      qb = qb.where('groups.name', 'ilike', `%${search}%`)
-    }
-    qb = qb
-      .orderBy(['sortOrder', { column: 'createdAt', order: 'desc' }])
-      // For security reasons, limit the relations that can be fetched.
-      .allowEager('[flows]')
-      .eager(include)
-      // Order eagerly loaded groups by name.
-      .modifyEager('[flows]', qb => qb.orderBy(['sortOrder', { column: 'createdAt', order: 'desc' }]));
-    const groups = await qb
-    return { groups: groups }
-  }
+  // getGroupById = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  async getGroupById(req, rep) {
+  //   const { id } = req.params
+  //   const { include } = req.query
+  //   const group = await this.findById(id).include(include, '[flows]')
 
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
+  //   if (!group) return rep.notFound('Group not found')
+  //   if (group.userId !== userId) return rep.forbidden()
+  //   return { group }
+  // }
 
-    const id = req.params.id
-    const include = req.query.include
-    const group = await Group.query()
-      .findById(id)
-      .allowEager('[flows]')
-      .eager(include)
-      .modifyEager('[flows]', qb => qb.orderBy(['sortOrder', { column: 'createdAt', order: 'desc' }]));
+  // createGroup = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-    if (!group) return rep.notFound('Group not found')
-    if (group.userId !== userId) return rep.forbidden()
-    return { group }
-  }
+  //   // Ensure the entity we're adding to exists and belongs to user
+  //   const entity = await Entity.query().findById(req.body.entityId)
+  //   if (!entity) return rep.notFound('Entity not found')
+  //   if (entity.userId !== userId) return rep.forbidden()
 
-  async createGroup(req, rep) {
+  //   const body = {
+  //     ...req.body,
+  //     projectId: entity.projectId,
+  //     userId, // force add the userId to prevent manipulation of target users
+  //     createdBy: userId
+  //   }
+  //   delete body.createdAt
+  //   delete body.updatedAt
+  //   delete body.updatedBy
 
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
+  //   const group = await this.create(body)
+  //   return { group }
+  // }
 
-    // Ensure the entity we're adding to exists and belongs to user
-    const entity = await Entity.query()
-      .findById(req.body.entityId)
-    if (!entity) return rep.notFound('Entity not found')
-    if (entity.userId !== userId) return rep.forbidden()
+  // updateGroupById = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-    const body = {
-      ...req.body,
-      projectId: entity.projectId,
-      userId,// force add the userId to prevent manipulation of target users
-      createdBy: userId
-    };
-    delete body.createdAt;
-    delete body.updatedAt;
-    delete body.updatedBy;
+  //   const { id } = req.params
+  //   const { include } = req.query
+  //   const body = {
+  //     ...req.body,
+  //     updatedBy: userId
+  //   }
+  //   delete body.id
+  //   delete body.userId
+  //   delete body.projectId
+  //   delete body.entityId
+  //   delete body.createdAt
+  //   delete body.updatedAt
+  //   delete body.createdBy
 
-    const group = await Group.query().insert(body)
-    return { group }
-  }
+  //   let group = await this.findById(id)
+  //   if (!group) return rep.notFound('Group not found')
+  //   if (group.userId !== userId) return rep.forbidden()
 
-  async updateGroupById(req, rep) {
+  //   await this.patch(group, body)
+  //   group = await group.$query().include(include, '[flows]')
+  //   return { group }
+  // }
 
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
+  // deleteGroupById = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-    const id = req.params.id
-    const include = req.query.include
-    const body = {
-      ...req.body,
-      updatedBy: userId
-    };
-    delete body.id;
-    delete body.userId;
-    delete body.projectId;
-    delete body.entityId;
-    delete body.createdAt;
-    delete body.updatedAt;
-    delete body.createdBy;
+  //   const { id } = req.params
+  //   const group = await this.findById(id)
+  //   if (!group) return rep.notFound('Group not found')
+  //   if (group.userId !== userId) return rep.forbidden()
+  //   await this.remove(id)
+  //   // rep.status(204).send()
+  //   return {}
+  // }
 
-    let group = await Group.query().findById(id)
-    if (!group) return rep.notFound('Group not found')
-    if (group.userId !== userId) return rep.forbidden()
+  // getGroupFlowsById = async (req, rep) => {
+  //   const userId = getIdentityFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-    await group.$query().patch(body)
-    group = await group.$query()
-      .allowEager('[flows]')
-      .eager(include)
-      .modifyEager('[flows]', qb => qb.orderBy(['sortOrder', { column: 'createdAt', order: 'desc' }]));
+  //   const { id } = req.params
+  //   const group = await this.findById(id)
 
-    return { group }
-  }
+  //   if (!group) return rep.notFound('Group not found')
+  //   if (group.userId !== userId) return rep.forbidden()
 
-  async deleteGroupById(req, rep) {
-
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
-
-    const id = req.params.id
-    const group = await Group.query().findById(id)
-    if (!group) return rep.notFound('Group not found')
-    if (group.userId !== userId) return rep.forbidden()
-    await Group.query().deleteById(id);
-    // rep.status(204).send()
-    return {};
-  }
-
-  async getGroupFlowsById(req, rep) {
-
-    const userId = getIdentityFromRequest(req)
-    if (!userId) return rep.unauthorized('No identity supplied')
-
-    const id = req.params.id
-    const group = await Group.query()
-      .findById(id)
-
-    if (!group) return rep.notFound('Group not found')
-    if (group.userId !== userId) return rep.forbidden()
-
-    const { include, search } = req.query
-    let qb = group.$relatedQuery('flows')
-    if (search) {
-      qb = qb.where('flows.name', 'ilike', `%${search}%`)
-    }
-    qb = qb
-      .orderBy(['sortOrder', { column: 'createdAt', order: 'desc' }])
-      // For security reasons, limit the relations that can be fetched.
-      .allowEager('[group,entity,project]')
-      .eager(include)
-    const flows = await qb
-    return { flows: flows }
-  } 
+  //   const { include, search } = req.query
+  //   let qb = group.$relatedQuery('flows')
+  //   if (search) {
+  //     qb = qb.where('flows.name', 'ilike', `%${search}%`)
+  //   }
+  //   qb = qb
+  //     .orderBy(['sortOrder', { column: 'createdAt', order: 'desc' }])
+  //     // For security reasons, limit the relations that can be fetched.
+  //     .allowEager('[group,entity,project]')
+  //     .eager(include)
+  //   const flows = await qb
+  //   return { flows: flows }
+  // }
 }

@@ -1,21 +1,24 @@
 import Fastify from 'fastify'
 import config from 'config'
 import uuidv4 from 'uuid/v4'
-import Knex from 'knex';
-import { Model } from 'objection';
-import commonResponse from 'plugins/common-response';
-import openApiSpec from 'plugins/openapi-spec';
+
+import tenant from 'plugins/tenant'
+import accessToken from 'plugins/access-token'
+import commonResponse from 'plugins/common-response'
+import openApiSpec from 'plugins/openapi-spec'
 import * as database from 'lib/database'
 
 function build(opts = {}) {
-
   const fastify = Fastify(opts)
 
   /* PLUGIN */
   // augment reply object with http error code methods. Sets recommended prod defaults.
   fastify.register(require('fastify-sensible'), { errorHandler: false })
+  fastify.register(require('fastify-cookie'))
+  if (opts.tenant) fastify.register(opts.tenant)
   if (opts.openApiSpec) fastify.register(opts.openApiSpec)
   if (opts.commonResponse) fastify.register(opts.commonResponse)
+  if (opts.accessToken) fastify.register(opts.accessToken)
 
   /* DECORATOR */
 
@@ -24,45 +27,54 @@ function build(opts = {}) {
   fastify.get('/healthz', async () => 'OK')
 
   /* ERROR HANDLE */
-  fastify.setErrorHandler(async (err, req, rep) => commonResponse.commonWrapper(req, rep, { error: err.message }))
+  fastify.setErrorHandler(async (err, req, rep) => {
+    if (err && err.isBoom) {
+      rep
+        .code(err.output.statusCode)
+        .type('application/json')
+        .headers(err.output.headers)
+    }
+    return commonResponse.commonWrapper(req, rep, { error: err.message })
+  })
 
   /* READY */
   fastify.ready().then(() => {
     console.log('\nDEFINED ROUTES\n', fastify.printRoutes())
   })
   return fastify
-};
+}
 
-const serve = async (fastify) => {
+const serve = async fastify => {
   try {
-    await fastify.listen(config.get('port'), config.get('host'));
-    console.info(`Fastify server listening on ${fastify.server.address().port}...`);
+    await fastify.listen(config.get('port'), config.get('host'))
+    console.info(`Fastify server listening on ${fastify.server.address().port}...`)
   } catch (err) {
     fastify.log.error(err)
-    process.exit(1);
+    process.exit(1)
   }
-};
+}
 
 module.exports = build
 
 if (require.main === module) {
-
   const fastify = build({
     logger: {
       level: 'info'
     },
     requestIdHeader: 'x-request-id',
-    genReqId: (req) => (req.headers['x-request-id'] || uuidv4()),
+    genReqId: req => req.headers['x-request-id'] || uuidv4(),
+    tenant,
     openApiSpec,
-    commonResponse
+    commonResponse,
+    accessToken
   })
 
   fastify.log.info('Setup database configuration')
   database.connect()
+  fastify.log.info('Database Connected!')
 
   // successful connection, start server
   serve(fastify)
-
 
   // mongoose.connect(uri, { autoIndex: false, useNewUrlParser: true }).then(() => {
   //   console.info('Initializing Fastify API...')

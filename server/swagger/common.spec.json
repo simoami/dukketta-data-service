@@ -7,6 +7,49 @@
   },
   "host": "localhost",
   "definitions": {
+    "Account": {
+      "type": "object",
+      "title": "Account",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "subdomain": {
+          "type": "string"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "logoUrl": {
+          "type": "string"
+        },
+        "currentPeriodEnds": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "maxProjects": {
+          "type": "integer"
+        },
+        "maxUsers": {
+          "type": "integer"
+        },
+        "maxForecastYears": {
+          "type": "integer"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "planId": {
+          "type": "string"
+        }
+      }
+    },
     "Project": {
       "type": "object",
       "title": "Project",
@@ -26,10 +69,7 @@
         },
         "currency": {
           "type": "string",
-          "enum": [
-            "usd",
-            "eur"
-          ]
+          "enum": ["usd", "eur"]
         },
         "forecastYears": {
           "type": "integer",
@@ -67,10 +107,7 @@
         }
       },
       "additionalProperties": true,
-      "required": [
-        "name",
-        "userId"
-      ]
+      "required": ["name", "userId"]
     },
     "ProjectTemplate": {
       "type": "object",
@@ -91,10 +128,7 @@
         },
         "currency": {
           "type": "string",
-          "enum": [
-            "usd",
-            "eur"
-          ]
+          "enum": ["usd", "eur"]
         },
         "forecastYears": {
           "type": "integer",
@@ -136,11 +170,7 @@
         }
       },
       "additionalProperties": true,
-      "required": [
-        "name",
-        "userId",
-        "data"
-      ]
+      "required": ["name", "userId", "data"]
     },
     "Entity": {
       "type": "object",
@@ -181,11 +211,7 @@
         }
       },
       "additionalProperties": true,
-      "required": [
-        "name",
-        "projectId",
-        "userId"
-      ]
+      "required": ["name", "projectId", "userId"]
     },
     "Group": {
       "type": "object",
@@ -229,12 +255,7 @@
         }
       },
       "additionalProperties": true,
-      "required": [
-        "name",
-        "projectId",
-        "entityId",
-        "userId"
-      ]
+      "required": ["name", "projectId", "entityId", "userId"]
     },
     "Flow": {
       "type": "object",
@@ -251,41 +272,29 @@
         },
         "type": {
           "type": "string",
-          "enum": [
-            "inflow",
-            "outflow",
-            "loan"
-          ]
+          "enum": ["inflow", "outflow", "loan"]
         },
         "cashFlow": {
           "type": "string",
-          "enum": [
-            "operating",
-            "investing",
-            "financing"
-          ]
+          "enum": ["operating", "investing", "financing"]
         },
         "profitLoss": {
           "type": "string",
-          "enum": [
-            "direct", "indirect", "taxes", "dividends", "none"
-          ]
+          "enum": ["direct", "indirect", "taxes", "dividends", "none"]
         },
         "profitLossSubcategory": {
           "type": "string"
         },
         "balanceSheet": {
           "type": "string",
-          "enum": [
-            "assets", "liabilities", "equity"
-          ]
+          "enum": ["assets", "liabilities", "equity"]
         },
         "balanceSheetSubcategory": {
           "type": "string"
         },
         "startPeriod": {
-          "type": "string",
-          "format": "date"
+          "type": "integer",
+          "default": 0
         },
         "sortOrder": {
           "type": "integer",
@@ -328,12 +337,7 @@
         }
       },
       "additionalProperties": true,
-      "required": [
-        "name",
-        "projectId",
-        "entityId",
-        "groupId"
-      ]
+      "required": ["name", "projectId", "entityId", "groupId"]
     },
     "FlowPricing": {
       "type": "object",
@@ -396,6 +400,522 @@
         "minimum": 0,
         "maximum": 100
       }
+    },
+    "Profile": {
+      "type": "object",
+      "title": "Profile",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "default": 0
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string"
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "username": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "emailVerified": {
+              "type": "boolean"
+            },
+            "phoneVerified": {
+              "type": "boolean"
+            },
+            "verificationToken": {
+              "type": "string"
+            },
+            "lastLogin": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "lockoutEnd": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "lockoutEnabled": {
+              "type": "boolean"
+            },
+            "accessFailedCount": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": ["firstName", "lastName", "email"]
+    },
+    "User": {
+      "type": "object",
+      "title": "User",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "default": 0
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string"
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "username": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "emailVerified": {
+              "type": "boolean"
+            },
+            "phoneVerified": {
+              "type": "boolean"
+            },
+            "verificationToken": {
+              "type": "string"
+            },
+            "lastLogin": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "lockoutEnd": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "lockoutEnabled": {
+              "type": "boolean"
+            },
+            "accessFailedCount": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": ["firstName", "lastName", "email"]
+    },
+    "LoanData": {
+      "type": "object",
+      "title": "LoanData",
+      "properties": {
+        "loanType": {
+          "type": "string"
+        },
+        "loanAmount": {
+          "type": "number"
+        },
+        "loanTerm": {
+          "type": "integer"
+        },
+        "interestRate": {
+          "type": "number"
+        },
+        "paymentsPerYear": {
+          "type": "number"
+        },
+        "compoundFrequency": {
+          "type": "number"
+        },
+        "extraPayment": {
+          "type": "number"
+        },
+        "finalAmount": {
+          "type": "number"
+        },
+        "interestOnlyPeriod": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "loanType",
+        "loanAmount",
+        "loanTerm",
+        "interestRate",
+        "paymentsPerYear",
+        "compoundFrequency",
+        "extraPayment",
+        "finalAmount",
+        "interestOnlyPeriod"
+      ]
+    },
+    "AmortizationOutput": {
+      "type": "object",
+      "title": "AmortizationOutput",
+      "properties": {
+        "periodInterestRate": {
+          "type": "number"
+        },
+        "monthlyInterestRate": {
+          "type": "number"
+        },
+        "totalPayments": {
+          "type": "number"
+        },
+        "totalInterest": {
+          "type": "number"
+        },
+        "schedule": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/InstallmentSchedule"
+          }
+        }
+      }
+    },
+    "InstallmentSchedule": {
+      "type": "object",
+      "title": "InstallmentSchedule",
+      "properties": {
+        "monthlyInstallment": {
+          "type": "number"
+        },
+        "principal": {
+          "type": "number"
+        },
+        "interest": {
+          "type": "number"
+        },
+        "interestAccrued": {
+          "type": "number"
+        },
+        "balance": {
+          "type": "number"
+        }
+      }
+    },
+    "ReportOutput": {
+      "title": "ReportOutput",
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportOutputCategory"
+          }
+        },
+        "dataLabels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "duration": {
+          "type": "integer",
+          "description": "Time consumed to generate the report in ms"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["data", "dataLabels", "date", "duration", "name"]
+    },
+    "ReportOutputCategory": {
+      "type": "object",
+      "title": "ReportOutputCategory",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["category"]
+        },
+        "totalLabel": {
+          "type": "string"
+        },
+        "total": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "collapsible": {
+          "type": "boolean",
+          "default": false
+        },
+        "collapsed": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "totalLabel",
+        "total",
+        "items",
+        "collapsible",
+        "collapsed"
+      ]
+    },
+    "ReportOutputSectionOrItem": {
+      "type": "object",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/ReportOutputSection"
+        },
+        {
+          "$ref": "#/definitions/ReportOutputItem"
+        }
+      ]
+    },
+    "ReportOutputSection": {
+      "type": "object",
+      "title": "ReportOutputSection",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["section"]
+        },
+        "totalLabel": {
+          "type": "string"
+        },
+        "total": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportOutputItem"
+          }
+        },
+        "collapsible": {
+          "type": "boolean",
+          "default": false
+        },
+        "collapsed": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "type",
+        "totalLabel",
+        "total",
+        "items",
+        "collapsible",
+        "collapsed"
+      ]
+    },
+    "ReportOutputItem": {
+      "type": "object",
+      "title": "ReportOutputItem",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["category", "section", "total", "item"]
+        },
+        "totalLabel": {
+          "type": "string"
+        },
+        "total": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportEntity"
+          }
+        },
+        "collapsible": {
+          "type": "boolean",
+          "default": false
+        },
+        "collapsed": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "type",
+        "totalLabel",
+        "total",
+        "items",
+        "collapsible",
+        "collapsed"
+      ]
+    },
+    "ReportEntity": {
+      "type": "object",
+      "title": "ReportEntity",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["entity"],
+          "default": "entity"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "total": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": ["id", "type"]
+    },
+    "ReportGroup": {
+      "type": "object",
+      "title": "ReportGroup",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "default": "group",
+          "enum": ["group"]
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "flows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReportFlow"
+          }
+        },
+        "total": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": ["id", "type"]
+    },
+    "ReportFlow": {
+      "type": "object",
+      "title": "ReportFlow",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["inflow", "outflow", "loan"]
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "total": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": ["id", "type"]
     },
     "CommonResponse": {
       "type": "object",

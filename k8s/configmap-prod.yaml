@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: service-config
+  namespace: production
+data:
+  NODE_CONFIG_ENV: prod
+  PUBLIC_SERVER_URL: https://app.dukketta.com
+  PUBLIC_URL: https://app.dukketta.com
+  SENDGRID_API_KEY: ***REMOVED***
+

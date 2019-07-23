@@ -33,7 +33,7 @@
             }
           }
         },
-        "operationId": "getGroups",
+        "operationId": "list",
           "tags": [
             "groups"
           ]
@@ -60,7 +60,7 @@
             }
           }
         },
-        "operationId": "createGroup",
+        "operationId": "create",
           "tags": [
             "groups"
           ]
@@ -90,7 +90,7 @@
           }
         },
         "summary": "",
-          "operationId": "getGroupById",
+          "operationId": "get",
             "parameters": [
               {
                 "in": "path",
@@ -125,7 +125,7 @@
             }
           }
         },
-        "operationId": "updateGroupById",
+        "operationId": "update",
           "parameters": [
             {
               "in": "path",
@@ -147,7 +147,7 @@
             }
           }
         },
-        "operationId": "deleteGroupById",
+        "operationId": "delete",
           "parameters": [
             {
               "in": "path",
@@ -188,7 +188,7 @@
           }
         },
         "summary": "",
-        "operationId": "getGroupFlowsById",
+        "operationId": "getFlowsByGroupId",
         "parameters": [
           {
             "in": "path",
