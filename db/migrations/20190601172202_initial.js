@@ -32,9 +32,8 @@ exports.up = function(knex) {
       table.string('verification_token')
       // table.string('recovery_token');
       table.timestamp('last_login', { useTz: false })
-      table.timestamp('lockout_end', { useTz: false })
-      table.boolean('lockout_enabled').defaultsTo(false)
-      table.boolean('access_failed_count').defaultsTo(0)
+      table.timestamp('lockout_since', { useTz: false })
+      table.integer('access_failed_count').defaultsTo(0)
       table
         .uuid('user_id')
         .notNullable()

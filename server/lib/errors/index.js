@@ -4,15 +4,26 @@ import Boom from '@hapi/boom'
 let pkg = {}
 
 function boomFromStr(error) {
-  return message => Boom.badImplementation(message || error, { timestamp: Date.now() })
+  return (message, data) => {
+    if (!data && message != null && typeof message == 'object') {
+      data = message
+      message = null
+    }
+    return Boom.badImplementation(message || error, Object.assign({}, data))
+  }
 }
 
 function boomFromObj(error) {
-  return message =>
-    new Boom(message || error.message, {
+  return (message, data) => {
+    if (!data && message != null && typeof message == 'object') {
+      data = message
+      message = null
+    }
+    return new Boom(message || error.message, {
       statusCode: error.statusCode,
-      data: { timestamp: Date.now() }
+      data: Object.assign({}, data)
     })
+  }
 }
 
 function init() {
@@ -62,7 +73,7 @@ pkg.create = error => {
     errorWrap = Boom.badImplementation('unknown error', error)
   }
 
-  errorWrap.data = errorWrap.data || { timestamp: Date.now() }
+  errorWrap.data = errorWrap.data || {}
 
   return errorWrap
 }

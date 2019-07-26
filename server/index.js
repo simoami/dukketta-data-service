@@ -28,13 +28,15 @@ function build(opts = {}) {
 
   /* ERROR HANDLE */
   fastify.setErrorHandler(async (err, req, rep) => {
+    const payload = { error: err.message }
     if (err && err.isBoom) {
       rep
         .code(err.output.statusCode)
         .type('application/json')
         .headers(err.output.headers)
+      Object.assign(payload, err.data)
     }
-    return commonResponse.commonWrapper(req, rep, { error: err.message })
+    return commonResponse.commonWrapper(req, rep, payload)
   })
 
   /* READY */

@@ -18,9 +18,8 @@ export default class Identity extends BaseModel {
       password: { type: 'string', maxLength: 255 },
       phoneVerified: { type: 'boolean', default: false },
       verificationToken: { type: ['string', null] },
-      lastLogin: { type: ['date', null] },
-      lockoutEnd: { type: ['date', null] },
-      lockoutEnabled: { type: 'boolean', default: false },
+      lastLogin: { type: ['string', null], format: 'date-time' },
+      lockoutSince: { type: ['string', null], format: 'date-time' },
       accessFailedCount: { type: 'integer', default: 0 }
     }
   })
