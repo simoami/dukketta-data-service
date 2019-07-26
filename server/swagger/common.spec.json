@@ -458,12 +458,9 @@
               "type": "string",
               "format": "date-time"
             },
-            "lockoutEnd": {
+            "lockoutSince": {
               "type": "string",
               "format": "date-time"
-            },
-            "lockoutEnabled": {
-              "type": "boolean"
             },
             "accessFailedCount": {
               "type": "integer"
@@ -531,12 +528,9 @@
               "type": "string",
               "format": "date-time"
             },
-            "lockoutEnd": {
+            "lockoutSince": {
               "type": "string",
               "format": "date-time"
-            },
-            "lockoutEnabled": {
-              "type": "boolean"
             },
             "accessFailedCount": {
               "type": "integer"
@@ -935,7 +929,8 @@
         "error": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": true
     }
   }
 }

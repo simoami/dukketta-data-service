@@ -1,6 +1,7 @@
 // implementation of the operations in the openapi specification
 import config from 'config'
 import assert from 'assert'
+import moment from 'moment'
 import User from 'models/User'
 import Identity from 'models/Identity'
 import Auth from 'lib/auth'
@@ -8,23 +9,52 @@ import Errors from 'lib/errors'
 import UserService from './UserService'
 import RoleService from './RoleService'
 import ResourceService from './ResourceService'
+import { knexSnakeCaseMappers } from 'objection'
 const authConfig = config.get('services.auth')
 
 export default class AuthService {
-  authenticate = async (username, password, expiresIn) => {
+  authenticate = async (usernameOrEmail, password, expiresIn) => {
     const identity = await Identity.query()
-      .findOne(username ? { username } : { email })
-      .eager('user')
-      .skipUndefined()
+      .where('username', usernameOrEmail)
+      .orWhere('email', usernameOrEmail)
+      .first()
+      .joinEager('user')
+    // .skipUndefined()
 
     if (!identity || !identity.user.active) {
       throw Errors.AUTH_INVALID_CREDENTIALS()
     }
-
+    let accessFailedCount = identity.accessFailedCount
+    if (identity.lockoutSince) {
+      if (moment(identity.lockoutSince).add(authConfig.lockoutDuration, 'seconds') > moment()) {
+        throw Errors.AUTH_INVALID_CREDENTIALS({
+          locked: true,
+          attemptsLeft: 0
+        })
+      } else {
+        accessFailedCount = 0
+      }
+    }
     const result = await Auth.compare(password, identity.password)
     if (!result) {
-      throw Errors.AUTH_INVALID_CREDENTIALS()
+      accessFailedCount += 1
+      const update = {
+        accessFailedCount,
+        lockoutSince:
+          accessFailedCount > authConfig.maxFailedLoginAttempts ? new Date().toISOString() : null
+      }
+      await identity.$query().patchAndFetch(update)
+      throw Errors.AUTH_INVALID_CREDENTIALS({
+        locked: !!update.lockoutSince,
+        attemptsLeft: Math.max(0, authConfig.maxFailedLoginAttempts - accessFailedCount + 1)
+      })
     }
+
+    await identity.$query().patchAndFetch({
+      lastLogin: Identity.fn.now(),
+      accessFailedCount: 0,
+      lockoutSince: null
+    })
     const token = await Auth.getToken({ id: identity.userId }, authConfig.expiresIn)
     return { token, identity }
   }

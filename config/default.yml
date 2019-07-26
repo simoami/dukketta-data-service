@@ -16,6 +16,8 @@ services:
     signupIn: 2592000 # token validity for the signup process: 30d
     passwordResetIn: 900 # token validity for password reset: 15m
     loginIn: 604800  # maximum renewable authentication validity in seconds: 7d
+    lockoutDuration: 300 # lockout duration in seconds after multiple failed login attempts: 5 mins 
+    maxFailedLoginAttempts: 5 # Maximum failed attempts before lockout: 5 
     version: 1 # the current token version
 
   db:
