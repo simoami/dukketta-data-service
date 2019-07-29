@@ -6,8 +6,9 @@
 import UserService from 'services/UserService'
 import MembershipService from 'services/MembershipService'
 import AccountService from 'services/AccountService'
+import Errors from 'lib/errors'
 
-// const userService = new UserService()
+const userService = new UserService()
 const accountService = new AccountService()
 const membershipService = new MembershipService()
 
@@ -38,19 +39,37 @@ exports.getProfile = async (req, rep) => {
   const tenant = req.tenant
 
   if (!token) {
-    return rep.unauthorized()
+    throw Errors.AUTH_INVALID_TOKEN('User in session not found')
   }
-  if (!tenant) {
-    return rep.forbidden('tenant unidentified')
-  }
-
-  const member = await membershipService.getProfile(token.id, tenant.id)
-  // const user = await userService.getProfile(token.id)
-  if (!member) return rep.unauthorized('User in session not found')
-  const accounts = await accountService.getAccountsByUser(token.id)
+  // if (!tenant) {
+  //   return rep.forbidden('tenant unidentified')
+  // }
+  const user = await userService.getProfile(token.id)
+  if (!user) throw Errors.AUTH_INVALID_TOKEN('User in session not found')
+  const memberships = user.memberships.map(m => {
+    return {
+      id: m.id,
+      accountEmail: m.accountEmail,
+      accountPhone: m.accountPhone,
+      account: {
+        id: m.account.id,
+        name: m.account.name,
+        subdomain: m.account.subdomain,
+        baseUrl: m.account.baseUrl,
+        logoUrl: null,
+        maxForecastYears: m.account.maxForecastYears,
+        maxProjects: m.account.maxProjects,
+        maxUsers: m.account.maxUsers,
+        features: m.account.features
+      },
+      role: m.role.slug,
+      permissions: m.role.permissions.map(p => p.slug)
+    }
+  })
   const profile = {
-    ...member,
-    accounts: accounts.map(a => ({ id: a.id, name: a.name, subdomain: a.subdomain }))
+    ...user,
+    memberships,
+    currentMembership: tenant ? memberships.find(m => m.account.id === tenant.id) : null
   }
   return {
     profile
