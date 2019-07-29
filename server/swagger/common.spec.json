@@ -421,19 +421,20 @@
           "type": "integer",
           "default": 0
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "createdBy": {
+        "language": {
           "type": "string"
         },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedBy": {
+        "phone": {
           "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "memberships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Membership"
+          }
         },
         "identity": {
           "type": "object",
@@ -471,6 +472,25 @@
       "additionalProperties": true,
       "required": ["firstName", "lastName", "email"]
     },
+    "Membership": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "account": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {}
+        }
+      }
+    },
     "User": {
       "type": "object",
       "title": "User",
@@ -490,6 +510,12 @@
         "sortOrder": {
           "type": "integer",
           "default": 0
+        },
+        "language": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
         },
         "createdAt": {
           "type": "string",

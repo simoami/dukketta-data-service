@@ -41,6 +41,14 @@ export default class User extends BaseModel {
         from: 'users.id',
         to: 'identities.userId'
       }
+    },
+    memberships: {
+      relation: BaseModel.HasManyRelation,
+      modelClass: 'Membership',
+      join: {
+        from: 'users.id',
+        to: 'memberships.userId'
+      }
     }
   }
 }

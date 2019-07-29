@@ -35,9 +35,12 @@ export default class UserService extends PersistentService {
   // }
 
   getProfile = async id => {
+    if (!id) return null
     return this.findById(id)
-      .omit(['password'])
-      .eager('role.permissions')
+      .where('users.active', true)
+      .omit(['password', 'activationKey'])
+      .joinEager('memberships.[account,role.permissions]')
+      .modifyEager('memberships.account', builder => builder.where('active', true))
   }
 
   userExists = async usernameOrEmail => {
@@ -177,8 +180,6 @@ export default class UserService extends PersistentService {
       .$query()
       .omit(['password'])
       .include(include, '[roles]')
-
-    // TODO don't return the password. perhaps a responsibility of the model?
     return { user }
   }
 
