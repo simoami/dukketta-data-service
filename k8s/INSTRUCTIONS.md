@@ -25,7 +25,7 @@ Generate a Google Cloud managed SSL of type (DV only - Domain Validation)
 ref: https://blog.collaborizm.com/how-to-use-google-managed-ssl-certificates-on-gke-7a56fc514ef8
 
 ```
-gcloud beta compute ssl-certificates create app-dev-dukketta-com --domains app.dev.dukketta.com
+gcloud beta compute ssl-certificates create app-dev-dukketta-com --domains app.dev-dukketta.com
 ```
 
 List existing url-maps
