@@ -134,6 +134,9 @@ exports.update = async (req, rep) => {
   delete data.groupId
   delete data.accountId
   delete data.userId
+  delete data.project
+  delete data.entity
+  delete data.group
 
   const flow = await flowService
     .findById(id)
