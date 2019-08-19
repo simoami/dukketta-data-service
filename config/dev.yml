@@ -1,8 +1,8 @@
-publicUrl: https://{subdomain}.dev.dukketta.com
-publicServerUrl: https://{subdomain}.dev.dukketta.com
+publicUrl: https://{subdomain}.dev-dukketta.com
+publicServerUrl: https://{subdomain}.dev-dukketta.com
 services:
   auth:
-    domain: dev.dukketta.com # used for session cookies
+    domain: dev-dukketta.com # used for session cookies
     secret: ***REMOVED***
 
   db:
