@@ -14,9 +14,10 @@ const authConfig = config.get('services.auth')
 
 export default class AuthService {
   authenticate = async (usernameOrEmail, password, expiresIn) => {
+    const lcUsernameOrEmail = String(usernameOrEmail).toLowerCase()
     const identity = await Identity.query()
-      .where('username', usernameOrEmail)
-      .orWhere('email', usernameOrEmail)
+      .where('username', lcUsernameOrEmail)
+      .orWhere('email', lcUsernameOrEmail)
       .first()
       .joinEager('user')
     // .skipUndefined()
