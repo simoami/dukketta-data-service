@@ -16,13 +16,13 @@ const internals = {}
 internals.tokenCookieOptions = {
   domain: authConfig.domain,
   path: '/',
+  maxAge: 1 * 24 * 60 * 60, // expires in one day
   secure: true, // warm & fuzzy feelings
   httpOnly: true, // prevent javascript from messing with it
   sameSite: true // don't allow violations of RFC 6265
 }
 internals.loggedInCookieOptions = {
   ...internals.tokenCookieOptions,
-  maxAge: 1 * 24 * 60 * 60, // expires in one day
   httpOnly: false
 }
 
