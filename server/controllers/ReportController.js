@@ -23,17 +23,23 @@ const flowService = new FlowService()
  * @returns {Response} the response object containing the amortization schedule
  */
 exports.getLoanAmortizationSchedule = async (req, rep) => {
-  const identity = await getIdentityFromRequest(req)
+  const membership = await getIdentityFromRequest(req)
   // const tenant = getTenantFromRequest(req)
-  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
   const url = `${reportingServiceConfig.url}/reporting/amortizationSchedule`
-  const { body } = await got.post(url, {
-    json: true,
-    body: req.body,
-    headers: { 'x-request-id': req.id }
-  })
-  return {
-    amortization: body.data
+  try {
+    const { body } = await got.post(url, {
+      json: true,
+      body: req.body,
+      headers: { 'x-request-id': req.id }
+    })
+    return {
+      amortization: body.data
+    }
+  } catch (err) {
+    req.log.error(err)
+    const message = err.body.errors ? err.body.errors.toString() : err.message
+    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
   }
 }
 
@@ -45,9 +51,9 @@ exports.getLoanAmortizationSchedule = async (req, rep) => {
  * @returns {Response} the response object containing the report
  */
 exports.getBalanceSheet = async (req, rep) => {
-  const identity = await getIdentityFromRequest(req)
+  const membership = await getIdentityFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
   const { modelType, id } = req.params
   const { period, scope, minYears } = req.query
   let containerData
@@ -59,19 +65,25 @@ exports.getBalanceSheet = async (req, rep) => {
     containerData = await getFlowContainerById(id, tenant.id)
     projectId = containerData.project.id
   }
-  const project = await projectService.getProject(projectId, tenant.id, identity)
+  const project = await projectService.getProject(projectId, tenant.id, membership)
   // ACCESS CHECK
-  project.$requireAccess(identity, 'reports:view')
+  project.$requireAccess(membership, 'reports:view')
 
   Object.assign(containerData, { minYears: minYears || 0 })
   const url = `${reportingServiceConfig.url}/reporting/balanceSheet/${modelType}?period=${period}`
-  const { body } = await got.post(url, {
-    json: true,
-    body: containerData,
-    headers: { 'x-request-id': req.id }
-  })
-  return {
-    report: body.report
+  try {
+    const { body } = await got.post(url, {
+      json: true,
+      body: containerData,
+      headers: { 'x-request-id': req.id }
+    })
+    return {
+      report: body.report
+    }
+  } catch (err) {
+    req.log.error(err)
+    const message = err.body.errors ? err.body.errors.toString() : err.message
+    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
   }
 }
 
@@ -83,9 +95,9 @@ exports.getBalanceSheet = async (req, rep) => {
  * @returns {Response} the response object containing the report
  */
 exports.getProfitLoss = async (req, rep) => {
-  const identity = await getIdentityFromRequest(req)
+  const membership = await getIdentityFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
   const { modelType, id } = req.params
   const { period, scope, minYears } = req.query
   let containerData
@@ -97,19 +109,26 @@ exports.getProfitLoss = async (req, rep) => {
     containerData = await getFlowContainerById(id, tenant.id)
     projectId = containerData.project.id
   }
-  const project = await projectService.getProject(projectId, tenant.id, identity)
+  const project = await projectService.getProject(projectId, tenant.id, membership)
   // ACCESS CHECK
-  project.$requireAccess(identity, 'reports:view')
+  project.$requireAccess(membership, 'reports:view')
 
   Object.assign(containerData, { minYears: minYears || 0 })
   const url = `${reportingServiceConfig.url}/reporting/profitLoss/${modelType}?period=${period}`
-  const { body } = await got.post(url, {
-    json: true,
-    body: containerData,
-    headers: { 'x-request-id': req.id }
-  })
-  return {
-    report: body.report
+
+  try {
+    const { body } = await got.post(url, {
+      json: true,
+      body: containerData,
+      headers: { 'x-request-id': req.id }
+    })
+    return {
+      report: body.report
+    }
+  } catch (err) {
+    req.log.error(err)
+    const message = err.body.errors ? err.body.errors.toString() : err.message
+    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
   }
 }
 
@@ -121,9 +140,9 @@ exports.getProfitLoss = async (req, rep) => {
  * @returns {Response} the response object containing the report
  */
 exports.getCashFlow = async (req, rep) => {
-  const identity = await getIdentityFromRequest(req)
+  const membership = await getIdentityFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
   const { modelType, id } = req.params
   const { period, scope, minYears } = req.query
   let containerData
@@ -135,19 +154,25 @@ exports.getCashFlow = async (req, rep) => {
     containerData = await getFlowContainerById(id, tenant.id)
     projectId = containerData.project.id
   }
-  const project = await projectService.getProject(projectId, tenant.id, identity)
+  const project = await projectService.getProject(projectId, tenant.id, membership)
   // ACCESS CHECK
-  project.$requireAccess(identity, 'reports:view')
+  project.$requireAccess(membership, 'reports:view')
 
   Object.assign(containerData, { minYears: minYears || 0 })
   const url = `${reportingServiceConfig.url}/reporting/cashFlow/${modelType}?period=${period}`
-  const { body } = await got.post(url, {
-    json: true,
-    body: containerData,
-    headers: { 'x-request-id': req.id }
-  })
-  return {
-    report: body.report
+  try {
+    const { body } = await got.post(url, {
+      json: true,
+      body: containerData,
+      headers: { 'x-request-id': req.id }
+    })
+    return {
+      report: body.report
+    }
+  } catch (err) {
+    req.log.error(err)
+    const message = err.body.errors ? err.body.errors.toString() : err.message
+    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
   }
 }
 
@@ -181,7 +206,7 @@ async function getFlowContainersByProjectId(id, scope, accountId) {
     .findByCriteria(criteria)
     .withTenant(accountId)
     .where('disabled', false)
-    .include(['entity', 'group]'])
+    .include(['entity', 'group'])
 
   return {
     project,
