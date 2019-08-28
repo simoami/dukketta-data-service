@@ -91,15 +91,9 @@
           "type": "string",
           "format": "date-time"
         },
-        "createdBy": {
-          "type": "string"
-        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"
-        },
-        "updatedBy": {
-          "type": "string"
         },
         "sortOrder": {
           "type": "integer",
@@ -154,15 +148,9 @@
           "type": "string",
           "format": "date-time"
         },
-        "createdBy": {
-          "type": "string"
-        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"
-        },
-        "updatedBy": {
-          "type": "string"
         },
         "sortOrder": {
           "type": "integer",
@@ -195,15 +183,9 @@
           "type": "string",
           "format": "date-time"
         },
-        "createdBy": {
-          "type": "string"
-        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"
-        },
-        "updatedBy": {
-          "type": "string"
         },
         "sortOrder": {
           "type": "integer",
@@ -243,15 +225,9 @@
           "type": "string",
           "format": "date-time"
         },
-        "createdBy": {
-          "type": "string"
-        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"
-        },
-        "updatedBy": {
-          "type": "string"
         }
       },
       "additionalProperties": true,
@@ -325,15 +301,9 @@
           "type": "string",
           "format": "date-time"
         },
-        "createdBy": {
-          "type": "string"
-        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"
-        },
-        "updatedBy": {
-          "type": "string"
         }
       },
       "additionalProperties": true,
@@ -504,6 +474,9 @@
         "lastName": {
           "type": "string"
         },
+        "fullName": {
+          "type": "string"
+        },
         "active": {
           "type": "boolean"
         },
@@ -521,15 +494,12 @@
           "type": "string",
           "format": "date-time"
         },
-        "createdBy": {
-          "type": "string"
-        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"
         },
         "updatedBy": {
-          "type": "string"
+          "type": "object"
         },
         "identity": {
           "type": "object",
@@ -622,6 +592,9 @@
           "type": "number"
         },
         "periodPayment": {
+          "type": "number"
+        },
+        "periodPaymentInterestOnly": {
           "type": "number"
         },
         "totalPayments": {
@@ -960,6 +933,27 @@
         }
       },
       "additionalProperties": true
+    },
+    "AuditUser": {
+      "type": "object",
+      "title": "AuditUser",
+      "description": "Audit light user record",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        }
+      }
     }
+
+
   }
 }
