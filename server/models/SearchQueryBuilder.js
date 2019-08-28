@@ -68,7 +68,11 @@ export default class SearchQueryBuilder extends QueryBuilder {
     // For security reasons, limit the relations that can be fetched.
     let relations = condition
     if (Array.isArray(relations)) {
-      relations = relations.map(r => r.replace(/[\[\]]/g, '')).join(',')
+      relations = relations
+        .map(r => {
+          return r.indexOf('[') === 0 ? r.substring(1, r.length - 1) : r
+        })
+        .join(',')
       relations = `[${relations}]`
     }
     if (allowed) {
