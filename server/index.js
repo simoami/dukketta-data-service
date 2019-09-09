@@ -38,6 +38,7 @@ function build(opts = {}) {
     }
     return commonResponse.commonWrapper(req, rep, payload)
   })
+  fastify.server.setTimeout(config.get('serverTimeout'))
 
   /* READY */
   fastify.ready().then(() => {
