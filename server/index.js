@@ -61,7 +61,9 @@ module.exports = build
 if (require.main === module) {
   const fastify = build({
     logger: {
-      level: 'info'
+      level: 'info',
+      useLevelLabels: true,
+      changeLevelName: 'levelname'
     },
     requestIdHeader: 'x-request-id',
     genReqId: req => req.headers['x-request-id'] || uuidv4(),

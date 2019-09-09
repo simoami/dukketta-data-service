@@ -77,7 +77,11 @@ exports.getBalanceSheet = async (req, rep) => {
       body: containerData,
       headers: { 'x-request-id': req.id }
     })
-    req.log.info(`Received report data`)
+    req.log.info(`Received report data`, {
+      date: body.date,
+      duration: body.duration,
+      name: body.name
+    })
     return {
       report: body.report
     }
@@ -124,7 +128,11 @@ exports.getProfitLoss = async (req, rep) => {
       body: containerData,
       headers: { 'x-request-id': req.id }
     })
-    req.log.info(`Received report data`)
+    req.log.info(`Received report data`, {
+      date: body.date,
+      duration: body.duration,
+      name: body.name
+    })
     return {
       report: body.report
     }
@@ -170,7 +178,11 @@ exports.getCashFlow = async (req, rep) => {
       body: containerData,
       headers: { 'x-request-id': req.id }
     })
-    req.log.info(`Received report data`)
+    req.log.info(`Received report data`, {
+      date: body.date,
+      duration: body.duration,
+      name: body.name
+    })
     return {
       report: body.report
     }
