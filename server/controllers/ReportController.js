@@ -6,7 +6,6 @@ import config from 'config'
 import got from 'got'
 
 import { getIdentityFromRequest, getTenantFromRequest } from 'lib/common'
-import { requireAuth } from 'services/AuthService'
 import FlowService from 'services/FlowService'
 import ProjectService from 'services/ProjectService'
 import Errors from 'lib/errors'
@@ -72,11 +71,13 @@ exports.getBalanceSheet = async (req, rep) => {
   Object.assign(containerData, { minYears: minYears || 0 })
   const url = `${reportingServiceConfig.url}/reporting/balanceSheet/${modelType}?period=${period}`
   try {
+    req.log.info(`Fetching report from ${url}`)
     const { body } = await got.post(url, {
       json: true,
       body: containerData,
       headers: { 'x-request-id': req.id }
     })
+    req.log.info(`Received report data`)
     return {
       report: body.report
     }
@@ -117,11 +118,13 @@ exports.getProfitLoss = async (req, rep) => {
   const url = `${reportingServiceConfig.url}/reporting/profitLoss/${modelType}?period=${period}`
 
   try {
+    req.log.info(`Fetching report from ${url}`)
     const { body } = await got.post(url, {
       json: true,
       body: containerData,
       headers: { 'x-request-id': req.id }
     })
+    req.log.info(`Received report data`)
     return {
       report: body.report
     }
@@ -161,11 +164,13 @@ exports.getCashFlow = async (req, rep) => {
   Object.assign(containerData, { minYears: minYears || 0 })
   const url = `${reportingServiceConfig.url}/reporting/cashFlow/${modelType}?period=${period}`
   try {
+    req.log.info(`Fetching report from ${url}`)
     const { body } = await got.post(url, {
       json: true,
       body: containerData,
       headers: { 'x-request-id': req.id }
     })
+    req.log.info(`Received report data`)
     return {
       report: body.report
     }
