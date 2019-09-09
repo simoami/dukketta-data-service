@@ -37,7 +37,7 @@ exports.getLoanAmortizationSchedule = async (req, rep) => {
     }
   } catch (err) {
     req.log.error(err)
-    const message = err.body.errors ? err.body.errors.toString() : err.message
+    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
     throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
   }
 }
@@ -92,7 +92,7 @@ exports.getBalanceSheet = async (req, rep) => {
     }
   } catch (err) {
     req.log.error(err)
-    const message = err.body.errors ? err.body.errors.toString() : err.message
+    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
     throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
   }
 }
@@ -148,7 +148,7 @@ exports.getProfitLoss = async (req, rep) => {
     }
   } catch (err) {
     req.log.error(err)
-    const message = err.body.errors ? err.body.errors.toString() : err.message
+    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
     throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
   }
 }
@@ -203,7 +203,7 @@ exports.getCashFlow = async (req, rep) => {
     }
   } catch (err) {
     req.log.error(err)
-    const message = err.body.errors ? err.body.errors.toString() : err.message
+    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
     throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
   }
 }
