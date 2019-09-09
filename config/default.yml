@@ -1,6 +1,7 @@
 host: 0.0.0.0
 port: 3000
 restApiRoot: /api
+serverTimeout: 600000 # Wait 10 mins for incoming request timeouts
 publicUrl: https://{subdomain}.dukketta.local:3000
 publicServerUrl: https://{subdomain}.dukketta.local:3000
 passwordResetUrl: /reset-password

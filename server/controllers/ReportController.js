@@ -76,7 +76,8 @@ exports.getBalanceSheet = async (req, rep) => {
     const { body } = await got.post(url, {
       json: true,
       body: containerData,
-      headers: { 'x-request-id': req.id }
+      headers: { 'x-request-id': req.id },
+      retry: 0
     })
     const {
       report: { date, duration, name }
@@ -131,7 +132,8 @@ exports.getProfitLoss = async (req, rep) => {
     const { body } = await got.post(url, {
       json: true,
       body: containerData,
-      headers: { 'x-request-id': req.id }
+      headers: { 'x-request-id': req.id },
+      retry: 0
     })
     const {
       report: { date, duration, name }
@@ -185,7 +187,8 @@ exports.getCashFlow = async (req, rep) => {
     const { body } = await got.post(url, {
       json: true,
       body: containerData,
-      headers: { 'x-request-id': req.id }
+      headers: { 'x-request-id': req.id },
+      retry: 0
     })
     const {
       report: { date, duration, name }

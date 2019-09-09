@@ -13,17 +13,22 @@ async function tenant(fastify, opts) {
       return
     }
     try {
-      if (request.headers && request.headers.host) {
+      if (request.headers['x-tenant-id']) {
+        request.tenant = request.headers['x-tenant-id']
+      } else if (request.headers.host) {
         let host = request.headers.host.split(':')[0]
         host = host.trim()
         const parts = host.split('.')
         const subdomain = parts.length > 1 ? parts[0] : ''
         if (isValid(subdomain)) {
-          fastify.log.info('request subdomain', subdomain)
-          const matches = await accountService.findByField({ name: 'subdomain', value: subdomain })
+          request.log.info('request subdomain', subdomain)
+          const matches = await accountService.findByField({
+            name: 'subdomain',
+            value: subdomain
+          })
           request.tenant = matches.length > 0 ? matches[0] : undefined
         } else {
-          fastify.log.info('no valid subdomain identified', subdomain)
+          request.log.info('no valid subdomain identified', subdomain)
         }
       }
     } catch (err) {
