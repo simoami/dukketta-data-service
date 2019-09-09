@@ -62,6 +62,10 @@ if (require.main === module) {
   const fastify = build({
     logger: {
       level: 'info',
+      redact: {
+        paths: ['gotOptions', 'password', 'secret', 'token'],
+        censor: '**'
+      },
       useLevelLabels: true,
       changeLevelName: 'levelname'
     },
