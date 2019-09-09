@@ -65,6 +65,7 @@ if (require.main === module) {
     },
     requestIdHeader: 'x-request-id',
     genReqId: req => req.headers['x-request-id'] || uuidv4(),
+    bodyLimit: Math.pow(1024, 2) * 50, // 50MB
     tenant,
     openApiSpec,
     commonResponse,
