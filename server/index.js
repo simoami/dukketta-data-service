@@ -8,6 +8,8 @@ import commonResponse from 'plugins/common-response'
 import openApiSpec from 'plugins/openapi-spec'
 import * as database from 'lib/database'
 
+process.send = process.send || function() {}
+
 function build(opts = {}) {
   const fastify = Fastify(opts)
 
