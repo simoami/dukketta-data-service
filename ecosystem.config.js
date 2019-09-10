@@ -4,7 +4,10 @@ module.exports = {
       name: 'app',
       script: './build/index.js',
       instance_var: 'INSTANCE_ID',
-      instances: 'max',
+      instances: '-1',
+      minUptime: '',
+      autorestart: false,
+      wait_ready: true,
       exec_mode: 'cluster'
     }
   ]
