@@ -43,12 +43,13 @@ function build(opts = {}) {
   /* READY */
   fastify.ready().then(() => {
     console.log('\nDEFINED ROUTES\n', fastify.printRoutes())
+    if (require.main === module) {
+      fastify.log.info('Setup database configuration')
+      database.connect()
+      fastify.log.info('Database Connected!')
+    }
     // Below signal is sent to PM2 which expects it when setting
     // wait_ready: true in process file
-    fastify.log.info('Setup database configuration')
-    database.connect()
-    fastify.log.info('Database Connected!')
-
     process.send('ready')
   })
   return fastify
