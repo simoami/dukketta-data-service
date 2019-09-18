@@ -54,11 +54,9 @@ export default class ProjectService extends PersistentService {
       relate: ['projectMembership.role']
     }
 
-    const project = await Project.query()
+    return await Project.query()
       .insertGraph(data, options)
       .context(context)
-    // const project = await super.create(data, context)
-    return project
   }
 
   // getProjectById = async (req, rep) => {

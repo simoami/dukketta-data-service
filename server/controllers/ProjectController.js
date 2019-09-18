@@ -103,7 +103,9 @@ exports.create = async (req, rep) => {
     userId: membership.userId,
     public: false // force create private projects
   })
-  const project = await projectService.create(data, { user: membership })
+  const insereted = await projectService.create(data, { user: membership })
+  const project = await projectService.getProject(insereted.id, tenant.id, membership)
+
   project.$buildMembers(membership)
   await project.$enrichAudit()
   return { project }
