@@ -6,7 +6,7 @@ import User from 'models/User'
 import AccountService from 'services/AccountService'
 
 import PersistentService from './PersistentService'
-import { getIdentityFromRequest } from 'lib/common'
+import { getMembershipFromRequest } from 'lib/common'
 import Auth from 'lib/auth'
 const authConfig = config.get('services.auth')
 const sgConfig = config.get('services.sendgrid')
@@ -38,8 +38,18 @@ export default class UserService extends PersistentService {
     if (!id) return null
     return this.findById(id)
       .where('users.active', true)
-      .omit(['password', 'activationKey'])
-      .joinEager('memberships.[account,role.permissions]')
+      .omit([
+        'password',
+        'activationKey',
+        'deletedAt',
+        'createdAt',
+        'createdBy',
+        'updatedAt',
+        'updatedBy',
+        'active',
+        'sortOrder'
+      ])
+      .eager('[identity,memberships.[account,role.permissions]]')
       .modifyEager('memberships.account', builder => builder.where('active', true))
   }
 
@@ -54,7 +64,7 @@ export default class UserService extends PersistentService {
   }
 
   verifyEmail = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const user = await this.findById(userId)
@@ -126,7 +136,7 @@ export default class UserService extends PersistentService {
   }
 
   getUsers = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     const accountSubdomain = 'dukketta'
     const { include } = req.query
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
@@ -139,7 +149,7 @@ export default class UserService extends PersistentService {
   }
 
   getUserById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -183,72 +193,42 @@ export default class UserService extends PersistentService {
     return { user }
   }
 
-  updateUserById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
-    if (!userId) throw Errors.AUTH_INVALID_TOKEN()
+  // update = function(id, entity) {
+  //   return Repository.tx(Repository.User.model, async txUserRepository => {
+  //     const getUserByID = txUserRepository.findOne(id)
+  //     const getEqualUsers =
+  //       entity.username || entity.email
+  //         ? txUserRepository
+  //             .query()
+  //             .skipUndefined()
+  //             .where('username', entity.username)
+  //             .orWhere('email', entity.email)
+  //         : Promise.resolve([])
 
-    const { id } = req.params
-    const { include } = req.query
+  //     const [user, equalUsers] = await Promise.all([getUserByID, getEqualUsers])
 
-    const { password, ...userInfo } = req.body
-    delete userInfo.id
-    delete userInfo.createdAt
-    delete userInfo.updatedAt
-    delete userInfo.createdBy
+  //     if (!user) {
+  //       throw NSError.RESOURCE_NOT_FOUND()
+  //     }
 
-    let user = await this.findById(id)
-    if (!user) return rep.notFound('User not found')
-    if (user.id !== userId) return rep.forbidden()
+  //     // username or email is already taken, we should not update
+  //     if (equalUsers.length > 0 && equalUsers.some(equalUser => equalUser.id !== user.id)) {
+  //       throw NSError.RESOURCE_DUPLICATE()
+  //     }
 
-    await this.patch(user, body)
+  //     const fields = ['username', 'name', 'email', 'avatar', 'active']
+  //     Hoek.merge(user, Hoek.cloneWithShallow(entity, fields))
 
-    if (password) {
-      await this.changePassword(id, password)
-    }
+  //     if (entity.password) {
+  //       user.password = await Auth.crypt(entity.password)
+  //     }
 
-    user = await user
-      .$query()
-      .omit(['password'])
-      .include(include, '[roles]')
-    return { user }
-  }
-
-  update = function(id, entity) {
-    return Repository.tx(Repository.User.model, async txUserRepository => {
-      const getUserByID = txUserRepository.findOne(id)
-      const getEqualUsers =
-        entity.username || entity.email
-          ? txUserRepository
-              .query()
-              .skipUndefined()
-              .where('username', entity.username)
-              .orWhere('email', entity.email)
-          : Promise.resolve([])
-
-      const [user, equalUsers] = await Promise.all([getUserByID, getEqualUsers])
-
-      if (!user) {
-        throw NSError.RESOURCE_NOT_FOUND()
-      }
-
-      // username or email is already taken, we should not update
-      if (equalUsers.length > 0 && equalUsers.some(equalUser => equalUser.id !== user.id)) {
-        throw NSError.RESOURCE_DUPLICATE()
-      }
-
-      const fields = ['username', 'name', 'email', 'avatar', 'active']
-      Hoek.merge(user, Hoek.cloneWithShallow(entity, fields))
-
-      if (entity.password) {
-        user.password = await Auth.crypt(entity.password)
-      }
-
-      return txUserRepository.update(user)
-    })
-  }
+  //     return txUserRepository.update(user)
+  //   })
+  // }
 
   deleteUserById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -268,7 +248,7 @@ export default class UserService extends PersistentService {
   }
 
   deactivateUserById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params

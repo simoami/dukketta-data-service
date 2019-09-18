@@ -89,7 +89,7 @@
             }
           }
         },
-        "operationId": "getUsers",
+        "operationId": "list",
         "tags": ["users"]
       },
       "post": {
@@ -114,7 +114,7 @@
             }
           }
         },
-        "operationId": "createUser",
+        "operationId": "create",
         "tags": ["users"]
       }
     },
@@ -144,6 +144,23 @@
         "summary": "Get profile of user in session",
         "operationId": "getProfile",
         "tags": ["users"]
+      },
+      "put": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "operationId": "updateProfile",
+        "tags": ["users"]
       }
     },
     "/v1/users/{id}": {
@@ -170,7 +187,7 @@
           }
         },
         "summary": "",
-        "operationId": "getUserById",
+        "operationId": "get",
         "parameters": [
           {
             "in": "path",
@@ -195,7 +212,7 @@
             }
           }
         },
-        "operationId": "updateUserById",
+        "operationId": "update",
         "parameters": [
           {
             "in": "path",
@@ -215,7 +232,7 @@
             }
           }
         },
-        "operationId": "deleteUserById",
+        "operationId": "delete",
         "parameters": [
           {
             "in": "path",

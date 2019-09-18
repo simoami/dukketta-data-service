@@ -9,6 +9,7 @@ export default class Role extends BaseModel {
   static LIMIT_DEFAULT = 10
   static tableName = 'roles'
   static searchFields = ['name', 'description']
+  static isPublic = false
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['name'],

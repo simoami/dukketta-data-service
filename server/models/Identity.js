@@ -7,10 +7,13 @@ export default class Identity extends BaseModel {
   static searchFields = ['username', 'email']
   static SORT_ORDER = [{ field: 'sortOrder', order: 'asc' }, { field: 'createdAt', order: 'desc' }]
 
+  static isPublic = false
+
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['email', 'username'],
 
     properties: {
+      id: { type: 'integer' },
       userId: { type: 'string', maxLength: 36 },
       username: { type: 'string', maxLength: 64 },
       email: { type: 'string', maxLength: 128 },

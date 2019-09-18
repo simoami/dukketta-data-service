@@ -1,13 +1,13 @@
 // implementation of the operations in the openapi specification
 import Resource from 'models/Resource'
 import PersistentService from './PersistentService'
-import { getIdentityFromRequest } from 'lib/common'
+import { getMembershipFromRequest } from 'lib/common'
 
 export default class ResourceService extends PersistentService {
   static model = Resource
 
   getResources = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const resources = await this.findAll(req.query)
@@ -17,7 +17,7 @@ export default class ResourceService extends PersistentService {
   }
 
   getResourceById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -30,7 +30,7 @@ export default class ResourceService extends PersistentService {
   }
 
   createResource = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const body = {
@@ -48,7 +48,7 @@ export default class ResourceService extends PersistentService {
   }
 
   updateResourceById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -75,7 +75,7 @@ export default class ResourceService extends PersistentService {
   }
 
   deleteResourceById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params

@@ -25,7 +25,7 @@ export default class EntityService extends PersistentService {
   }
 
   // getEntities = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const entities = await this.findAll(req.query)
@@ -35,7 +35,7 @@ export default class EntityService extends PersistentService {
   // }
 
   // getEntityById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params
@@ -48,7 +48,7 @@ export default class EntityService extends PersistentService {
   // }
 
   // createEntity = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   // Ensure the project we're adding to exists and belongs to user
@@ -83,7 +83,7 @@ export default class EntityService extends PersistentService {
   // }
 
   // updateEntityById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params
@@ -109,7 +109,7 @@ export default class EntityService extends PersistentService {
   // }
 
   // deleteEntityById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params

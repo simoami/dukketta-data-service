@@ -1,6 +1,8 @@
 import BaseModel, { mergeSchemas } from './BaseModel'
 import Errors from 'lib/errors'
 
+const ROLE_OWNER = 'project_owner'
+
 export default class Project extends BaseModel {
   static LIMIT_DEFAULT = 10
   static tableName = 'projects'
@@ -10,6 +12,7 @@ export default class Project extends BaseModel {
     { field: `projects.createdAt`, order: 'desc' }
   ]
   static softDelete = true
+  // static defaultEagerAlgorithm = BaseModel.JoinEagerAlgorithm // Don't use JoinEager. Records without related roles disappear from resultset
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['userId', 'name'],
@@ -73,6 +76,14 @@ export default class Project extends BaseModel {
         from: 'projects.id',
         to: 'project_memberships.projectId'
       }
+    },
+    projectMemberships: {
+      relation: BaseModel.HasManyRelation,
+      modelClass: 'ProjectMembership',
+      join: {
+        from: 'projects.id',
+        to: 'project_memberships.projectId'
+      }
     }
 
     // role: {
@@ -90,30 +101,60 @@ export default class Project extends BaseModel {
     // }
   }
 
-  $isOwner(member) {
-    return member.userId === this.userId || member.id === this.userId
+  $getMembershipRole(membershipId) {
+    const membership = this.projectMemberships.find(pm => pm.membershipId === membershipId)
+    return membership ? membership.role : undefined
   }
 
-  $hasAccess(...permissions) {
-    const projectPermissions =
-      (this.projectMembership &&
-        this.projectMembership.role &&
-        this.projectMembership.role.permissions.map(p => p.slug)) ||
-      []
+  $buildMembers(membership) {
+    this.members = this.projectMemberships.map(projectMembership => {
+      const data = projectMembership.toJSON()
+      return {
+        membershipId: data.membershipId,
+        userId: data.user.id,
+        firstName: data.user.firstName,
+        lastName: data.user.lastName,
+        fullName: data.user.fullName,
+        title: data.user.title,
+        language: data.user.language,
+        isOwner: data.role.slug === ROLE_OWNER,
+        role: {
+          name: data.role.name,
+          slug: data.role.slug
+        },
+        permissions: data.role.permissions.map(p => p.slug)
+      }
+    })
+    // this.owner = this.members.find(m => m.role.slug === ROLE_OWNER)
+    this.isOwner = this.$isOwner(membership)
+    delete this.projectMemberships
+    return this
+  }
+
+  $isOwner(membership) {
+    // TODO deprecate owner as record property userId. use role to map owner
+    const { slug: role } = this.$getMembershipRole(membership.id) || {}
+    return membership.userId === this.userId || membership.id === this.userId || role === ROLE_OWNER
+  }
+
+  $hasAccess(membership, ...permissions) {
+    const role = this.$getMembershipRole(membership.id)
+
+    const projectPermissions = (role && role.permissions.map(p => p.slug)) || []
     return !!projectPermissions.find(permission => permissions.indexOf(permission) > -1)
   }
 
-  $canAccess(identity, ...permissions) {
-    if (!this.$isOwner(identity)) {
+  $canAccess(membership, ...permissions) {
+    if (!this.$isOwner(membership)) {
       if (!this.public) return false
-      if (!identity.$hasAccess(...permissions) && !this.$hasAccess(...permissions)) {
+      if (!membership.$hasAccess(...permissions) && !this.$hasAccess(membership, ...permissions)) {
         return false
       }
     }
     return true
   }
 
-  $requireAccess(identity, ...permissions) {
-    if (!this.$canAccess(identity, ...permissions)) throw Errors.AUTH_UNAUTHORIZED()
+  $requireAccess(membership, ...permissions) {
+    if (!this.$canAccess(membership, ...permissions)) throw Errors.AUTH_UNAUTHORIZED()
   }
 }

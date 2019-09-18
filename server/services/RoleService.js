@@ -1,13 +1,13 @@
 // implementation of the operations in the openapi specification
 import Role from 'models/Role'
 import PersistentService from './PersistentService'
-import { getIdentityFromRequest } from 'lib/common'
+import { getMembershipFromRequest } from 'lib/common'
 
 export default class RoleService extends PersistentService {
   static model = Role
 
   getRoles = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const roles = await this.findAll(req.query)
@@ -17,7 +17,7 @@ export default class RoleService extends PersistentService {
   }
 
   getRoleById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -30,7 +30,7 @@ export default class RoleService extends PersistentService {
   }
 
   createRole = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const body = {
@@ -48,7 +48,7 @@ export default class RoleService extends PersistentService {
   }
 
   updateRoleById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -75,7 +75,7 @@ export default class RoleService extends PersistentService {
   }
 
   deleteRoleById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params

@@ -1,13 +1,13 @@
 // implementation of the operations in the openapi specification
 import ProjectTemplate from 'models/ProjectTemplate'
-import { getIdentityFromRequest } from 'lib/common'
+import { getMembershipFromRequest } from 'lib/common'
 import PersistentService from './PersistentService'
 
 export default class ProjectTemplateService extends PersistentService {
   static model = ProjectTemplate
 
   getProjectTemplates = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const projectTemplates = await this.findAll(req.query).where(
@@ -19,7 +19,7 @@ export default class ProjectTemplateService extends PersistentService {
   }
 
   getProjectTemplateById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -31,7 +31,7 @@ export default class ProjectTemplateService extends PersistentService {
   }
 
   createProjectTemplate = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const body = {
@@ -48,7 +48,7 @@ export default class ProjectTemplateService extends PersistentService {
   }
 
   updateProjectTemplateById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -71,7 +71,7 @@ export default class ProjectTemplateService extends PersistentService {
   }
 
   deleteProjectTemplateById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params

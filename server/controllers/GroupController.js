@@ -3,11 +3,11 @@
  * @module
  */
 
-import { getIdentityFromRequest, getTenantFromRequest } from 'lib/common'
-import { requireAuth } from 'services/AuthService'
+import { getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
 import EntityService from 'services/EntityService'
 import ProjectService from 'services/ProjectService'
 import GroupService from 'services/GroupService'
+import { requireAuthenticated } from 'services/AuthService'
 import Errors from 'lib/errors'
 
 const projectService = new ProjectService()
@@ -22,8 +22,7 @@ const groupService = new GroupService()
  * @returns {Response} the response object containing the list of entities
  */
 // exports.list = async (req, rep) => {
-//   // requireAuth(req.accessToken)
-//   const membership = await getIdentityFromRequest(req)
+//   const membership = await getMembershipFromRequest(req)
 //   const tenant = getTenantFromRequest(req)
 //   if (!membership) throw Errors.AUTH_INVALID_TOKEN()
 
@@ -63,7 +62,7 @@ const groupService = new GroupService()
  * @returns {Response} the response object containing the entity
  */
 exports.get = async (req, rep) => {
-  // const membership = await getIdentityFromRequest(req)
+  // const membership = await getMembershipFromRequest(req)
   // const tenant = getTenantFromRequest(req)
   // if (!membership) throw Errors.AUTH_INVALID_TOKEN()
   // // path params are passed as strings
@@ -85,9 +84,10 @@ exports.get = async (req, rep) => {
  * @returns {Response} the response object containing the created entity
  */
 exports.create = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
   // TODO validate model
   const data = req.body
 
@@ -116,9 +116,10 @@ exports.create = async (req, rep) => {
  * @returns {Response} the response object containing the updated entity
  */
 exports.update = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params
@@ -152,9 +153,10 @@ exports.update = async (req, rep) => {
  * @returns {Response} the response object
  */
 exports.delete = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params
@@ -177,9 +179,10 @@ exports.delete = async (req, rep) => {
  * @returns {Response} the response object containing the updated entity
  */
 exports.listGroupFlows = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params

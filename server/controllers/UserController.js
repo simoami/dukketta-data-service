@@ -3,9 +3,11 @@
  * @module
  */
 
+import { getIdentityFromRequest, getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
 import UserService from 'services/UserService'
 import MembershipService from 'services/MembershipService'
 import AccountService from 'services/AccountService'
+import { requireAuthenticated } from 'services/AuthService'
 import Errors from 'lib/errors'
 
 const userService = new UserService()
@@ -20,12 +22,14 @@ const membershipService = new MembershipService()
  * @returns {Response} the response object containing the list of users
  */
 exports.list = async (req, rep) => {
-  const [count, users] = await Promise.all([
-    UserService.count(request.query),
-    UserService.list(request.query)
-  ])
+  console.error('List to be implemented')
+  throw new Error('list() to be implemented')
+  // const [count, users] = await Promise.all([
+  //   UserService.count(request.query),
+  //   UserService.list(request.query)
+  // ])
 
-  return h.paginate(users, count)
+  // return h.paginate(users, count)
 }
 
 /**
@@ -35,18 +39,13 @@ exports.list = async (req, rep) => {
  * @returns {Response} the response object containing the user
  */
 exports.getProfile = async (req, rep) => {
-  const token = req.accessToken
-  const tenant = req.tenant
+  requireAuthenticated(req)
+  const tenant = getTenantFromRequest(req)
+  const userId = getIdentityFromRequest(req)
 
-  if (!token) {
-    throw Errors.AUTH_INVALID_TOKEN('User in session not found')
-  }
-  // if (!tenant) {
-  //   return rep.forbidden('tenant unidentified')
-  // }
-  const user = await userService.getProfile(token.id)
+  const user = await userService.getProfile(userId)
   if (!user) throw Errors.AUTH_INVALID_TOKEN('User in session not found')
-  const memberships = user.memberships.map(m => {
+  const memberships = (user.memberships || []).map(m => {
     return {
       id: m.id,
       accountEmail: m.accountEmail,
@@ -66,14 +65,60 @@ exports.getProfile = async (req, rep) => {
       permissions: m.role.permissions.map(p => p.slug)
     }
   })
+  const { email, username, emailVerified, phoneVerified } = user.identity || {}
   const profile = {
     ...user,
+    username,
+    email,
+    emailVerified,
+    phoneVerified,
     memberships,
     currentMembership: tenant ? memberships.find(m => m.account.id === tenant.id) : null
   }
+  delete profile.identity
+
   return {
     profile
   }
+}
+
+/**
+ * Update profile
+ * @async
+ * @param {Request} request the request object
+ * @returns {Response} the response object containing the updated profile
+ */
+exports.updateProfile = async (req, rep) => {
+  requireAuthenticated(req)
+  const userId = getIdentityFromRequest(req)
+
+  const { password, ...payload } = req.body
+  delete payload.id
+  delete payload.createdAt
+  delete payload.updatedAt
+  delete payload.createdBy
+  delete payload.updatedBy
+  delete payload.sortOrder
+  delete payload.memberships
+  delete payload.currentMembership
+  delete payload.active
+  delete payload.email
+
+  let user = await userService.findById(userId)
+  if (!user) throw Errors.AUTH_INVALID_TOKEN('User in session not found')
+
+  await userService.patch(user, payload)
+
+  if (password) {
+    await userService.changePassword(id, password)
+  }
+
+  return exports.getProfile(req, res)
+  // user = await user
+  //   .$query()
+  //   .omit(['password'])
+  //   .include(include, '[roles]')
+  // return { user }
 }
 
 /**
@@ -84,7 +129,7 @@ exports.getProfile = async (req, rep) => {
  */
 exports.get = (req, rep) => {
   // path params are passed as strings
-  const id = Number.parseInt(req.params.id)
+  const { id } = req.params.id
 
   return UserService.findById(id)
 }
@@ -124,14 +169,25 @@ exports.delete = async (req, rep) => {
  * @param {Request} request the request object
  * @returns {Response} the response object containing the updated user
  */
-exports.update = async function(request) {
-  // path params are passed as strings
-  const [id, payload] = [Number.parseInt(request.params.id), request.payload]
+exports.update = async function(req, res) {
+  const userId = getMembershipFromRequest(req)
+  if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  const data = await UserService.update(id, payload)
+  const { id } = req.params
+  const payload = req.body
+  delete payload.id
+  delete payload.createdAt
+  delete payload.updatedAt
+  delete payload.createdBy
+  delete payload.updatedBy
+  delete payload.sortOrder
+  // delete payload.memberships
+  // delete payload.currentMembership
+  delete payload.active
 
-  // make sure the password is not sent in the response
-  delete data.password
-
-  return data
+  let user = await this.findById(id)
+  if (!user) return rep.notFound('User not found')
+  // TODO check permissions
+  await this.patch(user, payload)
+  return user
 }

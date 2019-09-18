@@ -10,6 +10,7 @@ import UserService from './UserService'
 import RoleService from './RoleService'
 import ResourceService from './ResourceService'
 import { knexSnakeCaseMappers } from 'objection'
+import { getIdentityFromRequest } from 'lib/common'
 const authConfig = config.get('services.auth')
 
 export default class AuthService {
@@ -69,24 +70,24 @@ export default class AuthService {
    * @param {any} resourceName the resource name
    * @returns {boolean} true if authorized
    */
-  canUser = async (username, action, resourceName) => {
-    const user = await UserService.findByUserName(username)
+  // canUser = async (username, action, resourceName) => {
+  //   const user = await UserService.findByUserName(username)
 
-    assert(user.roles instanceof Array, 'user entity should contain roles relation')
+  //   assert(user.roles instanceof Array, 'user entity should contain roles relation')
 
-    // How cool would be to use this functional style?
-    // return user.roles.some(async role => await exports.canRole(role.name, action, resourceName));
-    // Native promises do not support Promise.some and array methods do not know how to await...
+  //   // How cool would be to use this functional style?
+  //   // return user.roles.some(async role => await exports.canRole(role.name, action, resourceName));
+  //   // Native promises do not support Promise.some and array methods do not know how to await...
 
-    // imperative way of looking for a role with the proper access rights
-    for (let i = 0; i < user.roles.length; i++) {
-      if (await AuthService.canRole(user.roles[i].name, action, resourceName)) {
-        return true
-      }
-    }
+  //   // imperative way of looking for a role with the proper access rights
+  //   for (let i = 0; i < user.roles.length; i++) {
+  //     if (await AuthService.canRole(user.roles[i].name, action, resourceName)) {
+  //       return true
+  //     }
+  //   }
 
-    return false
-  }
+  //   return false
+  // }
 
   /**
    * Gets if a role has the required authorization to perform a
@@ -97,21 +98,31 @@ export default class AuthService {
    * @param {string} resourceName the resource name
    * @returns {boolean} true if authorized
    */
-  canRole = async (roleName, action, resourceName) => {
-    const getRole = RoleService.findByName(roleName)
-    const getResource = ResourceService.findByName(resourceName)
+  // canRole = async (roleName, action, resourceName) => {
+  //   const getRole = RoleService.findByName(roleName)
+  //   const getResource = ResourceService.findByName(resourceName)
 
-    const [role, resource] = await Promise.all([getRole, getResource])
+  //   const [role, resource] = await Promise.all([getRole, getResource])
 
-    // look for permission with provided action pointing to specified resource
-    const permissions = await role
-      .$relatedQuery('permissions')
-      .eager('resource')
-      .where('action', action)
-      .andWhere('resourceId', resource.id)
+  //   // look for permission with provided action pointing to specified resource
+  //   const permissions = await role
+  //     .$relatedQuery('permissions')
+  //     .eager('resource')
+  //     .where('action', action)
+  //     .andWhere('resourceId', resource.id)
 
-    assert(permissions instanceof Array, 'role entity should contain permissions relation')
+  //   assert(permissions instanceof Array, 'role entity should contain permissions relation')
 
-    return permissions.length > 0
+  //   return permissions.length > 0
+  // }
+
+  $isLoggedIn(ctx) {
+    return this.$is(ctx.state.user)
+  }
+}
+
+export const requireAuthenticated = (req, message = 'unauthenticated') => {
+  if (!getIdentityFromRequest(req)) {
+    throw Errors.AUTH_INVALID_TOKEN(message)
   }
 }

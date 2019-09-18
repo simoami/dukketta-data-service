@@ -2,6 +2,7 @@ import BaseModel, { mergeSchemas } from './BaseModel'
 
 export default class Permission extends BaseModel {
   static tableName = 'permissions'
+  static isPublic = false
 
   /**
    * JsonSchema getter merge role schema with super class schema

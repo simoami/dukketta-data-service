@@ -1,7 +1,11 @@
 // implementation of the operations in the openapi specification
 import Project from 'models/Project'
+import Role from 'models/Role'
 import PersistentService from './PersistentService'
 import Errors from 'lib/errors'
+
+const ROLE_OWNER = 'project_owner'
+
 export default class ProjectService extends PersistentService {
   static model = Project
 
@@ -9,12 +13,16 @@ export default class ProjectService extends PersistentService {
     const project = await this.findById(id)
       .withTenant(accountId)
       .include(
-        ['projectMembership.role.permissions'].concat(includes || []),
-        '[entities,projectMembership.role.permissions]'
+        ['projectMemberships.[user,role.permissions]'].concat(includes || []),
+        '[projectMemberships.[user,role.permissions],entities]'
       )
-      .modifyEager('projectMembership', builder => {
-        builder.where('membershipId', identity.id)
-      })
+    // .include(
+    //   ['projectMembership.role.permissions'].concat(includes || []),
+    //   '[entities,projectMembership.role.permissions]'
+    // )
+    // .modifyEager('projectMembership', builder => {
+    //   builder.where('membershipId', identity.id)
+    // })
 
     if (!project) {
       throw Errors.RESOURCE_NOT_FOUND()
@@ -29,8 +37,32 @@ export default class ProjectService extends PersistentService {
     return project
   }
 
+  async create(data, context) {
+    const role = await Role.query().findOne('slug', ROLE_OWNER)
+    const {
+      user: { id: membershipId }
+    } = context || {}
+    data.projectMembership = [
+      {
+        membershipId,
+        role: {
+          id: role.id
+        }
+      }
+    ]
+    const options = {
+      relate: ['projectMembership.role']
+    }
+
+    const project = await Project.query()
+      .insertGraph(data, options)
+      .context(context)
+    // const project = await super.create(data, context)
+    return project
+  }
+
   // getProjectById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params
@@ -43,7 +75,7 @@ export default class ProjectService extends PersistentService {
   // }
 
   // createProject = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const body = {
@@ -60,7 +92,7 @@ export default class ProjectService extends PersistentService {
   // }
 
   // updateProjectById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params
@@ -85,7 +117,7 @@ export default class ProjectService extends PersistentService {
   // }
 
   // deleteProjectById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params

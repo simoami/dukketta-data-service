@@ -3,11 +3,11 @@
  * @module
  */
 
-import { getIdentityFromRequest, getTenantFromRequest } from 'lib/common'
-import { requireAuth } from 'services/AuthService'
+import { getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
 import EntityService from 'services/EntityService'
 import ProjectService from 'services/ProjectService'
 import GroupService from 'services/GroupService'
+import { requireAuthenticated } from 'services/AuthService'
 import Errors from 'lib/errors'
 
 const projectService = new ProjectService()
@@ -22,10 +22,9 @@ const groupService = new GroupService()
  * @returns {Response} the response object containing the list of entities
  */
 // exports.list = async (req, rep) => {
-//   // requireAuth(req.accessToken)
-//   const identity = await getIdentityFromRequest(req)
+//   const membership = await getMembershipFromRequest(req)
 //   const tenant = getTenantFromRequest(req)
-//   if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+//   if (!membership) throw Errors.AUTH_INVALID_TOKEN()
 
 //   const { include } = req.query
 //   let entities = await entityService
@@ -36,13 +35,13 @@ const groupService = new GroupService()
 //       '[entities,entityMembership.role.permissions]'
 //     )
 //     .modifyEager('entityMembership', builder => {
-//       builder.where('membershipId', identity.id)
+//       builder.where('membershipId', membership.id)
 //     })
 
 //   entities = entities.filter(entity => {
-//     if (entity.$isOwner(identity)) return true
+//     if (entity.$isOwner(membership)) return true
 //     if (!entity.public) return false
-//     if (identity.$hasAccess('entities:view')) return true
+//     if (membership.$hasAccess('entities:view')) return true
 //     return entity.$hasAccess('entities:view')
 //   })
 //   entities.forEach(p => {
@@ -63,9 +62,10 @@ const groupService = new GroupService()
  * @returns {Response} the response object containing the entity
  */
 exports.get = async (req, rep) => {
-  const identity = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params
@@ -76,9 +76,9 @@ exports.get = async (req, rep) => {
     .withTenant(tenant.id)
     .include(include, '[groups,project]')
   if (!entity) throw Errors.RESOURCE_NOT_FOUND()
-  const project = await projectService.getProject(entity.projectId, tenant.id, identity)
+  const project = await projectService.getProject(entity.projectId, tenant.id, membership)
   // ACCESS CHECK
-  project.$requireAccess(identity, 'projects:view')
+  project.$requireAccess(membership, 'projects:view')
   return { entity }
 }
 
@@ -90,22 +90,23 @@ exports.get = async (req, rep) => {
  * @returns {Response} the response object containing the created entity
  */
 exports.create = async (req, rep) => {
-  const identity = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
   // TODO validate model
   const data = req.body
   const createDefaultGroup = data.createDefaultGroup
   Object.assign(data, {
     accountId: tenant.id,
-    userId: identity.userId
+    userId: membership.userId
   })
   delete data.createDefaultGroup
 
-  const project = await projectService.getProject(data.projectId, tenant.id, identity)
+  const project = await projectService.getProject(data.projectId, tenant.id, membership)
   // ACCESS CHECK
   // create an entity means you can edit the project
-  project.$requireAccess(identity, 'projects:edit')
+  project.$requireAccess(membership, 'projects:edit')
 
   const entity = await entityService.create(data)
   if (createDefaultGroup) {
@@ -114,7 +115,7 @@ exports.create = async (req, rep) => {
       entityId: entity.id,
       projectId: project.id,
       accountId: tenant.id,
-      userId: identity.userId
+      userId: membership.userId
     })
   }
   return { entity }
@@ -128,9 +129,10 @@ exports.create = async (req, rep) => {
  * @returns {Response} the response object containing the updated entity
  */
 exports.update = async (req, rep) => {
-  const identity = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params
@@ -147,9 +149,9 @@ exports.update = async (req, rep) => {
   if (!entity) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(entity.projectId, tenant.id, identity)
+  const project = await projectService.getProject(entity.projectId, tenant.id, membership)
   // ACCESS CHECK
-  project.$requireAccess(identity, 'projects:edit')
+  project.$requireAccess(membership, 'projects:edit')
   await entityService.patch(entity, data)
   return { entity }
 }
@@ -162,9 +164,10 @@ exports.update = async (req, rep) => {
  * @returns {Response} the response object
  */
 exports.delete = async (req, rep) => {
-  const identity = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params
@@ -172,9 +175,9 @@ exports.delete = async (req, rep) => {
   if (!entity) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(entity.projectId, tenant.id, identity)
+  const project = await projectService.getProject(entity.projectId, tenant.id, membership)
   // ACCESS CHECK
-  project.$requireAccess(identity, 'projects:edit')
+  project.$requireAccess(membership, 'projects:edit')
   await entityService.delete(id)
   rep.code(204).send()
 }
@@ -187,9 +190,10 @@ exports.delete = async (req, rep) => {
  * @returns {Response} the response object containing the updated entity
  */
 exports.listEntityGroups = async (req, rep) => {
-  const identity = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!identity) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params
@@ -198,9 +202,9 @@ exports.listEntityGroups = async (req, rep) => {
   // includes.push('groups')
   const entity = await entityService.findById(id).withTenant(tenant.id)
   if (!entity) throw Errors.RESOURCE_NOT_FOUND()
-  const project = await projectService.getProject(entity.projectId, tenant.id, identity)
+  const project = await projectService.getProject(entity.projectId, tenant.id, membership)
   // ACCESS CHECK
-  project.$requireAccess(identity, 'projects:view')
+  project.$requireAccess(membership, 'projects:view')
   const groups = await getEntityGroups(id, includes)
   return { groups }
 }

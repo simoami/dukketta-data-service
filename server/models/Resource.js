@@ -4,6 +4,7 @@ export default class Resource extends BaseModel {
   static LIMIT_DEFAULT = 10
   static tableName = 'resources'
   static searchFields = ['name']
+  static isPublic = false
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['name'],
