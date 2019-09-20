@@ -100,7 +100,6 @@ exports.create = async (req, rep) => {
 
   Object.assign(data, {
     accountId: tenant.id,
-    userId: membership.userId,
     projectId: entity.projectId
   })
 
@@ -129,7 +128,6 @@ exports.update = async (req, rep) => {
   delete data.projectId
   delete data.entityId
   delete data.accountId
-  delete data.userId
 
   const group = await groupService
     .findById(id)

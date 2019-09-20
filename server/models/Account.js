@@ -13,7 +13,7 @@ export default class Account extends BaseModel {
   }
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
-    required: ['userId', 'projectId', 'entityId', 'name'],
+    required: ['projectId', 'entityId', 'name'],
 
     properties: {
       planId: { type: 'string', maxLength: 36 },

@@ -63,6 +63,7 @@ exports.seed = function(knex, Promise) {
       })
     ]).then(() => {
       return Promise.all([
+        // Admin user membership with Dukketta
         knex(TABLES.MEMBERSHIPS).insert({
           id: 1,
           accountEmail: 'smoujami@dukketta.com',
@@ -73,6 +74,7 @@ exports.seed = function(knex, Promise) {
           userId: '0f2b8666-1669-46e8-8422-c759ebb7cdc7',
           roleId: '1'
         }),
+        // Admin user membership with Northwind
         knex(TABLES.MEMBERSHIPS).insert({
           id: 2,
           accountEmail: 'smoujami@dukketta.com',
@@ -83,6 +85,7 @@ exports.seed = function(knex, Promise) {
           userId: '0f2b8666-1669-46e8-8422-c759ebb7cdc7',
           roleId: '2'
         }),
+        // Test user membership with Dukketta
         knex(TABLES.MEMBERSHIPS).insert({
           id: 3,
           accountEmail: 'smoujami@dukketta.com',
@@ -93,6 +96,7 @@ exports.seed = function(knex, Promise) {
           userId: '61c71131-0ab9-4469-9398-3a8b24f94c13',
           roleId: '2'
         }),
+        // Test user membership with Northwind
         knex(TABLES.MEMBERSHIPS).insert({
           id: 4,
           accountEmail: 'smoujami@dukketta.com',
@@ -102,16 +106,6 @@ exports.seed = function(knex, Promise) {
           accountId: 'fd854230-b218-4710-9003-e85f9b650002',
           userId: '61c71131-0ab9-4469-9398-3a8b24f94c13',
           roleId: '3'
-        }),
-        knex(TABLES.MEMBERSHIPS).insert({
-          id: 5,
-          accountEmail: 'smoujami@dukketta.com',
-          accountPhone: null,
-          activationKey: null,
-          // accountFax: null,
-          accountId: 'fd854230-b218-4710-9003-e85f9b650002',
-          userId: '80cc2c2a-c00b-4b3d-8fa5-bd3de6dbb28e',
-          roleId: '1'
         })
       ])
     })

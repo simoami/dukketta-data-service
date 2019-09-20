@@ -8,7 +8,6 @@ export default class Flow extends BaseModel {
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: [
-      'userId',
       'projectId',
       'entityId',
       'groupId',
@@ -20,7 +19,6 @@ export default class Flow extends BaseModel {
     ],
 
     properties: {
-      userId: { type: 'string', maxLength: 36 },
       projectId: { type: 'string', minLength: 36, maxLength: 36 },
       entityId: { type: 'string', minLength: 36, maxLength: 36 },
       groupId: { type: 'string', minLength: 36, maxLength: 36 },
@@ -74,7 +72,7 @@ export default class Flow extends BaseModel {
           'funding'
         ]
       },
-      startPeriod: { type: 'integer', default: 0 },
+      startOffset: { type: 'integer', default: 0 },
       disabled: { type: 'boolean', default: false },
       pricing: {
         type: 'object',

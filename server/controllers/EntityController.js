@@ -98,8 +98,7 @@ exports.create = async (req, rep) => {
   const data = req.body
   const createDefaultGroup = data.createDefaultGroup
   Object.assign(data, {
-    accountId: tenant.id,
-    userId: membership.userId
+    accountId: tenant.id
   })
   delete data.createDefaultGroup
 
@@ -114,8 +113,7 @@ exports.create = async (req, rep) => {
       name: 'Default',
       entityId: entity.id,
       projectId: project.id,
-      accountId: tenant.id,
-      userId: membership.userId
+      accountId: tenant.id
     })
   }
   return { entity }
@@ -141,7 +139,6 @@ exports.update = async (req, rep) => {
   const data = req.body
   delete data.projectId
   delete data.accountId
-  delete data.userId
   let entity = await entityService
     .findById(id)
     .withTenant(tenant.id)

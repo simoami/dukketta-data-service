@@ -45,17 +45,12 @@ export default class ProjectService extends PersistentService {
     data.projectMembership = [
       {
         membershipId,
-        role: {
-          id: role.id
-        }
+        roleId: role.id
       }
     ]
-    const options = {
-      relate: ['projectMembership.role']
-    }
 
     return await Project.query()
-      .insertGraph(data, options)
+      .insertGraph(data)
       .context(context)
   }
 

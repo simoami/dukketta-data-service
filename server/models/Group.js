@@ -7,10 +7,9 @@ export default class Group extends BaseModel {
   static SORT_ORDER = [{ field: 'sortOrder', order: 'asc' }, { field: 'createdAt', order: 'desc' }]
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
-    required: ['userId', 'projectId', 'entityId', 'name'],
+    required: ['projectId', 'entityId', 'name'],
 
     properties: {
-      userId: { type: 'string', maxLength: 36 },
       projectId: { type: 'string', minLength: 36, maxLength: 36 },
       entityId: { type: 'string', minLength: 36, maxLength: 36 },
       name: { type: 'string', minLength: 1, maxLength: 255 },

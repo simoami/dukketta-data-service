@@ -58,7 +58,7 @@ yarn test
 
 ### Make a new Schema
 ```
-yarn db:migration:make
+yarn db:migration:make <file_name>
 ```
 
 ### Migrate Schema

@@ -104,7 +104,6 @@ exports.create = async (req, rep) => {
 
   Object.assign(data, {
     accountId: tenant.id,
-    userId: membership.userId,
     projectId: group.projectId,
     entityId: group.entityId
   })
@@ -135,7 +134,6 @@ exports.update = async (req, rep) => {
   delete data.entityId
   delete data.groupId
   delete data.accountId
-  delete data.userId
   delete data.project
   delete data.entity
   delete data.group

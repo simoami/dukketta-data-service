@@ -15,10 +15,9 @@ export default class Project extends BaseModel {
   // static defaultEagerAlgorithm = BaseModel.JoinEagerAlgorithm // Don't use JoinEager. Records without related roles disappear from resultset
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
-    required: ['userId', 'name'],
+    required: ['name'],
 
     properties: {
-      userId: { type: 'string', maxLength: 36 },
       name: { type: 'string', minLength: 1, maxLength: 255 },
       description: { type: ['string', null], maxLength: 1024 },
       startPeriod: { type: 'date' },

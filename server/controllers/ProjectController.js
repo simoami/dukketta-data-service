@@ -40,7 +40,6 @@ exports.list = async (req, rep) => {
   // ACCESS CHECK
   projects = projects.filter(project => project.$canAccess(membership, 'projects:view'))
   projects.forEach(p => p.$buildMembers(membership))
-  // .where('projects.userId', '=', userId)
   return { projects }
 }
 
@@ -100,7 +99,6 @@ exports.create = async (req, rep) => {
 
   Object.assign(data, {
     accountId: tenant.id,
-    userId: membership.userId,
     public: false // force create private projects
   })
   const insereted = await projectService.create(data, { user: membership })
@@ -130,7 +128,6 @@ exports.update = async (req, rep) => {
   const { include } = req.query
   const data = req.body
   delete data.accountId
-  delete data.userId
   delete data.members
   delete data.isOwner
   delete data.createdAt

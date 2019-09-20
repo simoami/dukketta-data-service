@@ -7,10 +7,9 @@ export default class Entity extends BaseModel {
   static SORT_ORDER = [{ field: 'sortOrder', order: 'asc' }, { field: 'createdAt', order: 'desc' }]
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
-    required: ['userId', 'projectId', 'name'],
+    required: ['projectId', 'name'],
 
     properties: {
-      userId: { type: 'string', maxLength: 36 },
       projectId: { type: 'string', minLength: 36, maxLength: 36 },
       name: { type: 'string', minLength: 1, maxLength: 255 },
       description: { type: ['string', null], maxLength: 1024 },

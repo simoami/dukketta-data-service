@@ -32,14 +32,10 @@ export default class ProjectMembership extends BaseModel {
       }
     },
     role: {
-      relation: BaseModel.HasOneThroughRelation,
+      relation: BaseModel.HasOneRelation,
       modelClass: 'Role',
       join: {
-        from: 'project_memberships.id',
-        through: {
-          from: 'project_membership_roles.projectMembershipId',
-          to: 'project_membership_roles.roleId'
-        },
+        from: 'project_memberships.roleId',
         to: 'roles.id'
       }
     }
