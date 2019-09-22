@@ -103,6 +103,9 @@ export default class BaseModel extends Model {
       .toISOString()
       .slice(0, 19)
       .replace('T', ' ')
+    if (typeof this.version === 'number') {
+      this.version += 1
+    }
     if (context.user) {
       this.updatedBy = context.user.userId
     }
