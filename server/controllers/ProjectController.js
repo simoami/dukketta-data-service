@@ -3,6 +3,7 @@
  * @module
  */
 
+import { raw } from 'objection'
 import { getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
 import ProjectService from 'services/ProjectService'
 import EntityService from 'services/EntityService'
@@ -101,8 +102,8 @@ exports.create = async (req, rep) => {
     accountId: tenant.id,
     public: false // force create private projects
   })
-  const insereted = await projectService.create(data, { user: membership })
-  const project = await projectService.getProject(insereted.id, tenant.id, membership)
+  const inserted = await projectService.create(data, { user: membership })
+  const project = await projectService.getProject(inserted.id, tenant.id, membership)
 
   project.$buildMembers(membership)
   await project.$enrichAudit()
@@ -140,6 +141,7 @@ exports.update = async (req, rep) => {
   let project = await projectService.getProject(id, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
+  data.version = raw('version + 1')
   await projectService.patch(project, data, { user: membership })
 
   project.$buildMembers(membership)
@@ -218,7 +220,11 @@ exports.changeVisibility = async (req, rep) => {
   }
   // ACCESS CHECK
   project.$requireAccess(membership) // only the owner is allowed to change visibility
-  await projectService.patch(project, { public: visible }, { user: membership })
+  await projectService.patch(
+    project,
+    { public: visible, version: raw('version + 1') },
+    { user: membership }
+  )
   project.$buildMembers(membership)
   await project.$enrichAudit()
   return { project }

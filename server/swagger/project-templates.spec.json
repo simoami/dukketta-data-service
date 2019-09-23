@@ -18,7 +18,7 @@
                 {
                   "type": "object",
                   "properties": {
-                    "projectTemplates": {
+                    "templates": {
                       "type": "array",
                       "items": {
                         "$ref": "./server/swagger/common.spec.json#/definitions/ProjectTemplate"
@@ -33,7 +33,7 @@
             }
           }
         },
-        "operationId": "getProjectTemplates",
+        "operationId": "list",
         "tags": [
           "project-templates"
         ]
@@ -47,7 +47,7 @@
                 {
                   "type": "object",
                   "properties": {
-                    "projectTemplate": {
+                    "template": {
                       "$ref": "./server/swagger/common.spec.json#/definitions/ProjectTemplate"
                     }
                   }
@@ -60,7 +60,7 @@
             }
           }
         },
-        "operationId": "createProjectTemplate",
+        "operationId": "create",
         "tags": [
           "project-templates"
         ]
@@ -76,7 +76,7 @@
                 {
                   "type": "object",
                   "properties": {
-                    "projectTemplate": {
+                    "template": {
                       "$ref": "./server/swagger/common.spec.json#/definitions/ProjectTemplate"
                     }
                   }
@@ -90,7 +90,7 @@
           }
         },
         "summary": "",
-        "operationId": "getProjectTemplateById",
+        "operationId": "get",
         "parameters": [
           {
             "in": "path",
@@ -112,7 +112,7 @@
                 {
                   "type": "object",
                   "properties": {
-                    "projectTemplate": {
+                    "template": {
                       "$ref": "./server/swagger/common.spec.json#/definitions/ProjectTemplate"
                     }
                   }
@@ -125,7 +125,7 @@
             }
           }
         },
-        "operationId": "updateProjectTemplateById",
+        "operationId": "update",
         "parameters": [
           {
             "in": "path",
@@ -147,7 +147,7 @@
             }
           }
         },
-        "operationId": "deleteProjectTemplateById",
+        "operationId": "delete",
         "parameters": [
           {
             "in": "path",

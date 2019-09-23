@@ -1,6 +1,7 @@
 // implementation of the operations in the openapi specification
 import Project from 'models/Project'
 import Role from 'models/Role'
+import { copy } from 'lib/common'
 import PersistentService from './PersistentService'
 import Errors from 'lib/errors'
 
@@ -54,71 +55,49 @@ export default class ProjectService extends PersistentService {
       .context(context)
   }
 
-  // getProjectById = async (req, rep) => {
-  //   const userId = getMembershipFromRequest(req)
-  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
+  async getProjectGraph(id) {
+    const project = await this.findById(id).include('entities.groups.flows')
+    const json = {
+      ...copy(project, ['name', 'description', 'sortOrder', 'forecastYears', 'fiscalStartMonth']),
+      entities: mapEntitiesToJson(project.entities)
+    }
+    return json
+  }
+}
 
-  //   const { id } = req.params
-  //   const { include } = req.query
-  //   const project = await this.findById(id).include(include, '[entities]')
+function mapEntitiesToJson(entities) {
+  return (entities || []).map(entity => ({
+    ...copy(entity, ['name', 'description', 'sortOrder']),
+    groups: mapGroupsToJson(entity.groups)
+  }))
+}
 
-  //   if (!project) return rep.notFound('Project not found')
-  //   if (project.userId !== userId) return rep.forbidden()
-  //   return { project }
-  // }
+function mapGroupsToJson(groups) {
+  return (groups || []).map(group => ({
+    ...copy(group, ['name', 'description', 'sortOrder']),
+    flows: mapFlowsToJson(group.flows)
+  }))
+}
 
-  // createProject = async (req, rep) => {
-  //   const userId = getMembershipFromRequest(req)
-  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
-
-  //   const body = {
-  //     ...req.body,
-  //     userId, // force add the userId to prevent manipulation of target users
-  //     createdBy: userId
-  //   }
-  //   delete body.createdAt
-  //   delete body.updatedAt
-  //   delete body.updatedBy
-
-  //   const project = await this.create(body)
-  //   return { project }
-  // }
-
-  // updateProjectById = async (req, rep) => {
-  //   const userId = getMembershipFromRequest(req)
-  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
-
-  //   const { id } = req.params
-  //   const { include } = req.query
-  //   const body = {
-  //     ...req.body,
-  //     updatedBy: userId
-  //   }
-  //   delete body.id
-  //   delete body.userId
-  //   delete body.createdAt
-  //   delete body.updatedAt
-  //   delete body.createdBy
-
-  //   let project = await this.findById(id)
-  //   if (!project) return rep.notFound('Project not found')
-  //   if (project.userId !== userId) return rep.forbidden()
-
-  //   await this.patch(project, body)
-  //   project = await project.$query().include(include, '[entities]')
-  //   return { project }
-  // }
-
-  // deleteProjectById = async (req, rep) => {
-  //   const userId = getMembershipFromRequest(req)
-  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
-
-  //   const { id } = req.params
-  //   const project = await this.findById(id)
-  //   if (!project) return rep.notFound('Project not found')
-  //   if (project.userId !== userId) return rep.forbidden()
-  //   await this.remove(id)
-  //   // rep.status(204).send()
-  //   return {}
-  // }
+function mapFlowsToJson(flows) {
+  return (flows || []).map(flow => ({
+    ...copy(flow, [
+      'name',
+      'description',
+      'sortOrder',
+      'type',
+      'balanceSheet',
+      'balanceSheetSubcategory',
+      'cashFlow',
+      'profitLoss',
+      'profitLossSubcategory',
+      'source'
+    ]),
+    loanData: flow.loanData
+      ? {
+          ...copy(flow.loanData, ['loanType'])
+        }
+      : null,
+    source: flow.source
+  }))
 }

@@ -19,3 +19,12 @@ export const getTenantFromRequest = req => {
 export const getIdentityFromRequest = req => {
   return req.accessToken && req.accessToken.id
 }
+
+export function copy(obj, include = [], exclude = []) {
+  return Object.keys(obj || {}).reduce((target, k) => {
+    if (exclude.length) {
+      if (exclude.indexOf(k) < 0) target[k] = obj[k]
+    } else if (include.indexOf(k) > -1) target[k] = obj[k]
+    return target
+  }, {})
+}
