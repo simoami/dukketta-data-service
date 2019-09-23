@@ -53,7 +53,7 @@ exports.get = async (req, rep) => {
   const { include } = req.query
   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
 
-  const template = await projectService.findById(id).where('accountId', tenant.id)
+  const template = await projectTemplateService.findById(id).where('accountId', tenant.id)
   if (!template) throw Errors.RESOURCE_NOT_FOUND()
 
   return { template }
@@ -153,9 +153,9 @@ exports.delete = async (req, rep) => {
 
   // path params are passed as strings
   const { id } = req.params
-  const project = await projectService.getProject(id, tenant.id, membership)
-  // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:delete')
+  const template = await projectTemplateService.findById(id).withTenant(tenant.id)
+  if (!template) throw Errors.RESOURCE_NOT_FOUND()
+  if (template.userId !== membership.userId) throw Errors.AUTH_UNAUTHORIZED
   await projectTemplateService.delete(id)
   rep.code(204).send()
 }
