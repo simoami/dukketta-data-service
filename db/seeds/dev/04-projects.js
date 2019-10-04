@@ -85,7 +85,6 @@ exports.seed = async function(knex, Promise) {
   await Promise.all([
     knex(TABLES.GROUPS).insert({
       id: 'f624da6f-c0ce-484a-acf2-4e713e5ef072',
-      projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
       entityId: 'fd854230-b218-4710-9003-e85f9b658761',
       accountId: 'fd854230-b218-4710-9003-e85f9b650001',
       name: 'Revenue Items',
@@ -94,7 +93,6 @@ exports.seed = async function(knex, Promise) {
     }),
     knex(TABLES.GROUPS).insert({
       id: 'd7bacf83-cc15-40c9-82da-7f2b6c5cdb34',
-      projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
       entityId: 'fd854230-b218-4710-9003-e85f9b658761',
       accountId: 'fd854230-b218-4710-9003-e85f9b650001',
       name: 'Expense Items',
@@ -103,7 +101,6 @@ exports.seed = async function(knex, Promise) {
     }),
     knex(TABLES.GROUPS).insert({
       id: 'fb2f7412-9e86-4a1b-9f3c-400f4c5f05ed',
-      projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
       entityId: 'ce309fe5-e8d3-4fa4-814a-f5c291da70f4',
       accountId: 'fd854230-b218-4710-9003-e85f9b650001',
       name: 'Loans',
@@ -112,7 +109,6 @@ exports.seed = async function(knex, Promise) {
     }),
     knex(TABLES.GROUPS).insert({
       id: 'b8132c3d-1bdb-417d-92c0-53366fac90c1',
-      projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
       entityId: 'e5241842-2252-4a8f-a264-13a2ab65b19a',
       accountId: 'fd854230-b218-4710-9003-e85f9b650001',
       name: 'Default',
@@ -121,7 +117,6 @@ exports.seed = async function(knex, Promise) {
     }),
     knex(TABLES.GROUPS).insert({
       id: 'e08d8bba-2da7-45d5-9e8e-6dec57b9c0c2',
-      projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
       entityId: '49e68d29-74ac-438a-aa36-c73b9354bfd0',
       accountId: 'fd854230-b218-4710-9003-e85f9b650001',
       name: 'Default',
@@ -132,8 +127,6 @@ exports.seed = async function(knex, Promise) {
   await Promise.all([
     knex(TABLES.FLOWS).insert({
       id: '29101db5-ca57-4e13-946b-d7c0ce78e2d4',
-      projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
-      entityId: 'fd854230-b218-4710-9003-e85f9b658761',
       groupId: 'f624da6f-c0ce-484a-acf2-4e713e5ef072',
       accountId: 'fd854230-b218-4710-9003-e85f9b650001',
       name: 'Flow 1: Income',
@@ -145,9 +138,9 @@ exports.seed = async function(knex, Promise) {
       balanceSheet: 'equity',
       balanceSheetSubcategory: 'retained-earnings',
       pricing: JSON.stringify({
-        cash: [120],
-        recognition: [120],
-        invoice: [120]
+        cash: [120, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        recognition: [120, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        invoice: [120, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
       }),
       forecast: JSON.stringify({
         price: [120, 125, 130, 135, 140],
@@ -162,8 +155,6 @@ exports.seed = async function(knex, Promise) {
     }),
     knex(TABLES.FLOWS).insert({
       id: 'd8c18e16-2c6e-463c-91e4-8514e1cc84e5',
-      projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
-      entityId: 'fd854230-b218-4710-9003-e85f9b658761',
       groupId: 'd7bacf83-cc15-40c9-82da-7f2b6c5cdb34',
       accountId: 'fd854230-b218-4710-9003-e85f9b650001',
       name: 'Flow 2: Expense',
@@ -175,9 +166,9 @@ exports.seed = async function(knex, Promise) {
       balanceSheet: 'equity',
       balanceSheetSubcategory: 'retained-earnings',
       pricing: JSON.stringify({
-        cash: [120],
-        recognition: [120],
-        invoice: [120]
+        cash: [120, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        recognition: [120, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        invoice: [120, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
       }),
       forecast: JSON.stringify({
         price: [120, 125, 130, 135, 140],
@@ -192,8 +183,6 @@ exports.seed = async function(knex, Promise) {
     }),
     knex(TABLES.FLOWS).insert({
       id: '051aced7-a0ae-408b-b1f4-27edc18fadb1',
-      projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
-      entityId: 'ce309fe5-e8d3-4fa4-814a-f5c291da70f4',
       groupId: 'fb2f7412-9e86-4a1b-9f3c-400f4c5f05ed',
       accountId: 'fd854230-b218-4710-9003-e85f9b650001',
       name: 'Flow 3: Loan',

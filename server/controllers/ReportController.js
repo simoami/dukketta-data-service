@@ -189,7 +189,7 @@ exports.getCashFlow = async (req, rep) => {
     projectId = containerData.project.id
   } else {
     containerData = await getFlowContainerById(id, tenant.id)
-    projectId = containerData.project.id
+    projectId = containerData.group.entity.projectId
   }
   const project = await projectService.getProject(projectId, tenant.id, membership)
   // ACCESS CHECK
@@ -231,9 +231,9 @@ async function getFlowContainerById(id, accountId) {
   const flow = await flowService
     .findById(id)
     .withTenant(accountId)
-    .include(['group', 'entity', 'project'])
+    .include(['group.entity.project'])
   return {
-    project: flow.project,
+    project: flow.group.entity.project,
     flow: flow
   }
 }
@@ -242,7 +242,7 @@ async function getFlowContainersByProjectId(id, scope, accountId) {
   const project = await projectService.findById(id).withTenant(accountId)
   const criteria = [
     {
-      name: 'projectId',
+      name: 'group:entity.projectId',
       value: id
     },
     {
@@ -251,13 +251,13 @@ async function getFlowContainersByProjectId(id, scope, accountId) {
     }
   ]
   if (scope) {
-    criteria.push({ name: 'entityId', value: scope })
+    criteria.push({ name: 'group.entityId', value: scope })
   }
   const flows = await flowService
     .findByCriteria(criteria)
     .withTenant(accountId)
     .where('disabled', false)
-    .include(['entity', 'group'])
+    .joinEager('group.entity')
 
   return {
     project,

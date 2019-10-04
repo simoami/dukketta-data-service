@@ -112,7 +112,6 @@ exports.create = async (req, rep) => {
     await groupService.create({
       name: 'Default',
       entityId: entity.id,
-      projectId: project.id,
       accountId: tenant.id
     })
   }

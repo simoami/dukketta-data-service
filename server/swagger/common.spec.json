@@ -203,9 +203,6 @@
           "type": "integer",
           "default": 0
         },
-        "projectId": {
-          "type": "string"
-        },
         "entityId": {
           "type": "string"
         },
@@ -275,12 +272,6 @@
         },
         "seasonality": {
           "$ref": "#/definitions/FlowSeasonality"
-        },
-        "projectId": {
-          "type": "string"
-        },
-        "entityId": {
-          "type": "string"
         },
         "groupId": {
           "type": "string"

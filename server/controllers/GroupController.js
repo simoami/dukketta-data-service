@@ -92,6 +92,7 @@ exports.create = async (req, rep) => {
   const data = req.body
 
   const entity = await entityService.findById(data.entityId).withTenant(tenant.id)
+
   if (!entity) throw Errors.RESOURCE_NOT_FOUND()
   const project = await projectService.getProject(entity.projectId, tenant.id, membership)
   // ACCESS CHECK
@@ -99,8 +100,7 @@ exports.create = async (req, rep) => {
   project.$requireAccess(membership, 'projects:edit')
 
   Object.assign(data, {
-    accountId: tenant.id,
-    projectId: entity.projectId
+    accountId: tenant.id
   })
 
   const group = await groupService.create(data)
@@ -124,19 +124,21 @@ exports.update = async (req, rep) => {
   const { id } = req.params
   // TODO support include
   const { include } = req.query
+  let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
+
   const data = req.body
-  delete data.projectId
-  delete data.entityId
+  delete data.entityId // moving to another entity is via another api operation
   delete data.accountId
 
   const group = await groupService
     .findById(id)
     .withTenant(tenant.id)
-    .include(include, '[flows,entity]')
+    .include(['entity'].concat(includes || []), '[flows,entity.project]')
+
   if (!group) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(group.projectId, tenant.id, membership)
+  const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
   await groupService.patch(group, data)
@@ -158,11 +160,14 @@ exports.delete = async (req, rep) => {
 
   // path params are passed as strings
   const { id } = req.params
-  let group = await groupService.findById(id).withTenant(tenant.id)
+  let group = await groupService
+    .findById(id)
+    .withTenant(tenant.id)
+    .eager('entity')
   if (!group) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(group.projectId, tenant.id, membership)
+  const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
   await groupService.delete(id)
@@ -187,9 +192,12 @@ exports.listGroupFlows = async (req, rep) => {
   const { include } = req.query
   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   // includes.push('groups')
-  const group = await groupService.findById(id).withTenant(tenant.id)
+  const group = await groupService
+    .findById(id)
+    .withTenant(tenant.id)
+    .eager('entity')
   if (!group) throw Errors.RESOURCE_NOT_FOUND()
-  const project = await projectService.getProject(group.projectId, tenant.id, membership)
+  const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:view')
   const flows = await getGroupFlows(id, includes)
@@ -199,7 +207,7 @@ exports.listGroupFlows = async (req, rep) => {
 async function getGroupFlows(id, includes) {
   const flows = await flowService
     .findAll()
-    .include(includes, '[group,entity,project]')
+    .include(includes, '[group.entity.project]')
     .where('groupId', id)
   return flows
 }

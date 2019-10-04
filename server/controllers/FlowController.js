@@ -72,9 +72,13 @@ exports.get = async (req, rep) => {
   const flow = await flowService
     .findById(id)
     .withTenant(tenant.id)
-    .include(include, '[group,entity,project]')
+    .include(include, '[group.entity.project,entity.project,project]')
   if (!flow) throw Errors.RESOURCE_NOT_FOUND()
-  const project = await projectService.getProject(flow.projectId, tenant.id, membership)
+  const project = await projectService.getProject(
+    flow.group.entity.projectId,
+    tenant.id,
+    membership
+  )
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:view')
   return { flow }
@@ -95,17 +99,19 @@ exports.create = async (req, rep) => {
   // TODO validate model
   const data = req.body
 
-  const group = await groupService.findById(data.groupId).withTenant(tenant.id)
+  const group = await groupService
+    .findById(data.groupId)
+    .withTenant(tenant.id)
+    .eager('entity')
+
   if (!group) throw Errors.RESOURCE_NOT_FOUND()
-  const project = await projectService.getProject(group.projectId, tenant.id, membership)
+  const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   // create a group means you can edit the project
   project.$requireAccess(membership, 'projects:edit')
 
   Object.assign(data, {
-    accountId: tenant.id,
-    projectId: group.projectId,
-    entityId: group.entityId
+    accountId: tenant.id
   })
 
   const flow = await flowService.create(data)
@@ -129,9 +135,9 @@ exports.update = async (req, rep) => {
   const { id } = req.params
   // TODO support include
   const { include } = req.query
+  let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
+
   const data = req.body
-  delete data.projectId
-  delete data.entityId
   delete data.groupId
   delete data.accountId
   delete data.project
@@ -141,11 +147,16 @@ exports.update = async (req, rep) => {
   const flow = await flowService
     .findById(id)
     .withTenant(tenant.id)
-    .include(include, '[group,entity,project]')
+    .include(['group.entity'].concat(includes || []), '[group.entity.project]')
+
   if (!flow) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(flow.projectId, tenant.id, membership)
+  const project = await projectService.getProject(
+    flow.group.entity.projectId,
+    tenant.id,
+    membership
+  )
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
   await flowService.patch(flow, data)
@@ -167,11 +178,18 @@ exports.delete = async (req, rep) => {
 
   // path params are passed as strings
   const { id } = req.params
-  const flow = await flowService.findById(id).withTenant(tenant.id)
+  const flow = await flowService
+    .findById(id)
+    .withTenant(tenant.id)
+    .eager('group.entity')
   if (!flow) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(flow.projectId, tenant.id, membership)
+  const project = await projectService.getProject(
+    flow.group.entity.projectId,
+    tenant.id,
+    membership
+  )
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
   await flowService.delete(id)
@@ -196,9 +214,12 @@ exports.listGroupFlows = async (req, rep) => {
   const { include } = req.query
   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   // includes.push('groups')
-  const group = await groupService.findById(id).withTenant(tenant.id)
+  const group = await groupService
+    .findById(id)
+    .withTenant(tenant.id)
+    .eager('entity')
   if (!group) throw Errors.RESOURCE_NOT_FOUND()
-  const project = await projectService.getProject(group.projectId, tenant.id, membership)
+  const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:view')
   const flows = await getGroupFlows(id, includes)
