@@ -189,7 +189,7 @@ exports.getCashFlow = async (req, rep) => {
     projectId = containerData.project.id
   } else {
     containerData = await getFlowContainerById(id, tenant.id)
-    projectId = containerData.group.entity.projectId
+    projectId = containerData.project.id
   }
   const project = await projectService.getProject(projectId, tenant.id, membership)
   // ACCESS CHECK
