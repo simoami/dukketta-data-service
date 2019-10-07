@@ -2,6 +2,7 @@ import Path from 'path'
 import assert from 'assert'
 import Objection from 'objection'
 import BaseModel from 'models/BaseModel'
+
 import Errors from 'lib/errors'
 
 const internals = {

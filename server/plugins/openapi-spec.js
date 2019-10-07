@@ -5,6 +5,7 @@ import UserController from 'controllers/UserController'
 import AuthController from 'controllers/AuthController'
 import AccountController from 'controllers/AccountController'
 import ProjectController from 'controllers/ProjectController'
+import ProjectTemplateController from 'controllers/ProjectTemplateController'
 import EntityController from 'controllers/EntityController'
 import GroupController from 'controllers/GroupController'
 import FlowController from 'controllers/FlowController'
@@ -19,7 +20,7 @@ const multiOptions = [
   },
   {
     specification: path.join(__dirname, '../swagger/project-templates.spec.json'),
-    service: opts => new ProjectTemplateService(opts)
+    service: ProjectTemplateController
   },
   {
     specification: path.join(__dirname, '../swagger/entities.spec.json'),

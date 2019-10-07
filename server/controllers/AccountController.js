@@ -4,7 +4,7 @@
  */
 
 import AccountService from 'services/AccountService'
-import { requireAuth } from 'services/AuthService'
+import { requireAuthenticated } from 'services/AuthService'
 
 const accountService = new AccountService()
 
@@ -16,12 +16,8 @@ const accountService = new AccountService()
  * @returns {Response} the response object containing the list of accounts
  */
 exports.list = async (req, rep) => {
-  // requireAuth(req.accessToken)
-
+  requireAuthenticated(req)
   const token = req.accessToken
-  if (!token) {
-    return rep.unauthorized()
-  }
   const accounts = await accountService.getAccountsByUser(token.id)
   return {
     accounts: accounts.map(a => ({

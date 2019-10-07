@@ -4,10 +4,13 @@
  */
 import config from 'config'
 import got from 'got'
+import packageJson from '../../package.json'
 
-import { getIdentityFromRequest, getTenantFromRequest } from 'lib/common'
+import { getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
 import FlowService from 'services/FlowService'
 import ProjectService from 'services/ProjectService'
+import { requireAuthenticated } from 'services/AuthService'
+
 import Errors from 'lib/errors'
 
 const reportingServiceConfig = config.get('services.reportingService')
@@ -22,15 +25,19 @@ const flowService = new FlowService()
  * @returns {Response} the response object containing the amortization schedule
  */
 exports.getLoanAmortizationSchedule = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   // const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
   const url = `${reportingServiceConfig.url}/reporting/amortizationSchedule`
   try {
     const { body } = await got.post(url, {
       json: true,
       body: req.body,
-      headers: { 'x-request-id': req.id }
+      headers: {
+        'x-request-id': req.id,
+        'user-agent': `${packageJson.name}/${packageJson.version}`
+      }
     })
     return {
       amortization: body.data
@@ -50,9 +57,10 @@ exports.getLoanAmortizationSchedule = async (req, rep) => {
  * @returns {Response} the response object containing the report
  */
 exports.getBalanceSheet = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
   const { modelType, id } = req.params
   const { period, scope, minYears } = req.query
   let containerData
@@ -76,7 +84,10 @@ exports.getBalanceSheet = async (req, rep) => {
     const { body } = await got.post(url, {
       json: true,
       body: containerData,
-      headers: { 'x-request-id': req.id },
+      headers: {
+        'x-request-id': req.id,
+        'user-agent': `${packageJson.name}/${packageJson.version}`
+      },
       retry: 0
     })
     const {
@@ -105,9 +116,10 @@ exports.getBalanceSheet = async (req, rep) => {
  * @returns {Response} the response object containing the report
  */
 exports.getProfitLoss = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
   const { modelType, id } = req.params
   const { period, scope, minYears } = req.query
   let containerData
@@ -132,7 +144,10 @@ exports.getProfitLoss = async (req, rep) => {
     const { body } = await got.post(url, {
       json: true,
       body: containerData,
-      headers: { 'x-request-id': req.id },
+      headers: {
+        'x-request-id': req.id,
+        'user-agent': `${packageJson.name}/${packageJson.version}`
+      },
       retry: 0
     })
     const {
@@ -161,9 +176,10 @@ exports.getProfitLoss = async (req, rep) => {
  * @returns {Response} the response object containing the report
  */
 exports.getCashFlow = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
   const { modelType, id } = req.params
   const { period, scope, minYears } = req.query
   let containerData
@@ -187,7 +203,10 @@ exports.getCashFlow = async (req, rep) => {
     const { body } = await got.post(url, {
       json: true,
       body: containerData,
-      headers: { 'x-request-id': req.id },
+      headers: {
+        'x-request-id': req.id,
+        'user-agent': `${packageJson.name}/${packageJson.version}`
+      },
       retry: 0
     })
     const {
@@ -212,9 +231,9 @@ async function getFlowContainerById(id, accountId) {
   const flow = await flowService
     .findById(id)
     .withTenant(accountId)
-    .include(['group', 'entity', 'project'])
+    .include(['group.entity.project'])
   return {
-    project: flow.project,
+    project: flow.group.entity.project,
     flow: flow
   }
 }
@@ -223,7 +242,7 @@ async function getFlowContainersByProjectId(id, scope, accountId) {
   const project = await projectService.findById(id).withTenant(accountId)
   const criteria = [
     {
-      name: 'projectId',
+      name: 'group:entity.projectId',
       value: id
     },
     {
@@ -232,13 +251,13 @@ async function getFlowContainersByProjectId(id, scope, accountId) {
     }
   ]
   if (scope) {
-    criteria.push({ name: 'entityId', value: scope })
+    criteria.push({ name: 'group.entityId', value: scope })
   }
   const flows = await flowService
     .findByCriteria(criteria)
     .withTenant(accountId)
     .where('disabled', false)
-    .include(['entity', 'group'])
+    .joinEager('group.entity')
 
   return {
     project,

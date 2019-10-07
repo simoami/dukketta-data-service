@@ -1,7 +1,7 @@
 // implementation of the operations in the openapi specification
 import Account from 'models/Account'
 import PersistentService from './PersistentService'
-import { getIdentityFromRequest } from 'lib/common'
+import { getMembershipFromRequest } from 'lib/common'
 
 export default class AccountService extends PersistentService {
   static model = Account
@@ -17,7 +17,7 @@ export default class AccountService extends PersistentService {
     return accounts
   }
   getAccounts = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const accounts = await this.findAll(req.query)
@@ -27,7 +27,7 @@ export default class AccountService extends PersistentService {
   }
 
   getAccountById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -40,7 +40,7 @@ export default class AccountService extends PersistentService {
   }
 
   createAccount = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const body = {
@@ -58,7 +58,7 @@ export default class AccountService extends PersistentService {
   }
 
   updateAccountById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -85,7 +85,7 @@ export default class AccountService extends PersistentService {
   }
 
   deleteAccountById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params

@@ -6,7 +6,7 @@ export default class GroupService extends PersistentService {
   static model = Group
 
   // getGroups = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const groups = await this.findAll(req.query)
@@ -16,7 +16,7 @@ export default class GroupService extends PersistentService {
   // }
 
   // getGroupById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params
@@ -29,7 +29,7 @@ export default class GroupService extends PersistentService {
   // }
 
   // createGroup = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   // Ensure the entity we're adding to exists and belongs to user
@@ -52,7 +52,7 @@ export default class GroupService extends PersistentService {
   // }
 
   // updateGroupById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params
@@ -79,7 +79,7 @@ export default class GroupService extends PersistentService {
   // }
 
   // deleteGroupById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params
@@ -92,7 +92,7 @@ export default class GroupService extends PersistentService {
   // }
 
   // getGroupFlowsById = async (req, rep) => {
-  //   const userId = getIdentityFromRequest(req)
+  //   const userId = getMembershipFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
   //   const { id } = req.params

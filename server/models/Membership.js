@@ -7,6 +7,7 @@ export default class Membership extends BaseModel {
   // static searchFields = ['firstName', 'lastName', 'membername', 'email']
   // static SORT_ORDER = [{ field: 'sortOrder', order: 'asc' }, { field: 'createdAt', order: 'desc' }]
   static softDelete = true
+  static isPublic = false
 
   // static virtualAttributes = ['fullName']
 
@@ -18,6 +19,7 @@ export default class Membership extends BaseModel {
     required: ['accountId', 'userId'],
 
     properties: {
+      id: { type: 'integer' },
       accountId: { type: 'string', maxLength: 36 },
       userId: { type: 'string', maxLength: 36 },
       roleId: { type: 'string', maxLength: 36 },
@@ -79,9 +81,5 @@ export default class Membership extends BaseModel {
   $hasAccess(...permissions) {
     const memberPermissions = this.role ? this.role.permissions.map(p => p.slug) || [] : []
     return !!memberPermissions.find(permission => permissions.indexOf(permission) > -1)
-  }
-
-  $isLoggedIn(ctx) {
-    return this.$is(ctx.state.user)
   }
 }

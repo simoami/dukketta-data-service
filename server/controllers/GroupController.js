@@ -3,11 +3,11 @@
  * @module
  */
 
-import { getIdentityFromRequest, getTenantFromRequest } from 'lib/common'
-import { requireAuth } from 'services/AuthService'
+import { getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
 import EntityService from 'services/EntityService'
 import ProjectService from 'services/ProjectService'
 import GroupService from 'services/GroupService'
+import { requireAuthenticated } from 'services/AuthService'
 import Errors from 'lib/errors'
 
 const projectService = new ProjectService()
@@ -22,8 +22,7 @@ const groupService = new GroupService()
  * @returns {Response} the response object containing the list of entities
  */
 // exports.list = async (req, rep) => {
-//   // requireAuth(req.accessToken)
-//   const membership = await getIdentityFromRequest(req)
+//   const membership = await getMembershipFromRequest(req)
 //   const tenant = getTenantFromRequest(req)
 //   if (!membership) throw Errors.AUTH_INVALID_TOKEN()
 
@@ -63,7 +62,7 @@ const groupService = new GroupService()
  * @returns {Response} the response object containing the entity
  */
 exports.get = async (req, rep) => {
-  // const membership = await getIdentityFromRequest(req)
+  // const membership = await getMembershipFromRequest(req)
   // const tenant = getTenantFromRequest(req)
   // if (!membership) throw Errors.AUTH_INVALID_TOKEN()
   // // path params are passed as strings
@@ -85,13 +84,15 @@ exports.get = async (req, rep) => {
  * @returns {Response} the response object containing the created entity
  */
 exports.create = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
   // TODO validate model
   const data = req.body
 
   const entity = await entityService.findById(data.entityId).withTenant(tenant.id)
+
   if (!entity) throw Errors.RESOURCE_NOT_FOUND()
   const project = await projectService.getProject(entity.projectId, tenant.id, membership)
   // ACCESS CHECK
@@ -99,9 +100,7 @@ exports.create = async (req, rep) => {
   project.$requireAccess(membership, 'projects:edit')
 
   Object.assign(data, {
-    accountId: tenant.id,
-    userId: membership.userId,
-    projectId: entity.projectId
+    accountId: tenant.id
   })
 
   const group = await groupService.create(data)
@@ -116,28 +115,30 @@ exports.create = async (req, rep) => {
  * @returns {Response} the response object containing the updated entity
  */
 exports.update = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params
   // TODO support include
   const { include } = req.query
+  let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
+
   const data = req.body
-  delete data.projectId
-  delete data.entityId
+  delete data.entityId // moving to another entity is via another api operation
   delete data.accountId
-  delete data.userId
 
   const group = await groupService
     .findById(id)
     .withTenant(tenant.id)
-    .include(include, '[flows,entity]')
+    .include(['entity'].concat(includes || []), '[flows,entity.project]')
+
   if (!group) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(group.projectId, tenant.id, membership)
+  const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
   await groupService.patch(group, data)
@@ -152,17 +153,21 @@ exports.update = async (req, rep) => {
  * @returns {Response} the response object
  */
 exports.delete = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params
-  let group = await groupService.findById(id).withTenant(tenant.id)
+  let group = await groupService
+    .findById(id)
+    .withTenant(tenant.id)
+    .eager('entity')
   if (!group) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(group.projectId, tenant.id, membership)
+  const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
   await groupService.delete(id)
@@ -177,18 +182,22 @@ exports.delete = async (req, rep) => {
  * @returns {Response} the response object containing the updated entity
  */
 exports.listGroupFlows = async (req, rep) => {
-  const membership = await getIdentityFromRequest(req)
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
   const tenant = getTenantFromRequest(req)
-  if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
 
   // path params are passed as strings
   const { id } = req.params
   const { include } = req.query
   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   // includes.push('groups')
-  const group = await groupService.findById(id).withTenant(tenant.id)
+  const group = await groupService
+    .findById(id)
+    .withTenant(tenant.id)
+    .eager('entity')
   if (!group) throw Errors.RESOURCE_NOT_FOUND()
-  const project = await projectService.getProject(group.projectId, tenant.id, membership)
+  const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:view')
   const flows = await getGroupFlows(id, includes)
@@ -198,7 +207,7 @@ exports.listGroupFlows = async (req, rep) => {
 async function getGroupFlows(id, includes) {
   const flows = await flowService
     .findAll()
-    .include(includes, '[group,entity,project]')
+    .include(includes, '[group.entity.project]')
     .where('groupId', id)
   return flows
 }

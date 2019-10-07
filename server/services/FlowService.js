@@ -3,7 +3,7 @@ import Flow from 'models/Flow'
 import Group from 'models/Group'
 import PersistentService from './PersistentService'
 import Joi from 'joi'
-import { getIdentityFromRequest } from 'lib/common'
+import { getMembershipFromRequest } from 'lib/common'
 
 const flowDuplicateSchema = Joi.object().keys({
   name: Joi.string()
@@ -20,7 +20,7 @@ export default class FlowService extends PersistentService {
   static model = Flow
 
   getFlows = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const flows = await this.findAll(req.query)
@@ -30,7 +30,7 @@ export default class FlowService extends PersistentService {
   }
 
   getFlowById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -43,7 +43,7 @@ export default class FlowService extends PersistentService {
   }
 
   createFlow = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     // Ensure the entity we're adding to exists and belongs to user
@@ -67,7 +67,7 @@ export default class FlowService extends PersistentService {
   }
 
   updateFlowById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -95,7 +95,7 @@ export default class FlowService extends PersistentService {
   }
 
   deleteFlowById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -108,7 +108,7 @@ export default class FlowService extends PersistentService {
   }
 
   rearrangeFlowById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params
@@ -152,7 +152,7 @@ export default class FlowService extends PersistentService {
   }
 
   duplicateFlowById = async (req, rep) => {
-    const userId = getIdentityFromRequest(req)
+    const userId = getMembershipFromRequest(req)
     if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
     const { id } = req.params

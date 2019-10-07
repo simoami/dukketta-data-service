@@ -7,22 +7,9 @@ export default class Flow extends BaseModel {
   static SORT_ORDER = [{ field: 'sortOrder', order: 'asc' }, { field: 'createdAt', order: 'desc' }]
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
-    required: [
-      'userId',
-      'projectId',
-      'entityId',
-      'groupId',
-      'name',
-      'type',
-      'cashFlow',
-      'profitLoss',
-      'balanceSheet'
-    ],
+    required: ['groupId', 'name', 'type', 'cashFlow', 'profitLoss', 'balanceSheet'],
 
     properties: {
-      userId: { type: 'string', maxLength: 36 },
-      projectId: { type: 'string', minLength: 36, maxLength: 36 },
-      entityId: { type: 'string', minLength: 36, maxLength: 36 },
       groupId: { type: 'string', minLength: 36, maxLength: 36 },
       name: { type: 'string', minLength: 1, maxLength: 255 },
       description: { type: ['string', null], maxLength: 1024 },
@@ -74,7 +61,7 @@ export default class Flow extends BaseModel {
           'funding'
         ]
       },
-      startPeriod: { type: 'integer', default: 0 },
+      startOffset: { type: 'integer', default: 0 },
       disabled: { type: 'boolean', default: false },
       pricing: {
         type: 'object',
@@ -163,22 +150,22 @@ export default class Flow extends BaseModel {
         to: 'groups.id'
       }
     },
-    entity: {
-      relation: BaseModel.BelongsToOneRelation,
-      modelClass: 'Entity',
-      join: {
-        from: 'flows.entityId',
-        to: 'entities.id'
-      }
-    },
-    project: {
-      relation: BaseModel.BelongsToOneRelation,
-      modelClass: 'Project',
-      join: {
-        from: 'flows.projectId',
-        to: 'projects.id'
-      }
-    },
+    // entity: {
+    //   relation: BaseModel.BelongsToOneRelation,
+    //   modelClass: 'Entity',
+    //   join: {
+    //     from: 'flows.entityId',
+    //     to: 'entities.id'
+    //   }
+    // },
+    // project: {
+    //   relation: BaseModel.BelongsToOneRelation,
+    //   modelClass: 'Project',
+    //   join: {
+    //     from: 'flows.projectId',
+    //     to: 'projects.id'
+    //   }
+    // },
     user: {
       relation: BaseModel.BelongsToOneRelation,
       modelClass: 'User',

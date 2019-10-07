@@ -84,9 +84,6 @@
         "templateId": {
           "type": "string"
         },
-        "userId": {
-          "type": "string"
-        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -101,7 +98,7 @@
         }
       },
       "additionalProperties": true,
-      "required": ["name", "userId"]
+      "required": ["name"]
     },
     "ProjectTemplate": {
       "type": "object",
@@ -141,9 +138,6 @@
         "data": {
           "type": "string"
         },
-        "userId": {
-          "type": "string"
-        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -158,7 +152,7 @@
         }
       },
       "additionalProperties": true,
-      "required": ["name", "userId", "data"]
+      "required": ["name", "data"]
     },
     "Entity": {
       "type": "object",
@@ -176,9 +170,6 @@
         "projectId": {
           "type": "string"
         },
-        "userId": {
-          "type": "string"
-        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -193,7 +184,7 @@
         }
       },
       "additionalProperties": true,
-      "required": ["name", "projectId", "userId"]
+      "required": ["name", "projectId"]
     },
     "Group": {
       "type": "object",
@@ -212,13 +203,7 @@
           "type": "integer",
           "default": 0
         },
-        "projectId": {
-          "type": "string"
-        },
         "entityId": {
-          "type": "string"
-        },
-        "userId": {
           "type": "string"
         },
         "createdAt": {
@@ -231,7 +216,7 @@
         }
       },
       "additionalProperties": true,
-      "required": ["name", "projectId", "entityId", "userId"]
+      "required": ["name", "projectId", "entityId"]
     },
     "Flow": {
       "type": "object",
@@ -268,7 +253,7 @@
         "balanceSheetSubcategory": {
           "type": "string"
         },
-        "startPeriod": {
+        "startOffset": {
           "type": "integer",
           "default": 0
         },
@@ -287,12 +272,6 @@
         },
         "seasonality": {
           "$ref": "#/definitions/FlowSeasonality"
-        },
-        "projectId": {
-          "type": "string"
-        },
-        "entityId": {
-          "type": "string"
         },
         "groupId": {
           "type": "string"
