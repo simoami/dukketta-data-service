@@ -7,11 +7,13 @@ import { raw } from 'objection'
 import { getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
 import ProjectService from 'services/ProjectService'
 import EntityService from 'services/EntityService'
+import ProjectTemplateService from 'services/ProjectTemplateService'
 import { requireAuthenticated } from 'services/AuthService'
 import Errors from 'lib/errors'
 
 const projectService = new ProjectService()
 const entityService = new EntityService()
+const projectTemplateService = new ProjectTemplateService()
 
 /**
  * Lists projects
@@ -102,7 +104,15 @@ exports.create = async (req, rep) => {
     accountId: tenant.id,
     public: false // force create private projects
   })
-  const inserted = await projectService.create(data, { user: membership })
+
+  let inserted
+  if (!data.templateId) {
+    inserted = await projectService.create(data, { user: membership })
+  } else {
+    const template = await projectTemplateService.findById(data.templateId)
+    const templateData = JSON.parse(new Buffer(template.data, 'base64').toString('ascii'))
+    inserted = await projectService.createFromTemplate(data, templateData, { user: membership })
+  }
   const project = await projectService.getProject(inserted.id, tenant.id, membership)
 
   project.$buildMembers(membership)
@@ -230,10 +240,9 @@ exports.changeVisibility = async (req, rep) => {
   return { project }
 }
 
-async function getProjectEntities(id, includes) {
-  const entities = await entityService
+function getProjectEntities(id, includes) {
+  return entityService
     .findAll()
     .include(includes, '[project,groups]')
     .where('projectId', id)
-  return entities
 }

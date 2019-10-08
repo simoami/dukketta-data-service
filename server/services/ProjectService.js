@@ -55,6 +55,12 @@ export default class ProjectService extends PersistentService {
       .context(context)
   }
 
+  async createFromTemplate(data, templateData, context) {
+    data.entities = templateData.entities
+    const project = await this.create(data, context)
+    return project
+  }
+
   async getProjectGraph(id) {
     const project = await this.findById(id).include('entities.groups.flows')
     const json = {

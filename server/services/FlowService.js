@@ -53,8 +53,6 @@ export default class FlowService extends PersistentService {
 
     const body = {
       ...req.body,
-      projectId: group.projectId,
-      entityId: group.entityId,
       userId, // force add the userId to prevent manipulation of target users
       createdBy: userId
     }
@@ -78,8 +76,6 @@ export default class FlowService extends PersistentService {
     }
     delete body.id
     delete body.userId
-    delete body.projectId
-    delete body.entityId
     delete body.groupId
     delete body.createdAt
     delete body.updatedAt

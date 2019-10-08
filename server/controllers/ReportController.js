@@ -256,7 +256,6 @@ async function getFlowContainersByProjectId(id, scope, accountId) {
   const flows = await flowService
     .findByCriteria(criteria)
     .withTenant(accountId)
-    .where('disabled', false)
     .joinEager('group.entity')
 
   return {

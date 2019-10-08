@@ -216,7 +216,7 @@
         }
       },
       "additionalProperties": true,
-      "required": ["name", "projectId", "entityId"]
+      "required": ["name", "entityId"]
     },
     "Flow": {
       "type": "object",
@@ -286,7 +286,7 @@
         }
       },
       "additionalProperties": true,
-      "required": ["name", "projectId", "entityId", "groupId"]
+      "required": ["name", "groupId"]
     },
     "FlowPricing": {
       "type": "object",
@@ -873,12 +873,6 @@
         "type": {
           "type": "string",
           "enum": ["inflow", "outflow", "loan"]
-        },
-        "projectId": {
-          "type": "string"
-        },
-        "entityId": {
-          "type": "string"
         },
         "groupId": {
           "type": "string"

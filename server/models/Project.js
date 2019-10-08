@@ -52,14 +52,6 @@ export default class Project extends BaseModel {
         to: 'entities.projectId'
       }
     },
-    flows: {
-      relation: BaseModel.HasManyRelation,
-      modelClass: 'Flow',
-      join: {
-        from: 'projects.id',
-        to: 'flows.projectId'
-      }
-    },
     user: {
       relation: BaseModel.BelongsToOneRelation,
       modelClass: 'User',
