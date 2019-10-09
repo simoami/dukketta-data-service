@@ -35,8 +35,6 @@ export default class ResourceService extends PersistentService {
 
     const body = {
       ...req.body,
-      projectId: entity.projectId,
-      userId, // force add the userId to prevent manipulation of target users
       createdBy: userId
     }
     delete body.createdAt

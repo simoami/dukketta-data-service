@@ -35,8 +35,6 @@ export default class RoleService extends PersistentService {
 
     const body = {
       ...req.body,
-      projectId: entity.projectId,
-      userId, // force add the userId to prevent manipulation of target users
       createdBy: userId
     }
     delete body.createdAt
@@ -59,8 +57,6 @@ export default class RoleService extends PersistentService {
     }
     delete body.id
     delete body.userId
-    delete body.projectId
-    delete body.entityId
     delete body.createdAt
     delete body.updatedAt
     delete body.createdBy
@@ -70,7 +66,7 @@ export default class RoleService extends PersistentService {
     if (role.userId !== userId) return rep.forbidden()
 
     await this.patch(role, body)
-    role = await role.$query().include(include, '[flows]')
+    role = await role.$query().include(include, '[permissions]')
     return { role }
   }
 

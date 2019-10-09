@@ -150,22 +150,6 @@ export default class Flow extends BaseModel {
         to: 'groups.id'
       }
     },
-    // entity: {
-    //   relation: BaseModel.BelongsToOneRelation,
-    //   modelClass: 'Entity',
-    //   join: {
-    //     from: 'flows.entityId',
-    //     to: 'entities.id'
-    //   }
-    // },
-    // project: {
-    //   relation: BaseModel.BelongsToOneRelation,
-    //   modelClass: 'Project',
-    //   join: {
-    //     from: 'flows.projectId',
-    //     to: 'projects.id'
-    //   }
-    // },
     user: {
       relation: BaseModel.BelongsToOneRelation,
       modelClass: 'User',
