@@ -21,7 +21,7 @@ async function tenant(fastify, opts) {
         const parts = host.split('.')
         const subdomain = parts.length > 1 ? parts[0] : ''
         if (isValid(subdomain)) {
-          request.log.info('request subdomain', subdomain)
+          request.log.info("request subdomain '%s'", subdomain)
           const matches = await accountService.findByField({
             name: 'subdomain',
             value: subdomain
