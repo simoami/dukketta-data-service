@@ -138,6 +138,7 @@ exports.update = async (req, rep) => {
   const data = req.body
   delete data.projectId
   delete data.accountId
+  delete data.createDefaultGroup
   let entity = await entityService
     .findById(id)
     .withTenant(tenant.id)
