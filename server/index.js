@@ -38,6 +38,7 @@ function build(opts = {}) {
         .headers(err.output.headers)
       Object.assign(payload, err.data)
     }
+    req.log.error(err)
     return commonResponse.commonWrapper(req, rep, payload)
   })
   fastify.server.setTimeout(config.get('serverTimeout'))

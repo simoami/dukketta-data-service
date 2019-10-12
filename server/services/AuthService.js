@@ -122,7 +122,7 @@ export default class AuthService {
 }
 
 export const requireAuthenticated = (req, message = 'unauthenticated') => {
-  if (!getIdentityFromRequest(req)) {
+  if (getIdentityFromRequest(req) == null) {
     throw Errors.AUTH_INVALID_TOKEN(message)
   }
 }
