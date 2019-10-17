@@ -36,6 +36,7 @@ exports.list = async (req, rep) => {
       [include, 'projectMemberships.[user,role.permissions]'],
       '[entities,projectMemberships.[user,role.permissions]]'
     )
+    .modifyEager('entities', qb => qb.orderBy('createdAt'))
   // .modifyEager('projectMembership', builder => {
   //   builder.where('membershipId', membership.id)
   // })
