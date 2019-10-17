@@ -1,7 +1,7 @@
 import BaseModel, { mergeSchemas } from './BaseModel'
 
 export default class Group extends BaseModel {
-  static LIMIT_DEFAULT = 10
+  static LIMIT_DEFAULT = 100
   static tableName = 'groups'
   static searchFields = ['name', 'description']
   static SORT_ORDER = [{ field: 'sortOrder', order: 'asc' }, { field: 'createdAt', order: 'desc' }]

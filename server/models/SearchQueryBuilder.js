@@ -70,7 +70,7 @@ export default class SearchQueryBuilder extends QueryBuilder {
     if (Array.isArray(relations)) {
       relations = relations
         .map(r => {
-          return r.indexOf('[') === 0 ? r.substring(1, r.length - 1) : r
+          return r && r.indexOf('[') === 0 ? r.substring(1, r.length - 1) : r
         })
         .join(',')
       relations = `[${relations}]`
