@@ -4,7 +4,7 @@ import Errors from 'lib/errors'
 const ROLE_OWNER = 'project_owner'
 
 export default class Project extends BaseModel {
-  static LIMIT_DEFAULT = 10
+  static LIMIT_DEFAULT = 100
   static tableName = 'projects'
   static searchFields = ['name', 'description']
   static SORT_ORDER = [
