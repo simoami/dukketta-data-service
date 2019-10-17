@@ -1,48 +1,48 @@
 {
   "swagger": "2.0",
-    "info": {
+  "info": {
     "title": "Group Service",
-      "version": "1.0",
-        "description": "Service to manage groups"
+    "version": "1.0",
+    "description": "Service to manage groups"
   },
   "host": "localhost",
-    "paths": {
+  "paths": {
     "/v1/groups": {
       "get": {
         "responses": {
           "200": {
             "description": "",
-              "schema": {
+            "schema": {
               "type": "object",
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "groups": {
-                        "type": "array",
-                        "items": {
-                          "$ref": "./server/swagger/common.spec.json#/definitions/Group"
-                        }
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "./server/swagger/common.spec.json#/definitions/Group"
                       }
                     }
-                  },
-                  {
-                    "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
                   }
-                ]
+                },
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ]
             }
           }
         },
         "operationId": "list",
-          "tags": [
-            "groups"
-          ]
+        "tags": [
+          "groups"
+        ]
       },
       "post": {
         "responses": {
           "200": {
             "description": "",
-              "schema": {
+            "schema": {
               "allOf": [
                 {
                   "type": "object",
@@ -56,14 +56,14 @@
                   "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
                 }
               ],
-                "type": "object"
+              "type": "object"
             }
           }
         },
         "operationId": "create",
-          "tags": [
-            "groups"
-          ]
+        "tags": [
+          "groups"
+        ]
       }
     },
     "/v1/groups/{id}": {
@@ -71,7 +71,7 @@
         "responses": {
           "200": {
             "description": "",
-              "schema": {
+            "schema": {
               "allOf": [
                 {
                   "type": "object",
@@ -85,29 +85,29 @@
                   "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
                 }
               ],
-                "type": "object"
+              "type": "object"
             }
           }
         },
         "summary": "",
-          "operationId": "get",
-            "parameters": [
-              {
-                "in": "path",
-                "name": "id",
-                "type": "string",
-                "required": true
-              }
-            ],
-              "tags": [
-                "groups"
-              ]
+        "operationId": "get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "groups"
+        ]
       },
       "put": {
         "responses": {
           "200": {
             "description": "",
-              "schema": {
+            "schema": {
               "allOf": [
                 {
                   "type": "object",
@@ -121,44 +121,44 @@
                   "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
                 }
               ],
-                "type": "object"
+              "type": "object"
             }
           }
         },
         "operationId": "update",
-          "parameters": [
-            {
-              "in": "path",
-              "name": "id",
-              "type": "string",
-              "required": true
-            }
-          ],
-            "tags": [
-              "groups"
-            ]
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "groups"
+        ]
       },
       "delete": {
         "responses": {
           "204": {
             "description": "",
-              "schema": {
+            "schema": {
               "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
             }
           }
         },
         "operationId": "delete",
-          "parameters": [
-            {
-              "in": "path",
-              "name": "id",
-              "type": "string",
-              "required": true
-            }
-          ],
-            "tags": [
-              "groups"
-            ]
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "tags": [
+          "groups"
+        ]
       }
     },
     "/v1/groups/{id}/flows": {
@@ -201,22 +201,21 @@
           "groups"
         ]
       }
-        
     }
   },
   "basePath": "/api",
-    "schemes": [
-      "http"
-    ],
-      "consumes": [
-        "application/json"
-      ],
-        "produces": [
-          "application/json"
-        ],
-          "tags": [
-            {
-              "name": "groups"
-            }
-          ]
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "tags": [
+    {
+      "name": "groups"
+    }
+  ]
 }

@@ -1,7 +1,7 @@
 import Fastify from 'fastify'
 import config from 'config'
 import uuidv4 from 'uuid/v4'
-
+import pino from 'pino'
 import tenant from 'plugins/tenant'
 import accessToken from 'plugins/access-token'
 import commonResponse from 'plugins/common-response'
@@ -31,14 +31,19 @@ function build(opts = {}) {
   /* ERROR HANDLE */
   fastify.setErrorHandler(async (err, req, rep) => {
     const payload = { error: err.message }
-    if (err && err.isBoom) {
+    if (err.isBoom) {
       rep
         .code(err.output.statusCode)
         .type('application/json')
         .headers(err.output.headers)
       Object.assign(payload, err.data)
     }
-    req.log.error(err)
+    const { statusCode } = err
+    if (err.validation || (statusCode >= 400 && statusCode < 500)) {
+      req.log.info(err)
+    } else {
+      req.log.error(err)
+    }
     return commonResponse.commonWrapper(req, rep, payload)
   })
   fastify.server.setTimeout(config.get('serverTimeout'))
@@ -75,11 +80,35 @@ if (require.main === module) {
     logger: {
       level: 'info',
       redact: {
-        paths: ['gotOptions', 'password', 'secret', 'token'],
+        paths: ['req.headers.authorization', 'gotOptions', 'password', 'secret', 'token'],
         censor: '**'
       },
       useLevelLabels: true,
-      changeLevelName: 'levelname'
+      changeLevelName: 'levelname',
+      // timestamp: pino.stdTimeFunctions.epochTime,
+      messageKey: 'message',
+      serializers: {
+        req(req) {
+          return {
+            type: 'TxnStart',
+            method: req.method,
+            url: req.url,
+            headers: req.headers,
+            parameters: req.parameters,
+            hostname: req.hostname,
+            remoteAddress: req.ip,
+            remotePort: req.connection.remotePort
+          }
+        },
+        res(res) {
+          return {
+            type: 'TxnEnd',
+            statusCode: res.statusCode,
+            headers: res.headers
+          }
+        },
+        err: () => ({ xxx: 'xxx' }) //pino.stdSerializers.err
+      }
     },
     requestIdHeader: 'x-request-id',
     genReqId: req => req.headers['x-request-id'] || uuidv4(),

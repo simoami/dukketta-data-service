@@ -194,7 +194,7 @@ exports.listEntityGroups = async (req, rep) => {
 
   // path params are passed as strings
   const { id } = req.params
-  const { include } = req.query
+  const { include, ...queryParams } = req.query
   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   // includes.push('groups')
   const entity = await entityService.findById(id).withTenant(tenant.id)
@@ -202,13 +202,13 @@ exports.listEntityGroups = async (req, rep) => {
   const project = await projectService.getProject(entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:view')
-  const groups = await getEntityGroups(id, includes)
+  const groups = await getEntityGroups(id, includes, queryParams)
   return { groups }
 }
 
-async function getEntityGroups(id, includes) {
+async function getEntityGroups(id, includes, queryParams) {
   const groups = await groupService
-    .findAll()
+    .findAll(queryParams)
     .include(includes, '[project,entity,flows]')
     .where('entityId', id)
   return groups
