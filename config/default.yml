@@ -12,11 +12,11 @@ services:
     domain: dukketta.local # used for session cookies
     secret: ***REMOVED***
     maxAge: 3600 # token validity for stateful authentication: 1h
-    expiresIn: 28800 # token validity for stateful authentication: 8h
-    renewIn: 3600 # token validity for stateless renewable authentication: 1h
+    expiresIn: 3600 # token validity for stateful authentication: 1h
+    renewIn: 60 # 3600 # token validity for stateless renewable authentication: 1h
+    maxTokenRenew: 604800  # maximum renewable authentication validity in seconds. used in stateless mode: 7d
     signupIn: 2592000 # token validity for the signup process: 30d
     passwordResetIn: 900 # token validity for password reset: 15m
-    loginIn: 604800  # maximum renewable authentication validity in seconds: 7d
     lockoutDuration: 300 # lockout duration in seconds after multiple failed login attempts: 5 mins 
     maxFailedLoginAttempts: 5 # Maximum failed attempts before lockout: 5 
     version: 1 # the current token version

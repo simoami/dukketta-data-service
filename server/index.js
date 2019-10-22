@@ -80,7 +80,17 @@ if (require.main === module) {
     logger: {
       level: 'info',
       redact: {
-        paths: ['req.headers.authorization', 'gotOptions', 'password', 'secret', 'token'],
+        paths: [
+          'req.headers.authorization',
+          'req.headers.refreshToken',
+          'req.headers.token',
+          'req.headers.cookie',
+          'gotOptions',
+          'password',
+          'secret',
+          'token',
+          'refreshToken'
+        ],
         censor: '**'
       },
       useLevelLabels: true,

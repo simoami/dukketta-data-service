@@ -21,6 +21,14 @@ internals.tokenCookieOptions = {
   httpOnly: true, // prevent javascript from messing with it
   sameSite: true // don't allow violations of RFC 6265
 }
+internals.refreshTokenCookieOptions = {
+  domain: authConfig.domain,
+  path: '/api/v1/auth/refresh',
+  maxAge: 7 * 24 * 60 * 60, // expires in seven days
+  secure: true, // warm & fuzzy feelings
+  httpOnly: true, // prevent javascript from messing with it
+  sameSite: true // don't allow violations of RFC 6265
+}
 internals.loggedInCookieOptions = {
   ...internals.tokenCookieOptions,
   httpOnly: false
@@ -29,6 +37,11 @@ internals.loggedInCookieOptions = {
 internals.loginResponse = {
   success: true,
   message: 'logged in'
+}
+
+internals.tokenRenewResponse = {
+  success: true,
+  message: 'token refreshed'
 }
 
 internals.logoutResponse = {
@@ -52,41 +65,36 @@ const stateless = false
  * Login a user
  * @async
  * @param {Request} request the request object
- * @param {Toolkit} h the response toolkit
+ * @param {Reply} rep the request object
  * @returns {Response} the response object containing the jwt token
  */
 exports.login = async (req, rep) => {
   const { username, email, password } = req.body
   const ttl = stateless ? authConfig.renewIn : authConfig.expiresIn
   try {
-    const { token, identity } = await authService.authenticate(username || email, password, ttl)
-
-    // const maxAge = authConfig.maxAge
-    // return { token, maxAge, email: identity.email, userId: identity.userId }
+    const { token, refreshToken, identity } = await authService.authenticate(
+      username || email,
+      password,
+      ttl
+    )
 
     if (stateless) {
       // api uses stateless auth (no cookies) and hence does not require csrf protection
-      return (
-        rep
-          .header('Server-Authorization', loginData.token)
-          // .send(internals.loginResponse)
-          .send({ token, maxAge: ttl, email: identity.email, userId: identity.userId })
-      )
+      return rep
+        .header('Server-Authorization', token)
+        .send({ token, maxAge: ttl, email: identity.email, userId: identity.userId })
     }
 
-    return (
-      rep
-        .setCookie('token', token, internals.tokenCookieOptions) // store token in cookie for server side rendered pages
-        .setCookie('loggedIn', true, internals.loggedInCookieOptions) // clear stored token
-        // .send(internals.loginResponse)
-        .send({ token, maxAge: ttl, email: identity.email, userId: identity.userId })
-        .header('Server-Authorization', token)
-    ) // send token in auth header for ajax requests
+    return rep
+      .setCookie('token', token, internals.tokenCookieOptions) // store token in cookie for server side rendered pages
+      .setCookie('refreshToken', refreshToken, internals.refreshTokenCookieOptions) // store refresh token in cookie as well
+      .setCookie('loggedIn', true, internals.loggedInCookieOptions) // clear stored token
+      .header('Server-Authorization', token) // send token in auth header for ajax requests
+      .send(internals.loginResponse)
   } catch (error) {
     if (Errors.AUTH_INVALID_CREDENTIALS.match(error)) {
       req.log.debug({ username }, 'login failure')
     }
-    // return rep.unauthorized('Invalid credentials')
     return error
   }
 }
@@ -94,7 +102,7 @@ exports.login = async (req, rep) => {
 /**
  * Logout a user
  * @param {Request} request the request object
- * @param {Toolkit} h the response toolkit
+ * @param {Reply} rep the request object
  * @returns {Response} the response object
  */
 exports.logout = function(req, rep) {
@@ -112,22 +120,39 @@ exports.logout = function(req, rep) {
 }
 
 /**
- * Renew user authentication
- * @param {Request} request the request object
- * @param {Toolkit} h the response toolkit
+ * Obtain access token from a refresh token
+ * @param {Request} req the request object
+ * @param {Reply} rep the request object
  * @returns {Response} the response object containing the jwt token
  */
-exports.renew = async (req, rep) => {
-  const splitAuthorizationHeader = request.headers.authorization.split(' ')
+exports.refresh = async (req, rep) => {
+  req.log.info('refresh token grant')
+  let refreshToken
+  if (req.body && req.body.refreshToken) {
+    refreshToken = req.body.refreshToken
+  } else if (req.cookies && req.cookies.refreshToken) {
+    refreshToken = req.cookies.refreshToken
+  }
+  if (!refreshToken) throw Errors.AUTH_INVALID_TOKEN('refresh token missing')
+  try {
+    const ttl = stateless ? authConfig.renewIn : authConfig.expiresIn
+    const { token, identity } = await authService.renewToken(refreshToken, ttl)
+    if (stateless) {
+      // api uses stateless auth (no cookies) and hence does not require csrf protection
+      return rep
+        .header('Server-Authorization', token)
+        .send({ token, maxAge: ttl, email: identity.email, userId: identity.userId })
+    }
 
-  // Authorization Header syntax: [type] <credentials>
-  const credentials =
-    splitAuthorizationHeader.length === 1
-      ? splitAuthorizationHeader[0]
-      : splitAuthorizationHeader[1]
-
-  const token = await Auth.renewToken(credentials)
-  return h.response(internals.loginResponse).header('Server-Authorization', token)
+    return rep
+      .setCookie('token', token, internals.tokenCookieOptions) // store token in cookie for server side rendered pages
+      .setCookie('loggedIn', true, internals.loggedInCookieOptions) // clear stored token
+      .header('Server-Authorization', token) // send token in auth header for ajax requests
+      .send(internals.tokenRenewResponse)
+  } catch (error) {
+    req.log.debug('token refresh failure')
+    return error
+  }
 }
 
 /**

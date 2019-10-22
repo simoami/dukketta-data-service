@@ -14,6 +14,12 @@ import { getIdentityFromRequest } from 'lib/common'
 const authConfig = config.get('services.auth')
 
 export default class AuthService {
+  /**
+   * authentication using user credential
+   * @param  {} usernameOrEmail
+   * @param  {} password
+   * @param  {} expiresIn
+   */
   authenticate = async (usernameOrEmail, password, expiresIn) => {
     const lcUsernameOrEmail = String(usernameOrEmail).toLowerCase()
     const identity = await Identity.query()
@@ -22,7 +28,6 @@ export default class AuthService {
       .first()
       .joinEager('user')
     // .skipUndefined()
-
     if (!identity || !identity.user.active) {
       throw Errors.AUTH_INVALID_CREDENTIALS()
     }
@@ -57,8 +62,28 @@ export default class AuthService {
       accessFailedCount: 0,
       lockoutSince: null
     })
-    const token = await Auth.getToken({ id: identity.userId }, authConfig.expiresIn)
-    return { token, identity }
+    const token = await Auth.getToken({ id: identity.userId }, expiresIn)
+    const refreshToken = await Auth.getToken(
+      { id: identity.userId },
+      authConfig.maxTokenRenew,
+      Auth.token.REFRESH_TOKEN
+    )
+    return { token, refreshToken, identity }
+  }
+
+  /**
+   * Renew access token using a refresh token
+   * @param  {} refreshToken
+   * @param  {} expiresIn
+   */
+  renewToken = async (refreshToken, expiresIn) => {
+    try {
+      const decodedToken = await Auth.decodeToken(refreshToken, Auth.token.REFRESH_TOKEN)
+      const token = await Auth.getToken({ id: decodedToken.id }, expiresIn)
+      return { token, identity: { userId: decodedToken.id } }
+    } catch (err) {
+      throw Errors.AUTH_INVALID_TOKEN('invalid refresh token')
+    }
   }
 
   /**

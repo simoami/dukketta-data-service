@@ -29,11 +29,11 @@ async function accessToken(fastify, opts) {
         }
       }
       if (token) {
-        let decodedToken = await Auth.decodeToken(token, Auth.token.AUTH)
+        const decodedToken = await Auth.decodeToken(token, Auth.token.AUTH_TOKEN)
         req.accessToken = decodedToken
-        // await req.jwtVerify()
       }
     } catch (err) {
+      req.log.info(err)
       // don't fail request if token expired or has errors. not having the access token decoded is already enough.
       // rep.send(err)
     }
