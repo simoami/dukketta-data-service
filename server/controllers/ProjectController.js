@@ -7,13 +7,21 @@ import { raw } from 'objection'
 import { getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
 import ProjectService from 'services/ProjectService'
 import EntityService from 'services/EntityService'
+import MembershipService from 'services/MembershipService'
 import ProjectTemplateService from 'services/ProjectTemplateService'
+import ProjectMembershipService from 'services/ProjectMembershipService'
+import RoleService from 'services/RoleService'
 import { requireAuthenticated } from 'services/AuthService'
 import Errors from 'lib/errors'
 
 const projectService = new ProjectService()
 const entityService = new EntityService()
+const membershipService = new MembershipService()
 const projectTemplateService = new ProjectTemplateService()
+const projectMembershipService = new ProjectMembershipService()
+const roleService = new RoleService()
+
+const ROLE_COLLABORATOR = 'collaborator'
 
 /**
  * Lists projects
@@ -71,7 +79,6 @@ exports.get = async (req, rep) => {
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:view')
 
-  const role = project.projectMembership && project.projectMembership.role
   project.$buildMembers(membership)
   await project.$enrichAudit()
   return { project }
@@ -115,6 +122,19 @@ exports.create = async (req, rep) => {
     inserted = await projectService.createFromTemplate(data, templateData, { user: membership })
   }
   const project = await projectService.getProject(inserted.id, tenant.id, membership)
+  const members = await membershipService
+    .findAll()
+    .withTenant(tenant.id)
+    .where('grantRoleOnNewProjects', true)
+    .andWhere('id', '!=', membership.id)
+
+  const role = await roleService.getRoleBySlug(ROLE_COLLABORATOR)
+  const projectMembers = members.map(m => ({
+    projectId: project.id,
+    membershipId: m.id,
+    roleId: role.id
+  }))
+  await projectMembershipService.query().insert(projectMembers)
 
   project.$buildMembers(membership)
   await project.$enrichAudit()

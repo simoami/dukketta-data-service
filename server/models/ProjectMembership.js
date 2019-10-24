@@ -9,12 +9,13 @@ export default class ProjectMembership extends BaseModel {
   static hasAudit = true
 
   static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
-    required: ['projectId', 'membershipId'],
+    required: ['projectId', 'membershipId', 'roleId'],
 
     properties: {
       id: { type: 'integer' },
       projectId: { type: 'string', maxLength: 36 },
-      membershipId: { type: 'number' }
+      membershipId: { type: 'number' },
+      roleId: { type: 'number' }
     }
   })
 

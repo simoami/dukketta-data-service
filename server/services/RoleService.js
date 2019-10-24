@@ -6,80 +6,84 @@ import { getMembershipFromRequest } from 'lib/common'
 export default class RoleService extends PersistentService {
   static model = Role
 
-  getRoles = async (req, rep) => {
-    const userId = getMembershipFromRequest(req)
-    if (!userId) throw Errors.AUTH_INVALID_TOKEN()
-
-    const roles = await this.findAll(req.query)
-      .include(req.query.include, '[flows]')
-      .where('roles.userId', '=', userId)
-    return { roles }
+  getRoleBySlug = async slug => {
+    return Role.query().findOne('slug', slug)
   }
 
-  getRoleById = async (req, rep) => {
-    const userId = getMembershipFromRequest(req)
-    if (!userId) throw Errors.AUTH_INVALID_TOKEN()
+  // getRoles = async (req, rep) => {
+  //   const userId = getMembershipFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-    const { id } = req.params
-    const { include } = req.query
-    const role = await this.findById(id).include(include, '[flows]')
+  //   const roles = await this.findAll(req.query)
+  //     .include(req.query.include, '[flows]')
+  //     .where('roles.userId', '=', userId)
+  //   return { roles }
+  // }
 
-    if (!role) return rep.notFound('Role not found')
-    if (role.userId !== userId) return rep.forbidden()
-    return { role }
-  }
+  // getRoleById = async (req, rep) => {
+  //   const userId = getMembershipFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  createRole = async (req, rep) => {
-    const userId = getMembershipFromRequest(req)
-    if (!userId) throw Errors.AUTH_INVALID_TOKEN()
+  //   const { id } = req.params
+  //   const { include } = req.query
+  //   const role = await this.findById(id).include(include, '[flows]')
 
-    const body = {
-      ...req.body,
-      createdBy: userId
-    }
-    delete body.createdAt
-    delete body.updatedAt
-    delete body.updatedBy
+  //   if (!role) return rep.notFound('Role not found')
+  //   if (role.userId !== userId) return rep.forbidden()
+  //   return { role }
+  // }
 
-    const role = await this.create(body)
-    return { role }
-  }
+  // createRole = async (req, rep) => {
+  //   const userId = getMembershipFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  updateRoleById = async (req, rep) => {
-    const userId = getMembershipFromRequest(req)
-    if (!userId) throw Errors.AUTH_INVALID_TOKEN()
+  //   const body = {
+  //     ...req.body,
+  //     createdBy: userId
+  //   }
+  //   delete body.createdAt
+  //   delete body.updatedAt
+  //   delete body.updatedBy
 
-    const { id } = req.params
-    const { include } = req.query
-    const body = {
-      ...req.body,
-      updatedBy: userId
-    }
-    delete body.id
-    delete body.userId
-    delete body.createdAt
-    delete body.updatedAt
-    delete body.createdBy
+  //   const role = await this.create(body)
+  //   return { role }
+  // }
 
-    let role = await this.findById(id)
-    if (!role) return rep.notFound('Role not found')
-    if (role.userId !== userId) return rep.forbidden()
+  // updateRoleById = async (req, rep) => {
+  //   const userId = getMembershipFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-    await this.patch(role, body)
-    role = await role.$query().include(include, '[permissions]')
-    return { role }
-  }
+  //   const { id } = req.params
+  //   const { include } = req.query
+  //   const body = {
+  //     ...req.body,
+  //     updatedBy: userId
+  //   }
+  //   delete body.id
+  //   delete body.userId
+  //   delete body.createdAt
+  //   delete body.updatedAt
+  //   delete body.createdBy
 
-  deleteRoleById = async (req, rep) => {
-    const userId = getMembershipFromRequest(req)
-    if (!userId) throw Errors.AUTH_INVALID_TOKEN()
+  //   let role = await this.findById(id)
+  //   if (!role) return rep.notFound('Role not found')
+  //   if (role.userId !== userId) return rep.forbidden()
 
-    const { id } = req.params
-    const role = await this.findById(id)
-    if (!role) return rep.notFound('Role not found')
-    if (role.userId !== userId) return rep.forbidden()
-    await this.remove(id)
-    // rep.status(204).send()
-    return {}
-  }
+  //   await this.patch(role, body)
+  //   role = await role.$query().include(include, '[permissions]')
+  //   return { role }
+  // }
+
+  // deleteRoleById = async (req, rep) => {
+  //   const userId = getMembershipFromRequest(req)
+  //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
+
+  //   const { id } = req.params
+  //   const role = await this.findById(id)
+  //   if (!role) return rep.notFound('Role not found')
+  //   if (role.userId !== userId) return rep.forbidden()
+  //   await this.remove(id)
+  //   // rep.status(204).send()
+  //   return {}
+  // }
 }
