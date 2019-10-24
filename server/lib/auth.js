@@ -71,7 +71,7 @@ const register = async server => {
   server.auth.strategy('jwt', 'jwt', {
     key: secret,
     validate: internals.validate,
-    verifyOptions: { algorithms: ['HS256'], audience: exports.token.AUTH }
+    verifyOptions: { algorithms: ['HS256'], audience: exports.token.AUTH_TOKEN }
   })
 
   // define the default auth strategy for every route
@@ -85,7 +85,8 @@ const register = async server => {
 }
 
 exports.token = {
-  AUTH: 'dukketta:auth',
+  AUTH_TOKEN: 'dukketta:auth',
+  REFRESH_TOKEN: 'dukketta:refresh-token',
   SIGNUP: 'dukketta:signup',
   VERIFY: 'dukketta:verify',
   PASSWORD_RESET: 'dukketta:password-reset',
@@ -137,7 +138,7 @@ exports.getId = token => {
  * @param {string} tokenType the type of token to sign
  * @returns {Promise<string>} the token
  */
-exports.getToken = (payload, expiresIn = 3600, tokenType = exports.token.AUTH) => {
+exports.getToken = (payload, expiresIn = 3600, tokenType = exports.token.AUTH_TOKEN) => {
   const secret = Buffer.from(authConfig.secret, 'base64')
   const sign = Util.promisify(JWT.sign)
 
@@ -161,7 +162,7 @@ exports.getToken = (payload, expiresIn = 3600, tokenType = exports.token.AUTH) =
  * @param {string} token the jwt token
  * @param {type} token the jwt token type
  */
-exports.decodeToken = (token, type = exports.token.AUTH) => {
+exports.decodeToken = (token, type = exports.token.AUTH_TOKEN) => {
   const decode = Util.promisify(JWT.verify)
   const secret = Buffer.from(authConfig.secret, 'base64')
 
@@ -176,21 +177,21 @@ exports.decodeToken = (token, type = exports.token.AUTH) => {
  * @returns {Promise<string>} the renewed JWT
  */
 
-exports.renewToken = async token => {
-  const { id, loggedInAt } = JWT.decode(token)
-  const expiresIn = authConfig.maxAge || 3600
+// exports.renewToken = async token => {
+//   const { id, loggedInAt } = JWT.decode(token)
+//   const expiresIn = authConfig.maxAge || 3600
 
-  // iat value is in seconds according to the JWT RFC
-  // due to that, loggedInAt is a value in seconds as well
-  const nonRenewableAt = (authConfig.loginIn || 60 * 60) + loggedInAt
-  let now = Math.floor(Date.now() / 1000)
+//   // iat value is in seconds according to the JWT RFC
+//   // due to that, loggedInAt is a value in seconds as well
+//   const nonRenewableAt = (authConfig.maxTokenRenew || 60 * 60) + loggedInAt
+//   let now = Math.floor(Date.now() / 1000)
 
-  if (now > nonRenewableAt) {
-    throw NSError.AUTH_INVALID_TOKEN('non renewable token')
-  }
+//   if (now > nonRenewableAt) {
+//     throw NSError.AUTH_INVALID_TOKEN('non renewable token')
+//   }
 
-  return exports.getToken({ id }, expiresIn)
-}
+//   return await exports.getToken({ id }, expiresIn)
+// }
 
 // exports.plugin = {
 //   name: 'auth',

@@ -43,6 +43,28 @@
         "tags": ["users"]
       }
     },
+    "/v1/auth/refresh": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "./server/swagger/common.spec.json#/definitions/CommonResponse"
+                }
+              ]
+            }
+          }
+        },
+        "operationId": "refresh",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    
     "/v1/auth/logout": {
       "get": {
         "responses": {

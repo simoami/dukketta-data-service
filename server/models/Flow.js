@@ -102,20 +102,7 @@ export default class Flow extends BaseModel {
       seasonality: {
         type: ['array'],
         items: { type: 'number', minimum: 0, maximum: 100 },
-        default: [
-          100 / 12,
-          100 / 12,
-          100 / 12,
-          100 / 12,
-          100 / 12,
-          100 / 12,
-          100 / 12,
-          100 / 12,
-          100 / 12,
-          100 / 12,
-          100 / 12,
-          100 / 12
-        ]
+        default: [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
       },
       loanData: {
         oneOf: [
