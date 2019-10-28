@@ -339,7 +339,7 @@ exports.addMembers = async (req, rep) => {
         email: m.accountEmail
       },
       templateId: 'd-3826b64ac8044010bf20352560613405',
-      subject: '',
+      subject: `Shared project: ${project.name}`,
       values: {
         name: m.firstName,
         owner: membership.user.firstName,
