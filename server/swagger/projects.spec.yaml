@@ -1,0 +1,222 @@
+openapi: 3.0.0
+info:
+  title: Project Service
+  version: "1.0"
+  description: Service to manage projects
+paths:
+  /v1/projects:
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      projects:
+                        type: array
+                        items:
+                          $ref: ./server/swagger/common.spec.yaml#/components/schemas/Project
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: list
+      tags:
+        - projects
+    post:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      project:
+                        $ref: ./server/swagger/common.spec.yaml#/components/schemas/Project
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: create
+      tags:
+        - projects
+  "/v1/projects/{id}":
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      project:
+                        $ref: ./server/swagger/common.spec.yaml#/components/schemas/Project
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: ""
+      operationId: get
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - projects
+    put:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      project:
+                        $ref: ./server/swagger/common.spec.yaml#/components/schemas/Project
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: update
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - projects
+    delete:
+      responses: 
+        "204":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: delete
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - projects
+  "/v1/projects/{id}/visibility":
+    put:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      visible:
+                        type: boolean
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: changeVisibility
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - visible
+              properties:
+                visible:
+                  type: boolean
+      tags:
+        - projects
+  "/v1/projects/{id}/entities":
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      entities:
+                        type: array
+                        items:
+                          $ref: ./server/swagger/common.spec.yaml#/components/schemas/Entity
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: ""
+      operationId: listProjectEntities
+      tags:
+        - projects
+        - entities
+  '/v1/projects/{id}/members':
+    post:
+      summary: Add a member to the project
+      operationId: addMembers
+      tags:
+        - projects
+        - members
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - members
+              properties:
+                members:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        '200':
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      members:
+                        type: array
+                        items:
+                          $ref: ./server/swagger/common.spec.yaml#/components/schemas/Member
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+
+tags:
+  - name: projects
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

@@ -6,7 +6,7 @@ import PersistentService from './PersistentService'
 
 const authConfig = config.get('services.auth')
 
-export default class MembershipService extends PersistentService {
+export default class MemberService extends PersistentService {
   static model = Membership
 
   // findByAccount = async accountId => {

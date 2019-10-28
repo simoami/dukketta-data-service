@@ -138,6 +138,7 @@ export default class Project extends BaseModel {
   $canAccess(membership, ...permissions) {
     if (!this.$isOwner(membership)) {
       if (!this.public) return false
+      if (!permissions.length) return false
       if (!membership.$hasAccess(...permissions) && !this.$hasAccess(membership, ...permissions)) {
         return false
       }

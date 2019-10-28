@@ -1,0 +1,79 @@
+openapi: 3.0.0
+info:
+  title: User Service
+  version: "1.0"
+  description: Service to manage users
+paths:
+  /v1/auth/login:
+    post:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      token:
+                        type: string
+                      maxAge:
+                        type: integer
+                      email:
+                        type: string
+                      userId:
+                        type: string
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: login
+      tags:
+        - users
+  /v1/auth/refresh:
+    post:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: refresh
+      tags:
+        - users
+  /v1/auth/logout:
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: logout
+      tags:
+        - users
+tags:
+  - name: users
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

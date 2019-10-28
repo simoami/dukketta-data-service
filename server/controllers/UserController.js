@@ -3,34 +3,12 @@
  * @module
  */
 
-import { getIdentityFromRequest, getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
+import { getIdentityFromRequest, getTenantFromRequest } from 'lib/common'
 import UserService from 'services/UserService'
-import MembershipService from 'services/MembershipService'
-import AccountService from 'services/AccountService'
 import { requireAuthenticated } from 'services/AuthService'
 import Errors from 'lib/errors'
 
 const userService = new UserService()
-const accountService = new AccountService()
-const membershipService = new MembershipService()
-
-/**
- * Lists users
- * @async
- * @param {Request} request the request object
- * @param {Toolkit} h the response toolkit
- * @returns {Response} the response object containing the list of users
- */
-exports.list = async (req, rep) => {
-  console.error('List to be implemented')
-  throw new Error('list() to be implemented')
-  // const [count, users] = await Promise.all([
-  //   UserService.count(request.query),
-  //   UserService.list(request.query)
-  // ])
-
-  // return h.paginate(users, count)
-}
 
 /**
  * Gets a user profile
@@ -119,75 +97,4 @@ exports.updateProfile = async (req, rep) => {
   //   .omit(['password'])
   //   .include(include, '[roles]')
   // return { user }
-}
-
-/**
- * Gets a user
- * @async
- * @param {Request} request the request object
- * @returns {Response} the response object containing the user
- */
-exports.get = (req, rep) => {
-  // path params are passed as strings
-  const { id } = req.params.id
-
-  return UserService.findById(id)
-}
-
-/**
- * Create a new user
- * @async
- * @param {Request} request the request object
- * @param {Toolkit} h the response toolkit
- * @returns {Response} the response object containing the created user
- */
-exports.create = async (req, rep) => {
-  const data = await UserService.add(request.payload)
-
-  // make sure the password is not sent in the response
-  delete data.password
-
-  return h.response(data).created('/user/' + data.id)
-}
-
-/**
- * Delete a user
- * @async
- * @param {Request} request the request object
- * @param {Toolkit} h the response toolkit
- * @returns {Response} the response object
- */
-exports.delete = async (req, rep) => {
-  await UserService.delete(request.params.id)
-
-  return h.response().code(204)
-}
-
-/**
- * Update a user
- * @async
- * @param {Request} request the request object
- * @returns {Response} the response object containing the updated user
- */
-exports.update = async function(req, res) {
-  const userId = getMembershipFromRequest(req)
-  if (!userId) throw Errors.AUTH_INVALID_TOKEN()
-
-  const { id } = req.params
-  const payload = req.body
-  delete payload.id
-  delete payload.createdAt
-  delete payload.updatedAt
-  delete payload.createdBy
-  delete payload.updatedBy
-  delete payload.sortOrder
-  // delete payload.memberships
-  // delete payload.currentMembership
-  delete payload.active
-
-  let user = await this.findById(id)
-  if (!user) return rep.notFound('User not found')
-  // TODO check permissions
-  await this.patch(user, payload)
-  return user
 }

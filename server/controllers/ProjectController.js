@@ -4,22 +4,25 @@
  */
 
 import { raw } from 'objection'
+import config from 'config'
 import { getMembershipFromRequest, getTenantFromRequest } from 'lib/common'
 import ProjectService from 'services/ProjectService'
 import EntityService from 'services/EntityService'
-import MembershipService from 'services/MembershipService'
+import MemberService from 'services/MemberService'
 import ProjectTemplateService from 'services/ProjectTemplateService'
 import ProjectMembershipService from 'services/ProjectMembershipService'
 import RoleService from 'services/RoleService'
+import MailService from 'services/MailService'
 import { requireAuthenticated } from 'services/AuthService'
 import Errors from 'lib/errors'
 
 const projectService = new ProjectService()
 const entityService = new EntityService()
-const membershipService = new MembershipService()
+const membershipService = new MemberService()
 const projectTemplateService = new ProjectTemplateService()
 const projectMembershipService = new ProjectMembershipService()
 const roleService = new RoleService()
+const mailService = new MailService()
 
 const ROLE_COLLABORATOR = 'collaborator'
 
@@ -108,9 +111,11 @@ exports.create = async (req, rep) => {
   delete data.updatedBy
   delete data.deletedAt
 
+  const isPublic = data.public
+
   Object.assign(data, {
     accountId: tenant.id,
-    public: false // force create private projects
+    public: isPublic
   })
 
   let inserted
@@ -121,21 +126,24 @@ exports.create = async (req, rep) => {
     const templateData = JSON.parse(new Buffer(template.data, 'base64').toString('ascii'))
     inserted = await projectService.createFromTemplate(data, templateData, { user: membership })
   }
+  // If project was created as public, add and notify team members.
+  if (isPublic) {
+    const members = await membershipService
+      .findAll()
+      .withTenant(tenant.id)
+      .where('grantRoleOnNewProjects', true)
+      .andWhere('id', '!=', membership.id)
+
+    const role = await roleService.getRoleBySlug(ROLE_COLLABORATOR)
+    const projectMembers = members.map(m => ({
+      projectId: inserted.id,
+      membershipId: m.id,
+      roleId: role.id
+    }))
+    await projectMembershipService.create(projectMembers, { user: membership })
+  }
+
   const project = await projectService.getProject(inserted.id, tenant.id, membership)
-  const members = await membershipService
-    .findAll()
-    .withTenant(tenant.id)
-    .where('grantRoleOnNewProjects', true)
-    .andWhere('id', '!=', membership.id)
-
-  const role = await roleService.getRoleBySlug(ROLE_COLLABORATOR)
-  const projectMembers = members.map(m => ({
-    projectId: project.id,
-    membershipId: m.id,
-    roleId: role.id
-  }))
-  await projectMembershipService.query().insert(projectMembers)
-
   project.$buildMembers(membership)
   await project.$enrichAudit()
   return { project }
@@ -259,6 +267,89 @@ exports.changeVisibility = async (req, rep) => {
   project.$buildMembers(membership)
   await project.$enrichAudit()
   return { project }
+}
+
+/**
+ * Add existing members to a project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the updated project
+ */
+exports.addMembers = async (req, rep) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
+
+  // path params are passed as strings
+  const { id } = req.params
+  const { members: selection } = req.body
+
+  const project = await projectService.getProject(id, tenant.id, membership)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'projects:edit') // only the owner is allowed to change visibility
+  const existingMembers = project.projectMemberships.map(m => m.membershipId)
+  // load/filter target members to ensure they are allowed to be team members
+  let filteredMembers = await membershipService
+    .findAll()
+    .withTenant(tenant.id)
+    .whereIn('id', selection)
+    .whereNotIn('id', existingMembers)
+    .eager('[user,role.permissions]')
+
+  if (!filteredMembers.length) {
+    return { members: [] }
+  }
+
+  const role = await roleService.getRoleBySlug(ROLE_COLLABORATOR)
+  const projectMembers = filteredMembers.map(member => ({
+    projectId: id,
+    membershipId: member.id,
+    roleId: role.id
+  }))
+  await projectMembershipService.create(projectMembers, { user: membership })
+
+  const members = filteredMembers.map(m => {
+    m = m.toJSON()
+    return {
+      id: m.id,
+      userId: m.user.id,
+      accountEmail: m.accountEmail,
+      firstName: m.user.firstName,
+      lastName: m.user.lastName,
+      fullName: m.user.fullName,
+      title: m.user.title,
+      language: m.user.language,
+      role: {
+        name: m.role.name,
+        slug: m.role.slug
+      }
+      // permissions: m.role.permissions.map(p => p.slug)
+    }
+  })
+  // build project link
+  const url = `${tenant.baseUrl}/projects/${project.id}`
+
+  // send email notifications
+  const mailTasks = members.map(m => {
+    return mailService.send({
+      to: {
+        name: m.firstName,
+        email: m.accountEmail
+      },
+      templateId: 'd-3826b64ac8044010bf20352560613405',
+      subject: '',
+      values: {
+        name: m.firstName,
+        owner: membership.user.firstName,
+        projectName: project.name,
+        projectLink: url
+      }
+    })
+  })
+  await Promise.all(mailTasks)
+  return { members }
 }
 
 function getProjectEntities(id, includes) {

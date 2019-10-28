@@ -1,6 +1,6 @@
-import MembershipService from '../services/MembershipService'
+import MemberService from '../services/MemberService'
 
-const membershipService = new MembershipService()
+const membershipService = new MemberService()
 
 // TODO this is actually fetching a tenant specific membership data.
 // doesn't work for global app routes. rename for clarity
