@@ -12,6 +12,7 @@
       "sourceMaps": true,
       "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/babel-node",
       "runtimeArgs": ["--nolazy"],
+      "outputCapture": "std",
       "env": {
         "BABEL_ENV": "debug",
         "PORT": "5000"

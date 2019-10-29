@@ -1,0 +1,93 @@
+openapi: 3.0.0
+info:
+  title: User Service
+  version: "1.0"
+  description: Service to manage users
+paths:
+  /v1/users/verify:
+    post:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      exists:
+                        type: boolean
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      summary: Re-sends a verification email to the current identity
+      operationId: verifyEmail
+      tags:
+        - users
+  /v1/users/exists:
+    post:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      exists:
+                        type: boolean
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      summary: Checks for a registered user by username or email
+      operationId: checkUsernameExists
+      tags:
+        - users
+  /v1/profile:
+    get:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      profile:
+                        $ref: ./server/swagger/common.spec.yaml#/components/schemas/Profile
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Get profile of user in session
+      operationId: getProfile
+      tags:
+        - users
+    put:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: updateProfile
+      tags:
+        - users
+tags:
+  - name: users
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

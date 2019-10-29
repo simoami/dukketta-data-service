@@ -1,0 +1,125 @@
+openapi: 3.0.0
+info:
+  title: Flow Service
+  version: "1.0"
+  description: Service to manage flows
+paths:
+  /v1/flows:
+    get:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      flows:
+                        type: array
+                        items:
+                          $ref: ./server/swagger/common.spec.yaml#/components/schemas/Flow
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: list
+      tags:
+        - flows
+    post:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      flow:
+                        $ref: ./server/swagger/common.spec.yaml#/components/schemas/Flow
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: create
+      tags:
+        - flows
+  "/v1/flows/{id}":
+    get:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      flow:
+                        $ref: ./server/swagger/common.spec.yaml#/components/schemas/Flow
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: ""
+      operationId: get
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - flows
+    put:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      flow:
+                        $ref: ./server/swagger/common.spec.yaml#/components/schemas/Flow
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: update
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - flows
+    delete:
+      responses:
+        "204":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: delete
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - flows
+tags:
+  - name: flows
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

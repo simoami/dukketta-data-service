@@ -1,0 +1,43 @@
+openapi: 3.0.0
+info:
+  title: Account Service
+  version: "1.0"
+  description: Service to access accounts
+paths:
+  /v1/accounts:
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      accounts:
+                        type: array
+                        items:
+                          $ref: ./server/swagger/common.spec.yaml#/components/schemas/Account
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: list
+      tags:
+        - accounts
+tags:
+  - name: accounts
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

@@ -17,13 +17,9 @@ export default class ProjectService extends PersistentService {
         ['projectMemberships.[user,role.permissions]'].concat(includes || []),
         '[projectMemberships.[user,role.permissions],entities]'
       )
-    // .include(
-    //   ['projectMembership.role.permissions'].concat(includes || []),
-    //   '[entities,projectMembership.role.permissions]'
-    // )
-    // .modifyEager('projectMembership', builder => {
-    //   builder.where('membershipId', identity.id)
-    // })
+      .modifyEager('projectMemberships', builder => {
+        builder.orderBy('createdAt')
+      })
 
     if (!project) {
       throw Errors.RESOURCE_NOT_FOUND()
