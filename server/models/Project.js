@@ -101,7 +101,7 @@ export default class Project extends BaseModel {
     this.members = this.projectMemberships.map(projectMembership => {
       const data = projectMembership.toJSON()
       return {
-        membershipId: data.membershipId,
+        id: data.membershipId,
         userId: data.user.id,
         firstName: data.user.firstName,
         lastName: data.user.lastName,

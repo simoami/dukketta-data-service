@@ -24,6 +24,7 @@ const projectMembershipService = new ProjectMembershipService()
 const roleService = new RoleService()
 const mailService = new MailService()
 
+const ROLE_OWNER = 'project_owner'
 const ROLE_COLLABORATOR = 'collaborator'
 
 /**
@@ -288,7 +289,7 @@ exports.addMembers = async (req, rep) => {
 
   const project = await projectService.getProject(id, tenant.id, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:edit') // only the owner is allowed to change visibility
+  project.$requireAccess(membership, 'projects:edit') // only project contributors can add a member
   const existingMembers = project.projectMemberships.map(m => m.membershipId)
   // load/filter target members to ensure they are allowed to be team members
   let filteredMembers = await membershipService
@@ -325,7 +326,6 @@ exports.addMembers = async (req, rep) => {
         name: m.role.name,
         slug: m.role.slug
       }
-      // permissions: m.role.permissions.map(p => p.slug)
     }
   })
   // build project link
@@ -350,6 +350,53 @@ exports.addMembers = async (req, rep) => {
   })
   await Promise.all(mailTasks)
   return { members }
+}
+
+/**
+ * Remove a member from a project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the updated project
+ */
+exports.removeMember = async (req, rep) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) throw Errors.AUTH_UNAUTHORIZED()
+
+  // path params are passed as strings
+  const { id, memberId } = req.params
+
+  const project = await projectService.getProject(id, tenant.id, membership)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'projects:edit') // only project contributors can remove a member
+
+  const member = project.projectMemberships.filter(m => m.membershipId === memberId)[0]
+  if (!member) {
+    throw Errors.VALIDATION_ERROR('not a member of the project')
+  }
+  if (member.role.slug === ROLE_OWNER) {
+    throw Errors.AUTH_UNAUTHORIZED('owner cannot be removed from the project')
+  }
+  await projectMembershipService.delete(member.id, { user: membership })
+
+  // send email notifications
+  // await mailService.send({
+  //   to: {
+  //     name: member.user.firstName,
+  //     email: member.accountEmail
+  //   },
+  //   templateId: 'd-3826b64ac8044010bf20352560613405',
+  //   subject: `Shared project: ${project.name}`,
+  //   values: {
+  //     name: m.firstName,
+  //     owner: membership.user.firstName,
+  //     projectName: project.name,
+  //     projectLink: url
+  //   }
+  // })
+  rep.code(204).send()
 }
 
 function getProjectEntities(id, includes) {

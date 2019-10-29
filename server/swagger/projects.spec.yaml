@@ -164,7 +164,7 @@ paths:
         - entities
   '/v1/projects/{id}/members':
     post:
-      summary: Add a member to the project
+      summary: Add a member to a project
       operationId: addMembers
       tags:
         - projects
@@ -202,7 +202,31 @@ paths:
                           $ref: ./server/swagger/common.spec.yaml#/components/schemas/Member
                   - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
                 type: object
-
+  '/v1/projects/{id}/members/{memberId}':
+    delete:
+      summary: Remove a member from a project
+      operationId: removeMember
+      tags:
+        - projects
+        - members
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: memberId
+          required: true
+          schema:
+            type: integer
+      responses: 
+        "204":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
 tags:
   - name: projects
 servers:
