@@ -81,7 +81,7 @@ exports.login = async (req, rep) => {
       // api uses stateless auth (no cookies) and hence does not require csrf protection
       return rep
         .header('Server-Authorization', token)
-        .send({ token, maxAge: ttl, email: identity.email, userId: identity.userId })
+        .send({ token, refreshToken, maxAge: ttl, email: identity.email, userId: identity.userId })
     }
 
     return rep
@@ -144,7 +144,7 @@ exports.refresh = async (req, rep) => {
       // api uses stateless auth (no cookies) and hence does not require csrf protection
       return rep
         .header('Server-Authorization', token)
-        .send({ token, maxAge: ttl, email: identity.email, userId: identity.userId })
+        .send({ token, refreshToken, maxAge: ttl, email: identity.email, userId: identity.userId })
     }
 
     return rep
