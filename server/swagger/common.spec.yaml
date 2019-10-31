@@ -705,3 +705,19 @@ components:
           type: string
         fullName:
           type: string
+    StatelessAuthResponse:
+      type: object
+      title: StatelessAuthResponse
+      description: Auth response for stateless authentication
+      properties:
+        token:
+          type: string
+        refreshToken:
+          type: string
+        maxAge:
+          type: integer
+        email:
+          type: string
+        userId:
+          type: string
+

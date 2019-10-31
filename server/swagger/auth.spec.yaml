@@ -14,16 +14,7 @@ paths:
               schema:
                 type: object
                 allOf:
-                  - type: object
-                    properties:
-                      token:
-                        type: string
-                      maxAge:
-                        type: integer
-                      email:
-                        type: string
-                      userId:
-                        type: string
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/StatelessAuthResponse
                   - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
       operationId: login
       tags:
@@ -38,6 +29,7 @@ paths:
               schema:
                 type: object
                 allOf:
+                  - $ref: ./server/swagger/common.spec.yaml#/components/schemas/StatelessAuthResponse
                   - $ref: ./server/swagger/common.spec.yaml#/components/schemas/CommonResponse
       operationId: refresh
       tags:
