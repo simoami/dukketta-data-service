@@ -59,8 +59,6 @@ internals.updatePassword = {
   message: 'password update'
 }
 
-const stateless = false
-
 /**
  * Login a user
  * @async
@@ -70,6 +68,7 @@ const stateless = false
  */
 exports.login = async (req, rep) => {
   const { username, email, password } = req.body
+  const stateless = req.headers['x-access-type'] !== 'web'
   const ttl = stateless ? authConfig.renewIn : authConfig.expiresIn
   try {
     const { token, refreshToken, identity } = await authService.authenticate(
@@ -106,6 +105,7 @@ exports.login = async (req, rep) => {
  * @returns {Response} the response object
  */
 exports.logout = function(req, rep) {
+  const stateless = req.headers['x-access-type'] !== 'web'
   if (stateless) {
     return internals.logoutResponse
   }
@@ -127,6 +127,7 @@ exports.logout = function(req, rep) {
  */
 exports.refresh = async (req, rep) => {
   req.log.info('refresh token grant')
+  const stateless = req.headers['x-access-type'] !== 'web'
   let refreshToken
   if (req.body && req.body.refreshToken) {
     refreshToken = req.body.refreshToken
