@@ -131,6 +131,8 @@ exports.refresh = async (req, rep) => {
   let refreshToken
   if (req.body && req.body.refreshToken) {
     refreshToken = req.body.refreshToken
+  } else if (req.headers && req.headers['x-refresh-token']) {
+    refreshToken = req.headers['x-refresh-token']
   } else if (req.cookies && req.cookies.refreshToken) {
     refreshToken = req.cookies.refreshToken
   }
