@@ -367,33 +367,26 @@ components:
           type: string
         title:
           type: string
-        identity:
-          type: object
-          additionalProperties: true
-          properties:
-            username:
-              type: string
-            email:
-              type: string
-            emailVerified:
-              type: boolean
-            phoneVerified:
-              type: boolean
-            verificationToken:
-              type: string
-            lastLogin:
-              type: string
-              format: date-time
-            lockoutSince:
-              type: string
-              format: date-time
-            accessFailedCount:
-              type: integer
+        accountEmail:
+          type: string
+        accountPhone:
+          type: string
+        email:
+          type: string
+        username:
+          type: string
+        status:
+          type: string
+          enum:
+            - active
+            - pending
+        lastLogin:
+          type: string
+          format: date-time
       additionalProperties: true
       required:
         - firstName
         - lastName
-        - email
     LoanData:
       type: object
       title: LoanData
