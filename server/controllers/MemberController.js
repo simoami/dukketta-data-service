@@ -27,7 +27,7 @@ exports.list = async (req, rep) => {
 
   const { include } = req.query
   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
-  includes.push('role.permissions', 'user')
+  includes.push('role.permissions', 'user.identity')
 
   let members = await membershipService
     .findAll(req.query)
@@ -40,7 +40,12 @@ exports.list = async (req, rep) => {
       firstName: data.user.firstName,
       lastName: data.user.lastName,
       fullName: data.user.fullName,
-      title: data.user.title
+      title: data.user.title,
+      language: data.user.language,
+      lastLogin: data.user.identity.lastLogin,
+      email: data.user.identity.email,
+      username: data.user.identity.username,
+      status: data.user.identity ? 'active' : 'pending'
     }
     delete data.user
     return data

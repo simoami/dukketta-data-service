@@ -59,8 +59,6 @@ internals.updatePassword = {
   message: 'password update'
 }
 
-const stateless = false
-
 /**
  * Login a user
  * @async
@@ -70,6 +68,7 @@ const stateless = false
  */
 exports.login = async (req, rep) => {
   const { username, email, password } = req.body
+  const stateless = req.headers['x-access-type'] !== 'web'
   const ttl = stateless ? authConfig.renewIn : authConfig.expiresIn
   try {
     const { token, refreshToken, identity } = await authService.authenticate(
@@ -82,7 +81,7 @@ exports.login = async (req, rep) => {
       // api uses stateless auth (no cookies) and hence does not require csrf protection
       return rep
         .header('Server-Authorization', token)
-        .send({ token, maxAge: ttl, email: identity.email, userId: identity.userId })
+        .send({ token, refreshToken, maxAge: ttl, email: identity.email, userId: identity.userId })
     }
 
     return rep
@@ -106,6 +105,7 @@ exports.login = async (req, rep) => {
  * @returns {Response} the response object
  */
 exports.logout = function(req, rep) {
+  const stateless = req.headers['x-access-type'] !== 'web'
   if (stateless) {
     return internals.logoutResponse
   }
@@ -127,9 +127,12 @@ exports.logout = function(req, rep) {
  */
 exports.refresh = async (req, rep) => {
   req.log.info('refresh token grant')
+  const stateless = req.headers['x-access-type'] !== 'web'
   let refreshToken
   if (req.body && req.body.refreshToken) {
     refreshToken = req.body.refreshToken
+  } else if (req.headers && req.headers['x-refresh-token']) {
+    refreshToken = req.headers['x-refresh-token']
   } else if (req.cookies && req.cookies.refreshToken) {
     refreshToken = req.cookies.refreshToken
   }
@@ -141,7 +144,7 @@ exports.refresh = async (req, rep) => {
       // api uses stateless auth (no cookies) and hence does not require csrf protection
       return rep
         .header('Server-Authorization', token)
-        .send({ token, maxAge: ttl, email: identity.email, userId: identity.userId })
+        .send({ token, refreshToken, maxAge: ttl, email: identity.email, userId: identity.userId })
     }
 
     return rep
