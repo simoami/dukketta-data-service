@@ -141,7 +141,7 @@ exports.update = async (req, rep) => {
   const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
-  await groupService.patch(group, data)
+  await groupService.patch(group, data, { user: membership })
   return { group }
 }
 

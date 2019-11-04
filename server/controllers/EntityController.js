@@ -74,7 +74,7 @@ exports.get = async (req, rep) => {
   const entity = await entityService
     .findById(id)
     .withTenant(tenant.id)
-    .include(include, '[groups,project]')
+    .include(include, '[groups.flows,project]')
   if (!entity) throw Errors.RESOURCE_NOT_FOUND()
   const project = await projectService.getProject(entity.projectId, tenant.id, membership)
   // ACCESS CHECK
@@ -149,7 +149,7 @@ exports.update = async (req, rep) => {
   const project = await projectService.getProject(entity.projectId, tenant.id, membership)
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
-  await entityService.patch(entity, data)
+  await entityService.patch(entity, data, { user: membership })
   return { entity }
 }
 

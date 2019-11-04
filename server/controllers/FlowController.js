@@ -159,7 +159,7 @@ exports.update = async (req, rep) => {
   )
   // ACCESS CHECK
   project.$requireAccess(membership, 'projects:edit')
-  await flowService.patch(flow, data)
+  await flowService.patch(flow, data, { user: membership })
   return { flow }
 }
 
