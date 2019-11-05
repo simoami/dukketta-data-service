@@ -15,7 +15,7 @@ export default class ProjectService extends PersistentService {
       .withTenant(accountId)
       .include(
         ['projectMemberships.[user,role.permissions]'].concat(includes || []),
-        '[projectMemberships.[user,role.permissions],entities]'
+        '[projectMemberships.[user,role.permissions],entities.groups.flows]'
       )
       .modifyEager('projectMemberships', builder => {
         builder.orderBy('createdAt')

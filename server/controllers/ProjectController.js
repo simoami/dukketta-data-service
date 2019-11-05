@@ -46,7 +46,7 @@ exports.list = async (req, rep) => {
     .withTenant(tenant.id)
     .include(
       [include, 'projectMemberships.[user,role.permissions]'],
-      '[entities,projectMemberships.[user,role.permissions]]'
+      '[entities.groups.flows,projectMemberships.[user,role.permissions]]'
     )
     .modifyEager('entities', qb => qb.orderBy('createdAt'))
   // .modifyEager('projectMembership', builder => {
