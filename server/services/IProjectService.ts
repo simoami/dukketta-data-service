@@ -1,0 +1,24 @@
+import { Project } from '@models/Project'
+import { Organization } from '@models/Organization'
+import { Membership } from '@models/Membership'
+import { IPersistenceService } from './IPersistenceService'
+
+export interface ICopyTemplateOptions {
+  copyGroups?: boolean
+  copyFlows?: boolean
+  copyData?: boolean
+}
+
+export interface IProjectService extends IPersistenceService<Project> {
+  model: any
+  getProjects: (search: any, tenant: any, membership: any, includes?: {}) => any
+  getProject: (id: string, tenant: any, membership: any, includes?: {}) => any
+  createItem(data: Partial<Project>, tenant: Organization, membership: Membership, templateOptions?: ICopyTemplateOptions): any
+  buildFromTemplate(templateData, membership: Membership, options: ICopyTemplateOptions): { entities: {} }
+  updateItem(project: Project, data: Partial<Project>, membership: Membership): any
+  getProjectGraph(id): {}
+  getProjectEntities(id, includes): {}
+  changeVisibility(project: Project, visible: boolean, membership: Membership): any
+  addMembers(project: Project, membershipIds: string[], tenant: Organization, membership: Membership): {}
+  removeMember(project: Project, membershipId: number, membership: Membership): any
+}

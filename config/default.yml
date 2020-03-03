@@ -2,19 +2,27 @@ host: 0.0.0.0
 port: 3000
 restApiRoot: /api
 serverTimeout: 600000 # Wait 10 mins for incoming request timeouts
-publicUrl: https://{subdomain}.dukketta.local:3000
-publicServerUrl: https://{subdomain}.dukketta.local:3000
-passwordResetUrl: /reset-password
+frontendUrl: https://{subdomain}.dukketta.local:3000 # how customer loads app
+publicServerUrl: https://{subdomain}.dukketta.local:3000 # direct api url
 verifiedUrl: /verified
-confirmUserUrl: /v1/users/confirm
+verifyTokenUrl: /auth/token
+# Allow users with disposable emails to sign up
+allowDisposableEmails: false
+service2FA: Dukketta
+hashIds: dukketta
+hashIdPrefix: ffe3618- # ref: https://developers.google.com/safe-browsing/v4/urls-hashing 
 services:
   auth:
+    jwtIssuer: dukketta
     domain: dukketta.local # used for session cookies
     secret: ***REMOVED***
     expiresIn: 900 # token validity for stateful authentication: 15min
     renewIn: 900 # token validity for stateless renewable authentication: 15mins
     maxTokenRenew: 604800  # maximum renewable authentication validity in seconds: 7d
-    signupIn: 2592000 # token validity for the signup process: 30d
+    acceptInviteExpiry: 604800 # token validity for the membership activation token: 7d
+    emailVerificationExpiry: 604800 # token validity for the email verification token: 7d
+    approvedLocationExpiry: 10m # token expiry for approved locations
+    apiKeyMaxExpiry: 10413685800000 # 2299-12-31 is the default maximum expiry (also what Microsoft uses)
     passwordResetIn: 900 # token validity for password reset: 15m
     lockoutDuration: 300 # lockout duration in seconds after multiple failed login attempts: 5 mins 
     maxFailedLoginAttempts: 5 # Maximum failed attempts before lockout: 5 
@@ -35,3 +43,6 @@ services:
   reportingService:
     url: http://reporting-service:8080
 
+  # Error tracking using Sentry
+  sentry:
+    dsn: 

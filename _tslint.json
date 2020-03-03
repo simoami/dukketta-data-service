@@ -1,0 +1,26 @@
+{
+  "defaultSeverity": "error",
+  "extends": [
+    "tslint:latest",
+    "tslint-config-prettier",
+    "tslint-no-circular-imports"
+  ],
+  "jsRules": {},
+  "rules": {
+    "object-literal-sort-keys": false,
+    "no-implicit-dependencies": [
+      true,
+      [
+        "@controllers",
+        "@services",
+        "@models",
+        "@plugins",
+        "@lib"
+      ]
+    ]
+  },
+  "rulesDirectory": [],
+  "linterOptions": {
+    "format": "stylish"
+  }
+}

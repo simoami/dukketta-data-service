@@ -1,0 +1,342 @@
+/**
+ * API Project Controller
+ * @module
+ */
+import Joi from 'joi'
+import { getMembershipFromRequest, getTenantFromRequest, joiValidate, omit } from '@lib/common'
+import { Errors } from '@lib/errors'
+import { Project } from '@models/Project'
+import { requireAuthenticated } from '@services/AuthService'
+import { IProjectService } from '@services/IProjectService'
+import { container } from '../inversify.config'
+import { TYPES } from '../typings/inversify'
+
+const projectService = container.get<IProjectService>(TYPES.ProjectService)
+/**
+ * Lists projects
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the list of projects
+ */
+
+export const list = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) throw Errors.FORBIDDEN()
+  const { include, search } = req.query
+  const projects = await projectService.getProjects(search, tenant, membership, include)
+  return { projects }
+}
+
+/**
+ * Gets a project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the project
+ */
+export const get = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+
+  // path params are passed as strings
+  const { id } = req.params
+  const { include } = req.query
+  const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
+  joiValidate(
+    {
+      id: Joi.string().required(),
+    },
+    { id },
+  )
+
+  const project = await projectService.getProject(id, tenant, membership, includes)
+  if (!project) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'projects:view')
+  return { project }
+}
+
+/**
+ * Create a new project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the created project
+ */
+export const create = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+  // ACCESS CHECK
+  if (!membership.$hasAccess('projects:create')) {
+    throw Errors.FORBIDDEN()
+  }
+  const options: string = req.query.options || ''
+  const data: Partial<Project> = {
+    ...(req.body as Project),
+    accountId: tenant.id,
+  }
+
+  joiValidate<Partial<Project>>(
+    {
+      name: Joi.string().required(),
+      description: Joi.string().allow('', null),
+      startPeriod: Joi.string().required(),
+      fiscalStartMonth: Joi.number()
+        .integer()
+        .min(1)
+        .max(12),
+      forecastYears: Joi.number()
+        .integer()
+        .min(1)
+        .max(10)
+        .required(),
+      currency: Joi.string()
+        .valid('usd', 'eur')
+        .required(),
+      public: Joi.boolean().required(),
+      accountId: Joi.string().required(),
+      templateId: Joi.string().allow('', null),
+    },
+    data,
+  )
+
+  const templateOptions = {
+    copyGroups: options.includes('groups'),
+    copyFlows: options.includes('flows'),
+    copyData: options.includes('data'),
+  }
+  const project = await projectService.createItem(data, tenant, membership, templateOptions)
+  return { project }
+}
+
+/**
+ * Update a project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the updated project
+ */
+export const update = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+
+  // path params are passed as strings
+  const { id } = req.params
+  const { include } = req.query
+
+  const data = omit(req.body as Project, 'templateId', 'public')
+
+  joiValidate<Partial<Project>>(
+    {
+      id: Joi.string().required(),
+      name: Joi.string().required(),
+      description: Joi.string().allow('', null),
+      startPeriod: Joi.string().required(),
+      fiscalStartMonth: Joi.number()
+        .integer()
+        .min(1)
+        .max(12),
+      forecastYears: Joi.number()
+        .integer()
+        .min(1)
+        .max(10)
+        .required(),
+      currency: Joi.string()
+        .valid('usd', 'eur')
+        .required(),
+    },
+    { ...data, id },
+  )
+
+  const project = await projectService.getProject(id, tenant, membership, include)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'projects:edit')
+
+  await projectService.updateItem(project, data, membership)
+  return { project }
+}
+
+/**
+ * Delete a project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object
+ */
+export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+
+  // path params are passed as strings
+  const { id } = req.params
+  joiValidate(
+    {
+      id: Joi.string().required(),
+    },
+    { id },
+  )
+
+  const project = await projectService.getProject(id, tenant, membership)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'projects:delete')
+  await projectService.delete(project.id)
+  rep.code(204).send()
+}
+
+/**
+ * List a project's entities
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the updated project
+ */
+export const listProjectEntities = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+
+  // path params are passed as strings
+  const { id } = req.params
+  const { include } = req.query
+
+  joiValidate(
+    {
+      id: Joi.string().required(),
+    },
+    { id },
+  )
+
+  const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
+  const project = await projectService.getProject(id, tenant, membership)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'projects:view')
+  const entities = await projectService.getProjectEntities(id, includes)
+  return { entities }
+}
+
+/**
+ * Change the visibility of a project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ */
+export const changeVisibility = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+
+  // path params are passed as strings
+  const { id } = req.params
+  const { include } = req.query
+  const { visible } = req.body
+
+  joiValidate(
+    {
+      id: Joi.string().required(),
+      visible: Joi.boolean().required(),
+    },
+    { id, visible },
+  )
+
+  // ACCESS CHECK
+  const project = await projectService.getProject(id, tenant, membership, include)
+  project.$requireAccess(membership) // only the owner is allowed to change visibility
+
+  await projectService.changeVisibility(project, visible, membership)
+  return { project }
+}
+
+/**
+ * Add existing members to a project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ */
+export const addMembers = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+  // path params are passed as strings
+  const { id } = req.params
+  const { members: membershipIds } = req.body
+
+  joiValidate(
+    {
+      id: Joi.string().required(),
+      membershipIds: Joi.array()
+        .items(Joi.number().required())
+        .min(1),
+    },
+    { id, membershipIds },
+  )
+
+  // ACCESS CHECK
+  const project = await projectService.getProject(id, tenant, membership)
+  project.$requireAccess(membership, 'projects:edit') // only project contributors can add a member
+
+  const members = await projectService.addMembers(project, membershipIds, tenant, membership)
+  return { members }
+}
+
+/**
+ * Remove a member from a project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ */
+export const removeMember = async (req: FastifyRequest, rep: FastifyReply) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+
+  // path params are passed as strings
+  const { id, membershipId } = req.params
+
+  joiValidate(
+    {
+      id: Joi.string().required(),
+      membershipId: Joi.number().required(),
+    },
+    { id, membershipId },
+  )
+
+  // ACCESS CHECK
+  const project = await projectService.getProject(id, tenant, membership)
+  project.$requireAccess(membership, 'projects:edit') // only project contributors can remove a member
+
+  await projectService.removeMember(project, membershipId, membership)
+  rep.code(204).send()
+}

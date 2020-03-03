@@ -1,0 +1,64 @@
+export interface IConfig {
+  host: string
+  port: number
+  restApiRoot: string
+  serverTimeout: number
+  frontendUrl: string
+  publicServerUrl: string
+  verifiedUrl: string
+  verifyTokenUrl: string
+  allowDisposableEmails: string
+  hashIds: string
+  hashIdPrefix: string
+  services: IConfigServices
+}
+
+export interface IConfigAuthService {
+  jwtIssuer: string
+  domain: string
+  secret: string
+  expiresIn: string | number
+  renewIn: string | number
+  maxTokenRenew: string | number
+  acceptInviteExpiry: string | number
+  emailVerificationExpiry: string | number
+  approvedLocationExpiry: string | number
+  apiKeyMaxExpiry: number
+  passwordResetIn: string | number
+  lockoutDuration: number
+  maxFailedLoginAttempts: number
+  version: number
+}
+
+export interface IConfigDBService {
+  host: string
+  port: number
+  database: string
+  user: string
+  password: string
+  env: string
+  secure?: boolean
+  poolMin?: number
+  poolMax?: number
+  debug?: boolean
+}
+
+export interface IConfigSendgrid {
+  key: string
+}
+
+export interface IConfigSentry {
+  dsn: string
+}
+
+export interface IConfigMicroservice {
+  url: string
+}
+
+export interface IConfigServices {
+  auth: IConfigAuthService
+  db: IConfigDBService
+  sendgrid: IConfigSendgrid
+  sentry: IConfigSentry
+  reportingService: IConfigMicroservice
+}
