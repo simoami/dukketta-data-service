@@ -18,7 +18,7 @@
     "dev": "yarn run copy-files && ts-node-dev --respawn --debug --transpileOnly --watch ./server ./server/index.ts",
     "build": "rimraf build/ && tsc",
     "postbuild": "yarn run copy-files",
-    "postinstall": "rimraf build/ && tsc",
+    "__postinstall": "rimraf build/ && tsc",
     "start": "node build/server/index.js",
     "copy-files": "copyfiles -V package.json server/*.json server/**/*.yaml config/** ./build",
     "format": "prettier --write \"server/**/*.ts\" \"test/**/*.ts\"",
@@ -108,7 +108,7 @@
     "tslint-no-circular-imports": "^0.7.0",
     "typedoc": "^0.16.7",
     "typedoc-plugin-markdown": "^2.2.16",
-    "typescript": "^3.7.5"
+    "typescript": "^3.8.3"
   },
   "engines": {
     "node": ">=10.0.0"
