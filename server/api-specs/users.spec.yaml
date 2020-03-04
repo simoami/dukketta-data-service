@@ -1,0 +1,426 @@
+openapi: 3.0.0
+info:
+  title: User Service
+  version: "1.0"
+  description: Service to manage users
+paths:
+  /v1/users/verify:
+    post:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      exists:
+                        type: boolean
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      summary: Re-sends a verification email to the current identity
+      operationId: verifyEmail
+      tags:
+        - users
+  /v1/users/exists:
+    post:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      exists:
+                        type: boolean
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      summary: Checks for a registered user by username or email
+      operationId: checkUsernameExists
+      tags:
+        - users
+  /v1/users/{id}/password:
+    put:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                oldPassword:
+                  type: string
+                newPassword:
+                  type: string
+              required:
+                - oldPassword
+                - newPassword
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      summary: Change current password
+      operationId: changePassword
+      tags:
+        - users
+  /v1/users/{id}:
+    get:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      user:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Profile
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Get user by id
+      operationId: getUser
+      tags:
+        - users
+    put:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: updateUser
+      tags:
+        - users
+
+  /v1/users/{id}/emails:
+    get:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      emails:
+                        type: array
+                        items:
+                          $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Email
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Get a user's emails
+      operationId: getEmails
+      tags:
+        - users
+    post:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Add a user email
+      operationId: addEmail
+      tags:
+        - users
+  /v1/users/{id}/emails/{emailId}:
+    get:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: emailId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      email:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Email
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Get a user email
+      operationId: getEmail
+      tags:
+        - users
+    delete:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: emailId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      email:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Email
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Delete a user email
+      operationId: deleteEmail
+      tags:
+        - users
+  /v1/users/{id}/emails/{emailId}/resend:
+    post:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: emailId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Resend email verification
+      operationId: resendEmailVerification
+      tags:
+        - users
+  /v1/users/{id}/2fa/enable:
+    get:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      qrCode:
+                        type: string
+                      secret:
+                        type: string
+                      authPath:
+                        type: string
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Get a QR code to enable Two-Factor Authentication
+      operationId: getEnable2FA
+      tags:
+        - users
+  /v1/users/{id}/2fa/verify:
+    post:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+              properties:
+                code:
+                  type: integer
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Verify the OTP code
+      operationId: verify2FA
+      tags:
+        - users
+  /v1/users/{id}/2fa:
+    delete:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Disable Two-Factor Authentication for a user
+      operationId: delete2FA
+      tags:
+        - users
+  /v1/users/{id}/backup-codes:
+    get:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      codes:
+                        type: array
+                        items:
+                          $ref: ./server/api-specs/common.spec.yaml#/components/schemas/BackupCode
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Get a user's 2FA backup codes
+      operationId: getBackupCodes
+      tags:
+        - users
+  /v1/users/{id}/backup-codes/regenerate:
+    get:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      codes:
+                        type: array
+                        items:
+                          $ref: ./server/api-specs/common.spec.yaml#/components/schemas/BackupCode
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: Regenerate and return a user's 2FA backup codes
+      operationId: getRegenerateBackupCodes
+      tags:
+        - users
+
+tags:
+  - name: users
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

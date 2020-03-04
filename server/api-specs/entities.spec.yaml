@@ -1,0 +1,153 @@
+openapi: 3.0.0
+info:
+  title: Entity Service
+  version: "1.0"
+  description: Service to manage entities
+paths:
+  /v1/entities:
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      entities:
+                        type: array
+                        items:
+                          $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Entity
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: list
+      tags:
+        - entities
+    post:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      entity:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Entity
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: create
+      tags:
+        - entities
+  "/v1/entities/{id}":
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      entity:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Entity
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: ""
+      operationId: get
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - entities
+    put:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      entity:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Entity
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: update
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - entities
+    delete:
+      responses: 
+        "204":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: destroy
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - entities
+  "/v1/entities/{id}/groups":
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      groups:
+                        type: array
+                        items:
+                          $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Group
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      summary: ""
+      operationId: listEntityGroups
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - entities
+        - groups
+tags:
+  - name: entities
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

@@ -1,0 +1,229 @@
+/**
+ * API Entity Controller
+ * @module
+ */
+
+import { getMembershipFromRequest, getTenantFromRequest } from '@lib/common'
+import { Errors } from '@lib/errors'
+// import FlowService from '@services/FlowService'
+import { requireAuthenticated } from '@services/AuthService'
+import { IProjectService } from '@services/IProjectService'
+import { IEntityService } from '@services/IEntityService'
+import { IGroupService } from '@services/IGroupService'
+import { TYPES } from '../typings/inversify'
+import { container } from '../inversify.config'
+
+const projectService = container.get<IProjectService>(TYPES.ProjectService)
+const entityService = container.get<IEntityService>(TYPES.EntityService)
+const groupService = container.get<IGroupService>(TYPES.GroupService)
+// const flowService = new FlowService()
+
+// /**
+//  * Lists groups
+//  * @async
+//  * @param {Request} request the request object
+//  * @param {Reply} reply the response object
+//  * @returns {Response} the response object containing the list of entities
+//  */
+// export const list = async (req: FastifyRequest) => {
+//   const membership = await getMembershipFromRequest(req)
+//   const tenant = getTenantFromRequest(req)
+//   if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+
+//   const { include } = req.query
+//   let entities = await entityService
+//     .findAll(req.query)
+//     .withTenant(tenant.id)
+//     .include(
+//       [include, 'entityMembership.role.permissions'],
+//       '[entities,entityMembership.role.permissions]'
+//     )
+//     .modifyGraph('entityMembership', builder => {
+//       builder.where('membershipId', membership.id)
+//     })
+
+//   entities = entities.filter(entity => {
+//     if (entity.$isOwner(membership)) return true
+//     if (!entity.public) return false
+//     if (membership.$hasAccess('entities:view')) return true
+//     return entity.$hasAccess('entities:view')
+//   })
+//   entities.forEach(p => {
+//     p.permissions =
+//       (p.entityMembership && p.entityMembership.role && p.entityMembership.role.permissions.slug) ||
+//       []
+//     delete p.entityMembership
+//   })
+//   // .where('entities.userId', '=', userId)
+//   return { entities }
+// }
+
+// /**
+//  * Gets a group
+//  * @async
+//  * @param {Request} request the request object
+//  * @param {Reply} reply the response object
+//  * @returns {Response} the response object containing the entity
+//  */
+// export const get = async (req: FastifyRequest) => {
+//   const membership = await getMembershipFromRequest(req)
+//   const tenant = getTenantFromRequest(req)
+//   if (!membership) throw Errors.AUTH_INVALID_TOKEN()
+//   // path params are passed as strings
+//   const { id } = req.params
+//   const { include } = req.query
+//   const entity = await entityService.findById(id).include(include, '[groups,project]')
+//   if (!entity) throw Errors.RESOURCE_NOT_FOUND()
+//   const project = await projectService.getProject(entity.projectId, tenant.id, membership)
+//   // ACCESS CHECK
+//   project.$requireAccess(membership, 'projects:view')
+//   return { entity }
+// }
+
+/**
+ * Create a new group
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the created entity
+ */
+export const create = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+  // TODO validate model
+  const data = req.body
+
+  const entity = await entityService.findById(data.entityId).withTenant(tenant.id)
+
+  if (!entity) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  const project = await projectService.getProject(entity.projectId, tenant, membership)
+  // ACCESS CHECK
+  // create a group means you can edit the project
+  project.$requireAccess(membership, 'projects:edit')
+
+  Object.assign(data, {
+    accountId: tenant.id,
+  })
+
+  const group = await groupService.create(data)
+  return { group }
+}
+
+/**
+ * Update a group
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the updated entity
+ */
+export const update = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+
+  // path params are passed as strings
+  const { id } = req.params
+  // TODO support include
+  const { include } = req.query
+  const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
+
+  const data = req.body
+  delete data.entityId // moving to another entity is via another api operation
+  delete data.accountId
+
+  const group = await groupService
+    .findById(id)
+    .withTenant(tenant.id)
+    .include(['entity'].concat(includes || []), '[flows,entity.project]')
+
+  if (!group) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  const project = await projectService.getProject(group.entity.projectId, tenant, membership)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'projects:edit')
+  await groupService.patch(group, data, { userId: membership.userId })
+  return { group }
+}
+
+/**
+ * Delete a group
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object
+ */
+export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+
+  // path params are passed as strings
+  const { id } = req.params
+  const group = await groupService
+    .findById(id)
+    .withTenant(tenant.id)
+    .withGraphFetched('entity')
+  if (!group) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  const project = await projectService.getProject(group.entity.projectId, tenant, membership)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'projects:edit')
+  await groupService.delete(id)
+  rep.code(204).send()
+}
+
+// /**
+//  * List a group's flows
+//  * @async
+//  * @param {Request} request the request object
+//  * @param {Reply} reply the response object
+//  * @returns {Response} the response object containing the updated entity
+//  */
+// export const listGroupFlows = async (req: FastifyRequest) => {
+//   requireAuthenticated(req)
+//   const membership = await getMembershipFromRequest(req)
+//   const tenant = getTenantFromRequest(req)
+//   if (!membership) {
+//     throw Errors.FORBIDDEN()
+//   }
+
+//   // path params are passed as strings
+//   const { id } = req.params
+//   const { include } = req.query
+//   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
+//   // includes.push('groups')
+//   const group = await groupService
+//     .findById(id)
+//     .withTenant(tenant.id)
+//     .withGraphFetched('entity')
+//   if (!group) {
+//     throw Errors.RESOURCE_NOT_FOUND()
+//   }
+//   const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
+//   // ACCESS CHECK
+//   project.$requireAccess(membership, 'projects:view')
+//   const flows = await getGroupFlows(id, includes)
+//   return { flows }
+// }
+
+// async function getGroupFlows(id, includes) {
+//   const flows = await flowService
+//     .findAll()
+//     .include(includes, '[group.entity.project]')
+//     .where('groupId', id)
+//   return flows
+// }

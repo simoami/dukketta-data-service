@@ -1,0 +1,181 @@
+openapi: 3.0.0
+info:
+  title: Organization Service
+  version: "1.0"
+  description: Service to manage organizations
+paths:
+  /v1/organizations:
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      organizations:
+                        type: array
+                        items:
+                          $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Organization
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      summary: List organizations
+      operationId: listOrganizations
+      tags:
+        - organizations
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                subdomain:
+                  type: string
+              required:
+                - name
+
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      organization:
+                        type: object
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Organization
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      summary: Create an organization
+      operationId: createOrganization
+      tags:
+        - organizations
+  /v1/organizations/exists:
+    post:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      exists:
+                        type: boolean
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      summary: Checks for an existing subdomain
+      operationId: checkOrganizationExists
+      tags:
+        - users
+  /v1/organizations/{id}:
+    get:
+      summary: Get an organization
+      description: Get an organization by id or subdomain
+      operationId: getOrganization
+      tags:
+        - organizations
+      parameters:
+        - schema:
+            type: string
+          name: id
+          in: path
+          required: true
+          description: The organization id or subdomain
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      organization:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Organization
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+    put:
+      summary: Update an organization
+      description: Update an organization by id or subdomain
+      operationId: patchOrganization
+      tags:
+        - organizations
+      parameters:
+        - schema:
+            type: string
+          name: id
+          in: path
+          required: true
+          description: The organization id or subdomain
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                subdomain:
+                  type: string
+              required:
+                - name
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      exists:
+                        type: boolean
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+    delete:
+      summary: Delete an organization
+      description: Delete an organization by id or subdomain
+      operationId: patchOrganization
+      tags:
+        - organizations
+      parameters:
+        - schema:
+            type: string
+          name: id
+          in: path
+          required: true
+          description: The organization id or subdomain
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+
+tags:
+  - name: organizations
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

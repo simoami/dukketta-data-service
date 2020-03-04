@@ -1,0 +1,17 @@
+export const TYPES = {
+  UserService: Symbol.for('UserService'),
+  EmailService: Symbol.for('EmailService'),
+  AuthService: Symbol.for('AuthService'),
+  EntityService: Symbol.for('EntityService'),
+  FlowService: Symbol.for('FlowService'),
+  GroupService: Symbol.for('GroupService'),
+  MailService: Symbol.for('MailService'),
+  MembershipService: Symbol.for('MembershipService'),
+  OrganizationService: Symbol.for('OrganizationService'),
+  ProjectMembershipService: Symbol.for('ProjectMembershipService'),
+  ProjectTemplateService: Symbol.for('ProjectTemplateService'),
+  ProjectService: Symbol.for('ProjectService'),
+  RoleService: Symbol.for('RoleService'),
+  DomainService: Symbol.for('DomainService'),
+  BackupCodeService: Symbol.for('BackupCodeService'),
+}

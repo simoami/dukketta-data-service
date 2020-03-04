@@ -1,0 +1,275 @@
+/**
+ * API Flow Controller
+ * @module
+ */
+import got from 'got'
+import config from 'config'
+import { getMembershipFromRequest, getTenantFromRequest } from '@lib/common'
+import { Errors } from '@lib/errors'
+import { requireAuthenticated } from '@services/AuthService'
+import { IFlowService } from '@services/IFlowService'
+import { IProjectService } from '@services/IProjectService'
+import { IConfigMicroservice } from '../typings/config'
+import packageJson from '../../package.json'
+
+import { container } from '../inversify.config'
+import { TYPES } from '../typings/inversify'
+
+const reportingServiceConfig = config.get<IConfigMicroservice>('services.reportingService')
+const projectService = container.get<IProjectService>(TYPES.ProjectService)
+const flowService = container.get<IFlowService>(TYPES.FlowService)
+
+/**
+ * Get amortization schedule
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the amortization schedule
+ */
+export const getLoanAmortizationSchedule = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  // const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+  const url = `${reportingServiceConfig.url}/reporting/amortizationSchedule`
+  try {
+    const { body } = await got.post(url, {
+      json: true,
+      body: req.body,
+      headers: {
+        'x-request-id': req.id,
+        'user-agent': `${packageJson.name}/${packageJson.version}`,
+      },
+    })
+    return {
+      amortization: body.data,
+    }
+  } catch (err) {
+    req.log.error(err)
+    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
+    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
+  }
+}
+
+/**
+ * Get the balance sheet report
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the report
+ */
+export const getBalanceSheet = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+  const { modelType, id } = req.params
+  const { period, scope, minYears } = req.query
+  let containerData
+  let projectId
+  if (modelType === 'project') {
+    containerData = await getFlowContainersByProjectId(id, scope, tenant.id)
+    projectId = containerData.project.id
+  } else {
+    containerData = await getFlowContainerById(id, tenant.id)
+    projectId = containerData.project.id
+  }
+  const project = await projectService.getProject(projectId, tenant, membership)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'reports:view')
+
+  Object.assign(containerData, { minYears: minYears || 0 })
+  const url = `${reportingServiceConfig.url}/reporting/balanceSheet/${modelType}?period=${period}`
+  try {
+    req.log.info(`Fetching report from ${url}`)
+    const start: number = new Date().getMilliseconds()
+    const { body } = await got.post(url, {
+      json: true,
+      body: containerData,
+      headers: {
+        'x-request-id': req.id,
+        'user-agent': `${packageJson.name}/${packageJson.version}`,
+      },
+      retry: 0,
+    })
+    const {
+      report: { date, duration, name },
+    } = body
+    req.log.info(`Received report data in ${(new Date().getMilliseconds() - start) / 1000}`, {
+      date,
+      duration,
+      name,
+    })
+    return {
+      report: body.report,
+    }
+  } catch (err) {
+    req.log.error(err)
+    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
+    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
+  }
+}
+
+/**
+ * Get the profit & loss report
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the report
+ */
+export const getProfitLoss = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+  const { modelType, id } = req.params
+  const { period, scope, minYears } = req.query
+  let containerData
+  let projectId
+  if (modelType === 'project') {
+    containerData = await getFlowContainersByProjectId(id, scope, tenant.id)
+    projectId = containerData.project.id
+  } else {
+    containerData = await getFlowContainerById(id, tenant.id)
+    projectId = containerData.project.id
+  }
+  const project = await projectService.getProject(projectId, tenant, membership)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'reports:view')
+
+  Object.assign(containerData, { minYears: minYears || 0 })
+  const url = `${reportingServiceConfig.url}/reporting/profitLoss/${modelType}?period=${period}`
+
+  try {
+    req.log.info(`Fetching report from ${url}`)
+    const start: number = new Date().getMilliseconds()
+    const { body } = await got.post(url, {
+      json: true,
+      body: containerData,
+      headers: {
+        'x-request-id': req.id,
+        'user-agent': `${packageJson.name}/${packageJson.version}`,
+      },
+      retry: 0,
+    })
+    const {
+      report: { date, duration, name },
+    } = body
+    req.log.info(`Received report data in ${(new Date().getMilliseconds() - start) / 1000}`, {
+      date,
+      duration,
+      name,
+    })
+    return {
+      report: body.report,
+    }
+  } catch (err) {
+    req.log.error(err)
+    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
+    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
+  }
+}
+
+/**
+ * Get the cash flow report
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the report
+ */
+export const getCashFlow = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+  const { modelType, id } = req.params
+  const { period, scope, minYears } = req.query
+  let containerData
+  let projectId
+  if (modelType === 'project') {
+    containerData = await getFlowContainersByProjectId(id, scope, tenant.id)
+    projectId = containerData.project.id
+  } else {
+    containerData = await getFlowContainerById(id, tenant.id)
+    projectId = containerData.project.id
+  }
+  const project = await projectService.getProject(projectId, tenant, membership)
+  // ACCESS CHECK
+  project.$requireAccess(membership, 'reports:view')
+
+  Object.assign(containerData, { minYears: minYears || 0 })
+  const url = `${reportingServiceConfig.url}/reporting/cashFlow/${modelType}?period=${period}`
+  try {
+    req.log.info(`Fetching report from ${url}`)
+    const start: number = new Date().getMilliseconds()
+    const { body } = await got.post(url, {
+      json: true,
+      body: containerData,
+      headers: {
+        'x-request-id': req.id,
+        'user-agent': `${packageJson.name}/${packageJson.version}`,
+      },
+      retry: 0,
+    })
+    const {
+      report: { date, duration, name },
+    } = body
+    req.log.info(`Received report data in ${(new Date().getMilliseconds() - start) / 1000}`, {
+      date,
+      duration,
+      name,
+    })
+    return {
+      report: body.report,
+    }
+  } catch (err) {
+    req.log.error(err)
+    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
+    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
+  }
+}
+
+async function getFlowContainerById(id, accountId) {
+  const flow = await flowService
+    .findById(id)
+    .withTenant(accountId)
+    .include(['group.entity.project'])
+  return {
+    project: flow.group.entity.project,
+    flow,
+  }
+}
+
+async function getFlowContainersByProjectId(id, scope, accountId) {
+  const project = await projectService.findById(id).withTenant(accountId)
+  const criteria = [
+    {
+      name: 'group:entity.projectId',
+      value: id,
+    },
+    {
+      name: 'disabled',
+      value: false,
+    },
+  ]
+  if (scope) {
+    criteria.push({ name: 'group.entityId', value: scope })
+  }
+  const flows = await flowService
+    .findByCriteria(criteria)
+    .withTenant(accountId)
+    .withGraphJoined('group.entity')
+
+  return {
+    project,
+    flows,
+  }
+}

@@ -1,0 +1,56 @@
+openapi: 3.0.0
+info:
+  title: Role Service
+  version: "1.0"
+  description: Service to manage roles
+paths:
+  /v1/roles:
+    get:
+      parameters:
+        - name: scope
+          in: query
+          description: Filters the type of roles returned to the user
+          schema:
+            type: string
+            enum:
+              - user
+              - project
+            default: user
+
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      roles:
+                        type: array
+                        items:
+                          $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Role
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: list
+      tags:
+        - roles
+
+tags:
+  - name: roles
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com
+  

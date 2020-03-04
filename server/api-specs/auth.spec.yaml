@@ -1,0 +1,375 @@
+openapi: 3.0.0
+info:
+  title: Auth Service
+  version: "1.0"
+  description: Service to handle auth operations
+paths:
+  /v1/auth/login:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  ***REMOVED*** string
+              required:
+                - email
+                - password
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/StatelessAuthResponse
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+        "403":
+          description: "Account not verified"
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      userId:
+                        type: string
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: login
+      tags:
+        - auth
+  /v1/auth/2fa:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                token:
+                  type: string
+              required:
+                - code
+                - token
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/StatelessAuthResponse
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: login2FA
+      tags:
+        - auth
+
+  /v1/auth/refresh:
+    post:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/StatelessAuthResponse
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: refresh
+      tags:
+        - auth
+  /v1/auth/logout:
+    get:
+      responses: 
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: logout
+      tags:
+        - auth
+  /v1/auth/register:
+    post:
+      description: Register a new user account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                username:
+                  type: string
+                  format: email
+                name:
+                  type: string
+                password:
+                  ***REMOVED*** string
+                avatar:
+                  type: string
+              required:
+                - email
+                - name
+                - password
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      created:
+                        type: boolean
+                        default: false
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: register
+      tags:
+        - auth
+  /v1/auth/verification-email:
+    post:
+      description: Resend an email to the specified user that asks them to click a link to verify their email address.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                        default: false
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: resendEmailVerification
+      tags:
+        - auth
+
+  /v1/auth/verify-token:
+    post:
+      description: Verify a token against a subject
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                subject:
+                  type: string
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: token
+        - schema:
+            type: string
+          in: query
+          name: subject
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                        default: false
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: verifyToken
+      tags:
+        - auth
+
+  /v1/auth/verify-email:
+    post:
+      description: Verify an email via token obtained from a previous verification email
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                subject:
+                  type: string
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: token
+        - schema:
+            type: string
+          in: query
+          name: subject
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                        default: false
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: verifyEmail
+      tags:
+        - auth
+
+  /v1/auth/accept-invite:
+    post:
+      description: Verify and accept a membership invite
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                subject:
+                  type: string
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: token
+        - schema:
+            type: string
+          in: query
+          name: subject
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                        default: false
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: acceptInvite
+      tags:
+        - auth
+
+  /v1/auth/reset-password/request:
+    post:
+      description: Initiate a reset password request and get an email with token to recover password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                        default: false
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: resetPasswordRequest
+      tags:
+        - auth
+  /v1/auth/reset-password/recover:
+    post:
+      description: Recover password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                tokem:
+                  type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                        default: false
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: resetPasswordRecover
+      tags:
+        - auth
+
+tags:
+  - name: auth
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

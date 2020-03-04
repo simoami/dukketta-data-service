@@ -1,0 +1,226 @@
+openapi: 3.0.0
+info:
+  title: Membership Service
+  version: "1.0"
+  description: Service to manage members
+paths:
+  /v1/memberships:
+    get:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      memberships:
+                        type: array
+                        items:
+                          $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Membership
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: list
+      description: Get memberships of a given organization
+      tags:
+        - members
+
+  "/v1/memberships/invite":
+    post:
+      responses:
+        "204":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      recipientsAdded:
+                        type: array
+                        items:
+                          type: string
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: invite
+      parameters:
+        - in: body
+          name: body
+          schema:
+            $ref: ./server/api-specs/common.spec.yaml#/components/schemas/InviteMembersRequest
+          description: Invite members request body
+      description: Invite new members via email or add existing users as members
+      tags:
+        - members
+  "/v1/memberships/{id}":
+    put:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: update
+      description: Update membership details
+      tags:
+        - members
+    delete:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: destroy
+      description: Remove a user membership from a given organization
+      tags:
+        - members
+  "/v1/memberships/{id}/reactivate":
+    put:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: reactivate
+      description: Reactive a previously removed membership (DEPRECATED)
+      tags:
+        - members
+  "/v1/memberships/{id}/deactivate":
+    put:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: deactivate
+      description: Deactivate an existing membership (DEPRECATED)
+      tags:
+        - members
+  "/v1/memberships/{id}/reinvite":
+    put:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: reinvite
+      description: Resend invite to a pending membership
+      tags:
+        - members
+  "/v1/memberships/{id}/transfer":
+    put:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - targetId
+                - password
+              properties:
+                targetId:
+                  type: integer
+                password:
+                  ***REMOVED*** string
+      responses:
+        "204":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: transferOwnership
+      description: Transfer ownership to a qualifying member
+      tags:
+        - members
+
+  "/v1/memberships/{id}/join":
+    put:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: joinMembership
+      description: Join a pending membership 
+      tags:
+        - members
+
+tags:
+  - name: members
+servers:
+  - url: '{protocol}://{server}/api'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com
+  

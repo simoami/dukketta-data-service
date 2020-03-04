@@ -58,17 +58,29 @@ yarn test
 
 ### Make a new Schema
 ```
-yarn db:migration:make <file_name>
+yarn db:migrate:make <file_name>
 ```
 
-### Migrate Schema
+### Migrate Schema to latest
 ```
 yarn db:migrate
 ```
-### Roll back Schema
+
+### Roll back all previous schemas 
 ```
 yarn db:rollback
 ```
+
+### Migrate one version up 
+```
+yarn db:migrate:up
+```
+
+### Migrate one version down 
+```
+yarn db:migrate:down
+```
+
 ### Load Seed data
 ```
 yarn db:seed
@@ -86,6 +98,7 @@ A password hash can manually be generated for a given password:
 ```
 yarn auth:hash <plain_password>
 ```
+
 Example:
 ```
 yarn auth:hash password
@@ -97,6 +110,7 @@ A password hash can manually be generated for testing purposes:
 ```
 yarn auth:token <user_id> <token_version>
 ```
+
 Example:
 ```
 yarn auth:token 1 1

@@ -4,7 +4,7 @@ FROM node:10-alpine
 RUN apk --no-cache add --virtual native-deps \
   g++ gcc libgcc libstdc++ linux-headers make python curl && \
   yarn global add pm2
-  # apk del native-deps
+# apk del native-deps
 
 # Prepare workspace
 RUN mkdir -p /usr/src/app
@@ -17,7 +17,7 @@ ENV HOST ${HOST:-0.0.0.0}
 ARG PORT
 ENV PORT ${PORT:-8080}
 ARG DB_HOST
-ENV DB_PORT ${DB_PORT:-27017}
+ENV DB_PORT ${DB_PORT:-5432}
 ARG DB_DATABASE
 ENV DB_DATABASE ${DB_DATABASE:-dukketta}
 ARG DB_USER

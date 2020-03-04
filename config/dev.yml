@@ -1,4 +1,4 @@
-publicUrl: https://{subdomain}.dev-dukketta.com
+frontendUrl: https://{subdomain}.dev-dukketta.com
 publicServerUrl: https://{subdomain}.dev-dukketta.com
 services:
   auth:
