@@ -37,7 +37,7 @@
   },
   "dependencies": {
     "@casl/ability": "^3.4.0",
-    "@hapi/boom": "^7.4.2",
+    "@hapi/boom": "^7.4.3",
     "@sendgrid/mail": "^6.4.0",
     "@sentry/node": "5.10.2",
     "accesscontrol": "^2.2.1",
