@@ -6,9 +6,9 @@ exports.up = async function (knex) {
     table.dropColumn('activationKey')
     table.dropColumn('accountEmail')
     table.dropColumn('accountPhone')
-    table.dropForeign('accountId')
-    table.dropForeign('userId')
-    table.dropForeign('roleId')
+    table.dropForeign('account_id')
+    table.dropForeign('user_id')
+    table.dropForeign('role_id')
     table
       .uuid('accountId')
       .references('id')
