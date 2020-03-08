@@ -51,8 +51,8 @@ export class EnhancedQueryBuilder<M extends Model, R = M[]> extends QueryBuilder
           }
         }
       }
-      if (builder.context().accountId && modelClass.jsonSchema.properties.accountId) {
-        builder.andWhere(`${modelClass.tableName}.accountId`, builder.context().accountId)
+      if (builder.context().organizationId && modelClass.jsonSchema.properties.organizationId) {
+        builder.andWhere(`${modelClass.tableName}.organizationId`, builder.context().organizationId)
       }
     })
   }
@@ -133,11 +133,11 @@ export class EnhancedQueryBuilder<M extends Model, R = M[]> extends QueryBuilder
     return null
   }
 
-  public withTenant(accountId: string) {
+  public withTenant(organizationId: number) {
     // const modelClass = this.baseModelClass()
-    // this.where(`${modelClass.tableName}.accountId`, accountId)
+    // this.where(`${modelClass.tableName}.organizationId`, organizationId)
     // return this
-    return this.context({ accountId })
+    return this.context({ organizationId })
   }
 
   public baseModelClass() {

@@ -5587,7 +5587,7 @@ lodash.isstring@^4.0.1:
   resolved "https://registry.yarnpkg.com/lodash.isstring/-/lodash.isstring-4.0.1.tgz#d527dfb5456eca7cc9bb95d5daeaf88ba54a5451"
   integrity sha1-1SfftUVuynzJu5XV2ur4i6VKVFE=
 
-lodash.memoize@4.x:
+lodash.memoize@4.x, lodash.memoize@^4.1.2:
   version "4.1.2"
   resolved "https://registry.yarnpkg.com/lodash.memoize/-/lodash.memoize-4.1.2.tgz#bcc6c49a42a2840ed997f323eada5ecd182e0bfe"
   integrity sha1-vMbEmkKihA7Zl/Mj6tpezRguC/4=
@@ -6289,6 +6289,14 @@ object.values@^1.1.0:
     es-abstract "^1.17.0-next.1"
     function-bind "^1.1.1"
     has "^1.0.3"
+
+objection-hashid@^1.4.0:
+  version "1.4.0"
+  resolved "https://registry.yarnpkg.com/objection-hashid/-/objection-hashid-1.4.0.tgz#7307bfd00941b068f2d0fe440782f260cb8eb821"
+  integrity sha512-TjboOvvXU8youE5oFZ5SZgytK+tWl4UKYztWkZTiEb0XoGLBQmfXOWgBPT/O4w5snmMsU7xeMsc0C+JF6g8QOQ==
+  dependencies:
+    hashids "^2.2.1"
+    lodash.memoize "^4.1.2"
 
 objection-visibility@^0.4.0:
   version "0.4.0"

@@ -16,7 +16,7 @@ export class EntityService extends PersistenceService<Entity> {
 
   @lazyInject(TYPES.ProjectService) private projectService: IProjectService
 
-  public getEntity = async (id: string, tenant: Organization, membership: Membership, includes?: RelationExpression<Entity>) => {
+  public getEntity = async (id: number, tenant: Organization, membership: Membership, includes?: RelationExpression<Entity>) => {
     const entity = await this.findById(id)
       .withTenant(tenant.id)
       .include(includes, '[project,groups]')
@@ -42,7 +42,7 @@ export class EntityService extends PersistenceService<Entity> {
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const { include } = req.query
   //   const entity = await this.findById(id).include(include, '[project,groups]')
 
@@ -63,12 +63,10 @@ export class EntityService extends PersistenceService<Entity> {
   //   const body = {
   //     ...req.body,
   //     userId, // force add the userId to prevent manipulation of target users
-  //     createdBy: userId
   //   }
   //   delete body.createDefaultGroup
   //   delete body.createdAt
   //   delete body.updatedAt
-  //   delete body.updatedBy
 
   //   const entity = await this.create(body)
 
@@ -79,7 +77,6 @@ export class EntityService extends PersistenceService<Entity> {
   //       entityId: entity.id,
   //       projectId: entity.projectId,
   //       userId,
-  //       createdBy: userId
   //     }
   //     await Group.query().insert(group)
   //   }
@@ -90,18 +87,16 @@ export class EntityService extends PersistenceService<Entity> {
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const { include } = req.query
   //   const body = {
   //     ...req.body,
-  //     updatedBy: userId
   //   }
   //   delete body.id
   //   delete body.userId
   //   delete body.projectId
   //   delete body.createdAt
   //   delete body.updatedAt
-  //   delete body.createdBy
 
   //   let entity = await this.findById(id)
   //   if (!entity) return rep.notFound('Entity not found')
@@ -116,7 +111,7 @@ export class EntityService extends PersistenceService<Entity> {
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const entity = await this.findById(id)
   //   if (!entity) return rep.notFound('Entity not found')
   //   if (entity.userId !== userId) return rep.forbidden()

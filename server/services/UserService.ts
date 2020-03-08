@@ -35,7 +35,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
   //   return user
   // }
 
-  public getProfile = async (id: string): Promise<User> => {
+  public getProfile = async (id: number): Promise<User> => {
     if (!id) {
       return null
     }
@@ -59,7 +59,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
     return await this.create(data)
   }
 
-  updateUser = async (id: string, user: Partial<User>) => {
+  updateUser = async (id: number, user: Partial<User>) => {
     const originalUser = await this.findById(id)
     if (user.name) user.name = capitalizeFullName(user.name)
     if (user.password) user.password = await hashPassword(user.password)
@@ -115,7 +115,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
     return await this.findOne({ username })
   }
 
-  getIdFromUsername = async (username: string, tokenUserId: string) => {
+  getIdFromUsername = async (username: string, tokenUserId: number) => {
     if (username === 'me') {
       return tokenUserId
     } else if (isNaN(Number(username))) {
@@ -123,7 +123,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
       if (user && user.id) return user.id
       throw Errors.RESOURCE_NOT_FOUND('user not found')
     } else {
-      return hashIdToId(username)
+      return parseInt(hashIdToId(username), 10)
     }
   }
 
@@ -143,8 +143,8 @@ export class UserService extends PersistenceService<User> implements IUserServic
     return this.setPassword(user, newPassword)
   }
 
-  public setPassword = async (userOrId: string | User, password): Promise<any> => {
-    const user = typeof userOrId === 'string' ? await this.findById(userOrId) : userOrId
+  public setPassword = async (userOrId: number | User, password): Promise<any> => {
+    const user = typeof userOrId === 'number' ? await this.findById(userOrId) : userOrId
     if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
     if (!user.active) throw Errors.FORBIDDEN('user inactive')
     const hash = await hashPassword(password)
@@ -153,7 +153,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
     return this.patch(user, { password: hash })
   }
 
-  enable2FA = async (userId: string) => {
+  enable2FA = async (userId: number) => {
     const secret = authenticator.generateSecret()
     const user = await this.findById(userId)
     if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
@@ -163,7 +163,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
     return { qrCode, secret }
   }
 
-  verify2FA = async (userId: string, verificationCode: number) => {
+  verify2FA = async (userId: number, verificationCode: number) => {
     const user = await this.findById(userId)
     if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
     const secret = user.twoFactorSecret
@@ -173,18 +173,18 @@ export class UserService extends PersistenceService<User> implements IUserServic
     await this.patch(user, { twoFactorEnabled: true })
   }
 
-  disable2FA = async (userId: string) => {
+  disable2FA = async (userId: number) => {
     const user = await this.findById(userId)
     if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
     await this.backupCodeService.deleteUserBackupCodes(userId)
     await this.patch(user, { twoFactorEnabled: false, twoFactorSecret: '' })
   }
 
-  getBackupCodes = async (userId: string) => {
+  getBackupCodes = async (userId: number) => {
     return await this.backupCodeService.getUserBackupCodes(userId)
   }
 
-  regenerateBackupCodes = async (userId: string) => {
+  regenerateBackupCodes = async (userId: number) => {
     await this.backupCodeService.deleteUserBackupCodes(userId)
     await this.backupCodeService.createBackupCodes(userId, 10)
     return await this.backupCodeService.getUserBackupCodes(userId)
@@ -234,7 +234,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
   //     throw Errors.AUTH_INVALID_TOKEN()
   //   }
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const user = await this.findById(id)
   //   if (!user) {
   //     return rep.notFound('User not found')
@@ -260,7 +260,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
   //     throw Errors.AUTH_INVALID_TOKEN()
   //   }
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const user = await this.findById(id)
   //   if (!user) {
   //     return rep.notFound('User not found')

@@ -4,7 +4,7 @@ import { User } from './User'
 
 export interface ProjectMembership {
   readonly id: number
-  projectId: string
+  projectId: number
   membershipId: number
   roleId: number
   user?: User
@@ -15,17 +15,17 @@ export class ProjectMembership extends BaseModel {
   public static LIMIT_DEFAULT = 10
   public static tableName = 'project_memberships'
   public static SORT_ORDER = [{ field: `project_memberships.createdAt`, order: 'desc' }]
-
   public static isPublic = false
+  static hashedFields = ['projectId', 'membershipId', 'roleId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['projectId', 'membershipId', 'roleId'],
 
     properties: {
       id: { type: 'integer' },
-      projectId: { type: 'string', maxLength: 36 },
-      membershipId: { type: 'number' },
-      roleId: { type: 'number' },
+      projectId: { type: 'integer' },
+      membershipId: { type: 'integer' },
+      roleId: { type: 'integer' },
     },
   })
 

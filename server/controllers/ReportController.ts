@@ -4,7 +4,7 @@
  */
 import got from 'got'
 import config from 'config'
-import { getMembershipFromRequest, getTenantFromRequest } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IFlowService } from '@services/IFlowService'
@@ -67,7 +67,8 @@ export const getBalanceSheet = async (req: FastifyRequest) => {
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
-  const { modelType, id } = req.params
+  const { modelType } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
   let containerData
   let projectId
@@ -128,7 +129,8 @@ export const getProfitLoss = async (req: FastifyRequest) => {
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
-  const { modelType, id } = req.params
+  const { modelType } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
   let containerData
   let projectId
@@ -190,7 +192,8 @@ export const getCashFlow = async (req: FastifyRequest) => {
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
-  const { modelType, id } = req.params
+  const { modelType } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
   let containerData
   let projectId
@@ -237,10 +240,10 @@ export const getCashFlow = async (req: FastifyRequest) => {
   }
 }
 
-async function getFlowContainerById(id, accountId) {
+async function getFlowContainerById(id, organizationId) {
   const flow = await flowService
     .findById(id)
-    .withTenant(accountId)
+    .withTenant(organizationId)
     .include(['group.entity.project'])
   return {
     project: flow.group.entity.project,
@@ -248,8 +251,8 @@ async function getFlowContainerById(id, accountId) {
   }
 }
 
-async function getFlowContainersByProjectId(id, scope, accountId) {
-  const project = await projectService.findById(id).withTenant(accountId)
+async function getFlowContainersByProjectId(id, scope, organizationId) {
+  const project = await projectService.findById(id).withTenant(organizationId)
   const criteria = [
     {
       name: 'group:entity.projectId',
@@ -265,7 +268,7 @@ async function getFlowContainersByProjectId(id, scope, accountId) {
   }
   const flows = await flowService
     .findByCriteria(criteria)
-    .withTenant(accountId)
+    .withTenant(organizationId)
     .withGraphJoined('group.entity')
 
   return {

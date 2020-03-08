@@ -48,12 +48,11 @@ type BalanceSheetSubcategory =
   | 'funding'
 
 export interface Flow {
-  readonly id: string
+  readonly id: number
   name: string
   description?: string
-  groupId: string
-  userId: string
-  accountId: string
+  groupId: number
+  organizationId: number
   type: 'inflow' | 'outflow' | 'loan'
   cashFlow: 'operating' | 'investing' | 'financing'
   profitLoss: 'direct' | 'indirect' | 'taxes' | 'dividends' | 'none'
@@ -81,12 +80,13 @@ export class Flow extends BaseModel {
     { field: 'sortOrder', order: 'asc' },
     { field: 'createdAt', order: 'desc' },
   ]
+  static hashedFields = ['groupId', 'organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['groupId', 'name', 'type', 'cashFlow', 'profitLoss', 'balanceSheet'],
 
     properties: {
-      groupId: { type: 'string', minLength: 36, maxLength: 36 },
+      groupId: { type: 'integer' },
       name: { type: 'string', minLength: 1, maxLength: 255 },
       description: { type: ['string', null], maxLength: 1024 },
       type: { type: 'string', enum: ['inflow', 'outflow', 'loan'] },

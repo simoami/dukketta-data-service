@@ -3,12 +3,13 @@
  * @module
  */
 
-import { getMembershipFromRequest, getTenantFromRequest } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
 import { IEntityService } from '@services/IEntityService'
 import { IGroupService } from '@services/IGroupService'
+import { Entity } from '@models/Entity'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
@@ -72,7 +73,7 @@ export const get = async (req: FastifyRequest) => {
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
 
   const entity = await entityService
@@ -103,10 +104,12 @@ export const create = async (req: FastifyRequest) => {
     throw Errors.FORBIDDEN()
   }
   // TODO validate model
-  const data = req.body
+  const data = req.body as Entity
+  data.projectId = parseInt(hashIdToId(data.projectId), 10)
+
   const createDefaultGroup = data.createDefaultGroup
   Object.assign(data, {
-    accountId: tenant.id,
+    organizationId: tenant.id,
   })
   delete data.createDefaultGroup
 
@@ -125,7 +128,7 @@ export const create = async (req: FastifyRequest) => {
       .insert({
         name: 'Default',
         entityId: entity.id,
-        accountId: tenant.id,
+        organizationId: tenant.id,
       })
       .context({ userId: membership.userId })
   }
@@ -148,13 +151,11 @@ export const update = async (req: FastifyRequest) => {
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   // TODO support include
   const { include } = req.query
-  const data = req.body
-  delete data.projectId
-  delete data.accountId
-  delete data.createDefaultGroup
+  const data = omit(req.body as Entity, 'id', 'projectId', 'organizationId', 'createDefaultGroup')
+
   const entity = await entityService
     .findById(id)
     .withTenant(tenant.id)
@@ -185,7 +186,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const entity = await entityService.findById(id).withTenant(tenant.id)
   if (!entity) {
     throw Errors.RESOURCE_NOT_FOUND()
@@ -213,7 +214,7 @@ export const listEntityGroups = async (req: FastifyRequest) => {
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { include, ...queryParams } = req.query
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   // includes.push('groups')

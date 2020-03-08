@@ -15,13 +15,13 @@ import { removeFalsyValues, includesDomainInCommaList } from './common'
 import { Errors } from './errors'
 
 export interface TokenResponse {
-  id: string
+  id: number
   ipAddress?: string
   version?: number
 }
 export interface ApiKeyResponse {
-  id: string
-  organizationId: string
+  id: number
+  organizationId: number
   scopes: string
   jti: string
   sub: Token
@@ -36,7 +36,7 @@ export interface UserPayload extends User {
 }
 
 // export interface TokenResponse {
-//   id: string
+//   id: number
 //   iat?: number
 //   exp?: number
 //   aud?: string[]
@@ -44,7 +44,7 @@ export interface UserPayload extends User {
 //   version?: number
 //   ipAddress?: string
 // }
-type SignAsync = (payload: string | object | Buffer, secretOrPrivateKey: Secret, options?: SignOptions) => Promise<string>
+type SignAsync = (payload: string | number | object | Buffer, secretOrPrivateKey: Secret, options?: SignOptions) => Promise<string>
 
 const signAsync: SignAsync = Util.promisify(sign)
 
@@ -190,12 +190,12 @@ export const decodeToken = (token, subject = Token.AUTH_TOKEN): TokenResponse | 
 /**
  * Generate a new email verification token
  */
-export const emailVerificationToken = (id: string) => generateToken({ id }, authConfig.emailVerificationExpiry, Token.EMAIL_VERIFY)
+export const emailVerificationToken = (id: number) => generateToken({ id }, authConfig.emailVerificationExpiry, Token.EMAIL_VERIFY)
 
 /**
  * Generate a password reset token
  */
-export const passwordResetToken = (id: string) => generateToken({ id }, authConfig.passwordResetIn, Token.RESET_PASSWORD)
+export const passwordResetToken = (id: number) => generateToken({ id }, authConfig.passwordResetIn, Token.RESET_PASSWORD)
 
 /**
  * Generate a new login JWT
@@ -210,7 +210,7 @@ export const twoFactorToken = (user: User) => generateToken({ id: user.id }, aut
 /**
  * Generate a password reset token
  */
-export const acceptInviteToken = (id: string) => generateToken({ id }, authConfig.acceptInviteExpiry, Token.MEMBER_ACTIVATION)
+export const acceptInviteToken = (id: number | string) => generateToken({ id }, authConfig.acceptInviteExpiry, Token.MEMBER_ACTIVATION)
 
 /**
  * Generate an API key JWT
@@ -250,13 +250,13 @@ export const apiKeyToken = (apiKey: ApiKey) => {
 /**
  * Generate a new approve location JWT
  */
-export const approveLocationToken = (id: string, ipAddress: string) =>
+export const approveLocationToken = (id: number, ipAddress: string) =>
   generateToken({ id, ipAddress }, authConfig.approvedLocationExpiry, Token.APPROVE_LOCATION)
 
 /**
  * Generate a new refresh JWT
  */
-export const refreshToken = (id: string) => generateToken({ id }, authConfig.maxTokenRenew, Token.REFRESH_TOKEN)
+export const refreshToken = (id: number) => generateToken({ id }, authConfig.maxTokenRenew, Token.REFRESH_TOKEN)
 
 export const checkReferrerRestrictions = (apiKey: ApiKeyResponse, domain: string) => {
   if (!apiKey.referrerRestrictions || !domain) return

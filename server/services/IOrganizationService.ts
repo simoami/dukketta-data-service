@@ -11,8 +11,8 @@ export interface IOrganizationService extends IPersistenceService<Organization> 
    */
   checkOrganizationExists: (subdomain: any) => Promise<boolean>
 
-  getIdBySubdomain: (id: string) => Promise<string>
+  getIdBySubdomain: (id: string) => Promise<number>
 
-  patchOrganization: (id: string, data: Partial<Organization>) => Promise<Organization>
-  deleteOrganization: (id: string) => Promise<void>
+  patchOrganization: (id: number, data: Partial<Organization>) => Promise<Organization>
+  deleteOrganization: (id: number) => Promise<void>
 }

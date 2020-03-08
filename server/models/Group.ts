@@ -4,12 +4,11 @@ import { Entity } from './Entity'
 import { User } from './User'
 
 export interface Group {
-  readonly id: string
+  readonly id: number
   name: string
   description?: string
-  entityId: string
-  userId: string
-  accountId: string
+  entityId: number
+  organizationId: number
   sortOrder: number
   flows?: Flow[]
   entity?: Entity
@@ -24,12 +23,14 @@ export class Group extends BaseModel {
     { field: 'sortOrder', order: 'asc' },
     { field: 'createdAt', order: 'desc' },
   ]
+  static hashedFields = ['groupId', 'organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['entityId', 'name'],
 
     properties: {
-      entityId: { type: 'string', minLength: 36, maxLength: 36 },
+      entityId: { type: 'integer' },
+      organizationId: { type: 'integer' },
       name: { type: 'string', minLength: 1, maxLength: 255 },
       description: { type: ['string', null], maxLength: 1024 },
       sortOrder: { type: 'integer', minimum: 0, default: 0 },
@@ -51,14 +52,6 @@ export class Group extends BaseModel {
       join: {
         from: 'groups.entityId',
         to: 'entities.id',
-      },
-    },
-    user: {
-      relation: BaseModel.BelongsToOneRelation,
-      modelClass: 'User',
-      join: {
-        from: 'groups.userId',
-        to: 'users.id',
       },
     },
   }

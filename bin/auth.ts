@@ -7,10 +7,10 @@ import { IConfigAuthService } from '@typings/config'
 const authConfig = config.get<IConfigAuthService>('services.auth')
 
 // test user id
-const TEST_ID = '0'
+const TEST_ID = 0
 
 const cmds = {
-  token: () => getToken(process.argv[3], process.argv[4]),
+  token: () => getToken(parseInt(process.argv[3]), process.argv[4]),
   secret: () => createSecret(),
   hash: () => hash(process.argv[3]),
 }
@@ -27,7 +27,7 @@ function createSecret() {
 }
 
 // Obtain a JWT auth token for test purposes
-async function getToken(id: string = TEST_ID, version: string | number = authConfig.version) {
+async function getToken(id: number = TEST_ID, version: string | number = authConfig.version) {
   console.log(`JWT authentication token for test user with id ${id} and version ${version} is:`)
   console.log(await loginToken({ id }))
 }

@@ -3,7 +3,7 @@ import { BaseModel, mergeSchemas } from './BaseModel'
 
 export interface Domain {
   id: number
-  organizationId: string
+  organizationId: number
   domain: string
   verificationCode?: string
   isVerified: boolean
@@ -12,12 +12,15 @@ export interface Domain {
 export class Domain extends BaseModel {
   public static tableName = 'domains'
   public static isPublic = false
+  static hashedFields = ['organizationId']
+
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['domain', 'organizationId', 'isVerified'],
     properties: {
       domain: { type: 'string' },
       verificationCode: { type: ['string', null] },
       isVerified: { type: 'boolean', default: false },
+      organizationId: { type: 'integer' },
     },
   })
 

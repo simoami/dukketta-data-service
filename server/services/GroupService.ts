@@ -21,7 +21,7 @@ export class GroupService extends PersistenceService<Group> {
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const { include } = req.query
   //   const group = await this.findById(id).include(include, '[flows]')
 
@@ -43,11 +43,9 @@ export class GroupService extends PersistenceService<Group> {
   //     ...req.body,
   //     projectId: entity.projectId,
   //     userId, // force add the userId to prevent manipulation of target users
-  //     createdBy: userId
   //   }
   //   delete body.createdAt
   //   delete body.updatedAt
-  //   delete body.updatedBy
 
   //   const group = await this.create(body)
   //   return { group }
@@ -57,11 +55,10 @@ export class GroupService extends PersistenceService<Group> {
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const { include } = req.query
   //   const body = {
   //     ...req.body,
-  //     updatedBy: userId
   //   }
   //   delete body.id
   //   delete body.userId
@@ -69,7 +66,6 @@ export class GroupService extends PersistenceService<Group> {
   //   delete body.entityId
   //   delete body.createdAt
   //   delete body.updatedAt
-  //   delete body.createdBy
 
   //   let group = await this.findById(id)
   //   if (!group) return rep.notFound('Group not found')
@@ -84,7 +80,7 @@ export class GroupService extends PersistenceService<Group> {
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const group = await this.findById(id)
   //   if (!group) return rep.notFound('Group not found')
   //   if (group.userId !== userId) return rep.forbidden()
@@ -97,7 +93,7 @@ export class GroupService extends PersistenceService<Group> {
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const group = await this.findById(id)
 
   //   if (!group) return rep.notFound('Group not found')

@@ -20,7 +20,7 @@ export class BackupCodeService extends PersistenceService<BackupCode> implements
    * Create 2FA backup codes for user
    * @param count - Number of backup codes to create
    */
-  createBackupCodes = async (userId: string, count = 1): Promise<BackupCode[]> => {
+  createBackupCodes = async (userId: number, count = 1): Promise<BackupCode[]> => {
     const codes: Partial<BackupCode>[] = []
     for (const _ of Array.from(Array(count).keys())) {
       const code: Partial<BackupCode> = { code: this.randomInt(100000, 999999), userId }
@@ -46,7 +46,7 @@ export class BackupCodeService extends PersistenceService<BackupCode> implements
   /**
    * Delete all backup codes of a user
    */
-  deleteUserBackupCodes = async (userId: string): Promise<void> => {
+  deleteUserBackupCodes = async (userId: number): Promise<void> => {
     await BackupCode.query()
       .delete()
       .where('userId', userId)
@@ -55,14 +55,14 @@ export class BackupCodeService extends PersistenceService<BackupCode> implements
   /**
    * Get all backup codes of a user
    */
-  getUserBackupCodes = async (userId: string): Promise<BackupCode[]> => {
+  getUserBackupCodes = async (userId: number): Promise<BackupCode[]> => {
     return await BackupCode.query().where('userId', userId)
   }
 
   /**
    * Get a specific backup code
    */
-  getUserBackupCode = async (userId: string, backupCode: number): Promise<BackupCode> => {
+  getUserBackupCode = async (userId: number, backupCode: number): Promise<BackupCode> => {
     return await BackupCode.query().findOne({ userId, code: backupCode })
   }
 }

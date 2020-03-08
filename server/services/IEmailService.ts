@@ -13,11 +13,11 @@ export interface IEmailService extends IPersistenceService<Email> {
   /**
    * Send an email verification link
    */
-  sendEmailVerification: (id: string, email: string, user: any) => Promise<void>
+  sendEmailVerification: (id: number, email: string, user: any) => Promise<void>
   /**
    * Resend an email verification link
    */
-  resendEmailVerification: (id: string) => Promise<void>
+  resendEmailVerification: (id: number) => Promise<void>
   /**
    * Get a user's primary email's detailed object
    */
@@ -25,15 +25,15 @@ export interface IEmailService extends IPersistenceService<Email> {
   /**
    * Get a user's primary email
    */
-  getUserPrimaryEmail: (user: User | string) => Promise<string>
+  getUserPrimaryEmail: (user: User | number) => Promise<string>
   /**
    * Get a list of all emails added by a user
    */
-  getUserEmails: (userId: string) => Promise<Email[]>
+  getUserEmails: (userId: number) => Promise<Email[]>
   /**
    * Gets the best email to get in touch with a user
    */
-  getUserBestEmail: (userId: string) => Promise<string>
+  getUserBestEmail: (userId: number) => Promise<string>
   /**
    * Get the detailed email object from an email
    */

@@ -186,7 +186,7 @@ paths:
                 members:
                   type: array
                   items:
-                    type: integer
+                    type: string
       responses:
         '200':
           description: ""
@@ -219,7 +219,7 @@ paths:
           name: membershipId
           required: true
           schema:
-            type: integer
+            type: string
       responses: 
         "204":
           description: ""

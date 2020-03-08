@@ -17,7 +17,7 @@ export class OrganizationService extends PersistenceService<Organization> implem
       .query()
       .joinRelation('[memberships]')
       // .where('memberships.organizationId', '=', 'organizations.id')
-      .where('accounts.active', true)
+      .where('organizations.active', true)
       .where('memberships.userId', '=', userId)
     return organizations
   }
@@ -34,17 +34,17 @@ export class OrganizationService extends PersistenceService<Organization> implem
   /**
    * Get organization id from subdomain
    */
-  public getIdBySubdomain = async (id: string): Promise<string> => {
-    id = hashIdToId(id)
-    const found = await this.findOne({ subdomain: id })
+  public getIdBySubdomain = async (subdomain: string): Promise<number> => {
+    subdomain = hashIdToId(subdomain)
+    const found = await this.findOne({ subdomain })
     return found ? found.id : null
   }
 
-  public patchOrganization = async (id: string, data: Partial<Organization>): Promise<Organization> => {
+  public patchOrganization = async (id: number, data: Partial<Organization>): Promise<Organization> => {
     return await this.model.query().patchAndFetchById(id, data)
   }
 
-  public deleteOrganization = async (id: string): Promise<void> => {
+  public deleteOrganization = async (id: number): Promise<void> => {
     await this.delete(id)
     // queueWebhook(organizationId, Webhooks.DELETE_ORGANIZATION);
   }

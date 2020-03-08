@@ -34,6 +34,8 @@ components:
           default: 1
         templateId:
           type: string
+        organizationId:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -661,7 +663,7 @@ components:
         username:
           type: string
         primaryEmail:
-          type: number
+          type: string
         twoFactorEnabled:
           type: boolean
         active:
@@ -697,11 +699,17 @@ components:
       type: object
       properties:
         id:
-          type: integer
+          type: string
         grantRoleOnNewProjects:
           type: boolean
         accepted:
           type: boolean
+        userId:
+          type: string
+        roleId:
+          type: string
+        organizationId:
+          type: string
         user:
           $ref: "#/components/schemas/User"
         role:
@@ -716,7 +724,7 @@ components:
       title: User email object
       properties:
         id:
-          type: integer
+          type: string
         email:
           type: string
         userId:
@@ -737,7 +745,7 @@ components:
       title: Organization Member
       properties:
         id:
-          type: integer
+          type: string
         name:
           type: string
         nickname:
@@ -777,7 +785,7 @@ components:
       title: Role
       properties:
         id:
-          type: integer
+          type: string
         name:
           type: string
         description:
@@ -800,7 +808,7 @@ components:
       title: Role
       properties:
         id:
-          type: integer
+          type: string
         name:
           type: string
         slug:

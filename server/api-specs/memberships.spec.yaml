@@ -60,7 +60,7 @@ paths:
           name: id
           required: true
           schema:
-            type: integer
+            type: string
       responses:
         "200":
           description: ""
@@ -80,7 +80,7 @@ paths:
           name: id
           required: true
           schema:
-            type: integer
+            type: string
       responses:
         "204":
           description: ""
@@ -99,7 +99,7 @@ paths:
           name: id
           required: true
           schema:
-            type: integer
+            type: string
       responses:
         "200":
           description: ""
@@ -120,7 +120,7 @@ paths:
           name: id
           required: true
           schema:
-            type: integer
+            type: string
       responses:
         "200":
           description: ""
@@ -141,7 +141,7 @@ paths:
           name: id
           required: true
           schema:
-            type: integer
+            type: string
       responses:
         "204":
           description: ""
@@ -160,7 +160,7 @@ paths:
           name: id
           required: true
           schema:
-            type: integer
+            type: string
       requestBody:
         content:
           application/json:
@@ -171,7 +171,7 @@ paths:
                 - password
               properties:
                 targetId:
-                  type: integer
+                  type: string
                 password:
                   ***REMOVED*** string
       responses:
@@ -193,7 +193,7 @@ paths:
           name: id
           required: true
           schema:
-            type: integer
+            type: string
       responses:
         "204":
           description: ""

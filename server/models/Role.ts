@@ -7,7 +7,6 @@ export interface Role {
   description?: string
   scope: 'user' | 'project'
   slug: string
-  accountId?: string
   permissions?: Permission[]
 }
 
@@ -24,11 +23,7 @@ export class Role extends BaseModel {
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['name', 'slug', 'scope'],
-
     properties: {
-      id: {
-        type: 'integer',
-      },
       name: {
         type: 'string',
         minLength: 3,

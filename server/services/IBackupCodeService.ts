@@ -10,7 +10,7 @@ export interface IBackupCodeService extends IPersistenceService<BackupCode> {
    * Create 2FA backup codes for user
    * @param count - Number of backup codes to create
    */
-  createBackupCodes: (userId: string, count?: number) => Promise<BackupCode[]>
+  createBackupCodes: (userId: number, count?: number) => Promise<BackupCode[]>
   /**
    * Update a backup code
    */
@@ -22,13 +22,13 @@ export interface IBackupCodeService extends IPersistenceService<BackupCode> {
   /**
    * Delete all backup codes of a user
    */
-  deleteUserBackupCodes: (userId: string) => Promise<void>
+  deleteUserBackupCodes: (userId: number) => Promise<void>
   /**
    * Get all backup codes of a user
    */
-  getUserBackupCodes: (userId: string) => Promise<BackupCode[]>
+  getUserBackupCodes: (userId: number) => Promise<BackupCode[]>
   /**
    * Get a specific backup code
    */
-  getUserBackupCode: (userId: string, backupCode: number) => Promise<BackupCode>
+  getUserBackupCode: (userId: number, backupCode: number) => Promise<BackupCode>
 }

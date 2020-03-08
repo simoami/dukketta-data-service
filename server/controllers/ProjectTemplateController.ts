@@ -3,11 +3,12 @@
  * @module
  */
 
-import { getMembershipFromRequest, getTenantFromRequest } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
 import { IProjectTemplateService } from '@services/IProjectTemplateService'
+import { ProjectTemplate } from '@models/ProjectTemplate'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
@@ -49,11 +50,11 @@ export const get = async (req: FastifyRequest) => {
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   // const { include } = req.query
   // let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
 
-  const template = await projectTemplateService.findById(id).where('accountId', tenant.id)
+  const template = await projectTemplateService.findById(id).where('organizationId', tenant.id)
   if (!template) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
@@ -80,16 +81,11 @@ export const create = async (req: FastifyRequest) => {
     throw Errors.FORBIDDEN()
   }
   // path params are passed as strings
-  const data = req.body
-  delete data.createdAt
-  delete data.updatedAt
-  delete data.createdBy
-  delete data.updatedBy
+  const data = req.body as ProjectTemplate
+  data.projectId = parseInt(hashIdToId(data.projectId), 10)
+  data.organizationId = tenant.id
+  data.userId = membership.userId
 
-  Object.assign(data, {
-    accountId: tenant.id,
-    userId: membership.userId,
-  })
   const project = await projectService.getProject(data.projectId, tenant, membership)
   if (!project) {
     throw Errors.RESOURCE_NOT_FOUND()
@@ -105,7 +101,6 @@ export const create = async (req: FastifyRequest) => {
   const template = await projectTemplateService.create(data, {
     userId: membership.userId,
   })
-  await template.$enrichAudit()
   return { template }
 }
 
@@ -126,16 +121,14 @@ export const update = async (req: FastifyRequest) => {
   // }
 
   // // path params are passed as strings
-  // const { id } = req.params
+  // const id = parseInt(hashIdToId(req.params.id), 10)
   // // TODO support include
   // // const { include } = req.query
   // const data = req.body
-  // delete data.accountId
+  // delete data.organizationId
   // delete data.userId
   // delete data.createdAt
   // delete data.updatedAt
-  // delete data.createdBy
-  // delete data.updatedBy
 
   // const project = await projectService.getProject(id, tenant, membership)
   // // ACCESS CHECK
@@ -143,7 +136,6 @@ export const update = async (req: FastifyRequest) => {
   // await projectService.patch(project, data, { userId: membership.userId })
 
   // project.$buildMembers(membership)
-  // await project.$enrichAudit()
   // return { project }
 }
 
@@ -163,7 +155,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const template = await projectTemplateService.findById(id).withTenant(tenant.id)
   if (!template) {
     throw Errors.RESOURCE_NOT_FOUND()

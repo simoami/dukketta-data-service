@@ -12,7 +12,7 @@ exports.up = async knex => {
     table.integer('max_forecast_years')
     table.json('features')
   })
-  await knex.schema.createTable(TABLES.ORGANIZATIONS, table => {
+  await knex.schema.createTable(TABLES.ACCOUNTS, table => {
     initPublicModelTable(table, knex)
     table.string('name').unique()
     table.string('subdomain').unique()
@@ -28,7 +28,7 @@ exports.up = async knex => {
     table.integer('maxForecastYears').defaultsTo(0)
     table.json('features').defaultsTo([])
     table
-      .uuid('planId')
+      .uuid('plan_id')
       .unsigned()
       .references('id')
       .inTable(TABLES.PLANS)
@@ -43,103 +43,103 @@ exports.up = async knex => {
     table.boolean('grantRoleOnNewProjects').defaultsTo(false)
     // table.enu('access', ['READ_ONLY', 'READ_WRITE', 'ADMIN', 'OWNER'])
     table
-      .uuid('accountId')
+      .uuid('account_id')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
     table
-      .uuid('userId')
+      .uuid('user_id')
       .references('id')
       .inTable(TABLES.USERS)
     table
-      .integer('roleId')
+      .integer('role_id')
       .unsigned()
       .references('id')
       .inTable(TABLES.ROLES)
   })
   await knex.schema.table(TABLES.ROLES, table => {
     table
-      .uuid('accountId')
+      .uuid('account_id')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
   })
   await knex.schema.table(TABLES.PROJECTS, table => {
     table
-      .uuid('accountId')
+      .uuid('account_id')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
       .onDelete('CASCADE')
   })
   await knex.schema.table(TABLES.PROJECT_TEMPLATES, table => {
     table
-      .uuid('accountId')
+      .uuid('account_id')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
       .onDelete('CASCADE')
   })
   await knex.schema.table(TABLES.ENTITIES, table => {
     table
-      .uuid('accountId')
+      .uuid('account_id')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
       .onDelete('CASCADE')
   })
   await knex.schema.table(TABLES.GROUPS, table => {
     table
-      .uuid('accountId')
+      .uuid('account_id')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
       .onDelete('CASCADE')
   })
   await knex.schema.table(TABLES.FLOWS, table => {
     table
-      .uuid('accountId')
+      .uuid('account_id')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
       .onDelete('CASCADE')
   })
   await knex.schema.createTable(TABLES.PROJECT_MEMBERSHIPS, table => {
     initBasicModelTable(table, knex)
     table
-      .uuid('projectId')
+      .uuid('project_id')
       .references('id')
       .inTable(TABLES.PROJECTS)
       .onDelete('CASCADE')
     table
-      .integer('membershipId')
+      .integer('membership_id')
       .unsigned()
       .references('id')
       .inTable(TABLES.MEMBERSHIPS)
       .onDelete('CASCADE')
-    table.unique(['projectId', 'membershipId'])
+    table.unique(['project_id', 'membership_id'])
   })
   await knex.schema.createTable(TABLES.PROJECT_MEMBERSHIP_TO_ROLE, table => {
     table
-      .integer('projectMembershipId')
+      .integer('project_membership_id')
       .unsigned()
       .references('id')
       .inTable(TABLES.PROJECT_MEMBERSHIPS)
       .onDelete('CASCADE')
     table
-      .integer('roleId')
+      .integer('role_id')
       .unsigned()
       .references('id')
       .inTable(TABLES.ROLES)
       .onDelete('CASCADE')
-    table.unique(['projectMembershipId'])
+    table.unique(['project_membership_id'])
   })
 }
 
 exports.down = async knex => {
-  await knex.schema.table(TABLES.FLOWS, table => table.dropColumn('accountId'))
-  await knex.schema.table(TABLES.GROUPS, table => table.dropColumn('accountId'))
-  await knex.schema.table(TABLES.ENTITIES, table => table.dropColumn('accountId'))
-  await knex.schema.table(TABLES.PROJECT_TEMPLATES, table => table.dropColumn('accountId'))
-  await knex.schema.table(TABLES.PROJECTS, table => table.dropColumn('accountId'))
-  await knex.schema.table(TABLES.ROLES, table => table.dropColumn('accountId'))
+  await knex.schema.table(TABLES.FLOWS, table => table.dropColumn('account_id'))
+  await knex.schema.table(TABLES.GROUPS, table => table.dropColumn('account_id'))
+  await knex.schema.table(TABLES.ENTITIES, table => table.dropColumn('account_id'))
+  await knex.schema.table(TABLES.PROJECT_TEMPLATES, table => table.dropColumn('account_id'))
+  await knex.schema.table(TABLES.PROJECTS, table => table.dropColumn('account_id'))
+  await knex.schema.table(TABLES.ROLES, table => table.dropColumn('account_id'))
   // await knex.schema.dropTableIfExists(TABLES.PROJECT_TO_MEMBERSHIP_ROLES)
   await knex.schema.dropTableIfExists(TABLES.PROJECT_MEMBERSHIP_TO_ROLE)
   await knex.schema.dropTableIfExists(TABLES.PROJECT_MEMBERSHIPS)
   await knex.schema.dropTableIfExists(TABLES.MEMBERSHIPS)
-  await knex.schema.dropTableIfExists(TABLES.ORGANIZATIONS)
+  await knex.schema.dropTableIfExists(TABLES.ACCOUNTS)
   await knex.schema.dropTableIfExists(TABLES.PLANS)
 }

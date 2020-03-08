@@ -3,8 +3,8 @@ import { BaseModel, mergeSchemas } from './BaseModel'
 import { Membership } from './Membership'
 
 export interface Organization {
-  readonly id: string
-  planId?: string
+  readonly id: number
+  planId?: number
   name: string
   subdomain: string
   logoUrl?: string
@@ -13,8 +13,8 @@ export interface Organization {
   autoJoinDomain: boolean
   onlyAllowDomain: boolean
   currentPeriodEnds?: Date
-  stripeSubscriptionId?: string
-  stripeCustomerId?: string
+  stripeSubscriptionId?: number
+  stripeCustomerId?: number
   apiKey?: string
   active: boolean
   price: number
@@ -28,17 +28,18 @@ export interface Organization {
 
 export class Organization extends BaseModel {
   public static LIMIT_DEFAULT = 10
-  public static tableName = 'accounts'
+  public static tableName = 'organizations'
   public static searchFields = ['name', 'subdomain']
   // static SORT_ORDER = [{ field: 'sortOrder', order: 'asc' }, { field: 'createdAt', order: 'desc' }]
   public static virtualAttributes = ['baseUrl']
   public static hidden = ['apiKey']
+  static hashedFields = ['planId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['name', 'subdomain'],
 
     properties: {
-      planId: { type: 'string', maxLength: 36 },
+      planId: { type: 'integer' },
       name: { type: 'string', minLength: 1, maxLength: 255 },
       subdomain: { type: 'string', minLength: 1, maxLength: 128 },
       logoUrl: { type: 'string', minLength: 1, maxLength: 255 },
@@ -65,15 +66,15 @@ export class Organization extends BaseModel {
       relation: BaseModel.HasManyRelation,
       modelClass: 'Membership',
       join: {
-        from: 'accounts.id',
-        to: 'memberships.accountId',
+        from: 'organizations.id',
+        to: 'memberships.organizationId',
       },
     },
     plan: {
       relation: BaseModel.HasOneRelation,
       modelClass: 'Plan',
       join: {
-        from: 'accounts.planId',
+        from: 'organizations.planId',
         to: 'plans.id',
       },
     },

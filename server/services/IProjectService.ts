@@ -12,7 +12,7 @@ export interface ICopyTemplateOptions {
 export interface IProjectService extends IPersistenceService<Project> {
   model: any
   getProjects: (search: any, tenant: any, membership: any, includes?: {}) => any
-  getProject: (id: string, tenant: any, membership: any, includes?: {}) => any
+  getProject: (id: number, tenant: any, membership: any, includes?: {}) => any
   createItem(data: Partial<Project>, tenant: Organization, membership: Membership, templateOptions?: ICopyTemplateOptions): any
   buildFromTemplate(templateData, membership: Membership, options: ICopyTemplateOptions): { entities: {} }
   updateItem(project: Project, data: Partial<Project>, membership: Membership): any

@@ -20,11 +20,11 @@ export interface IAuthService {
   register: (
     user: any,
     email?: string,
-    organizationId?: string,
+    organizationId?: number,
     role?: MembershipRole | Role,
     emailVerified?: boolean,
     addToFutureProjects?: boolean,
-  ) => Promise<{ created: boolean; userId: string }>
+  ) => Promise<{ created: boolean; userId: number }>
   /**
    * authentication using user credential
    * @param  {} usernameOrEmail
@@ -55,7 +55,7 @@ export interface IAuthService {
   acceptInvite: (token: string, log: any) => void
   sendPasswordReset: (email: string) => any
   updatePassword: (password: string, token: string, subject?: Token) => any
-  sendNewPassword: (userId: string, email: string) => any
+  sendNewPassword: (userId: number, email: string) => any
   /**
    * Get the token response after logging in a user
    */

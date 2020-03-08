@@ -4,7 +4,7 @@
  */
 
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, joiValidate, getIdentityFromRequest } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, joiValidate, getIdentityFromRequest, hashIdToId } from '@lib/common'
 import { MembershipRole } from '@lib/enums'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
@@ -84,7 +84,7 @@ export const reactivate = async (req: FastifyRequest) => {
   if (!membership || !membership.$hasAccess('users:manage')) {
     throw Errors.FORBIDDEN()
   }
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const member = await membershipService
     .findById(id)
     .withTenant(tenant.id)
@@ -116,7 +116,7 @@ export const deactivate = async (req: FastifyRequest) => {
   if (!membership || !membership.$hasAccess('users:manage')) {
     throw Errors.FORBIDDEN()
   }
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const member = await membershipService
     .findById(id)
     .withTenant(tenant.id)
@@ -150,7 +150,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const tokenUserId = getIdentityFromRequest(req)
   // const tenant = getTenantFromRequest(req)
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   joiValidate(
     {
       id: Joi.number().required(),
@@ -158,7 +158,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     { id },
   )
   // ACCESS CHECK
-  // const organizationId = membership ? membership.accountId : targetMembership.accountId
+  // const organizationId = membership ? membership.organizationId : targetMembership.organizationId
 
   // only an admin can remove a membership within an org or a member can leave (self remove) from an org
   // await canOrThrow(
@@ -181,13 +181,11 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
 //   const userId = getIdentityFromRequest(req)
 //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-//   const { id } = req.params
+//   const id = parseInt(hashIdToId(req.params.id), 10)
 //   const payload = req.body
 //   delete payload.id
 //   delete payload.createdAt
 //   delete payload.updatedAt
-//   delete payload.createdBy
-//   delete payload.updatedBy
 //   delete payload.sortOrder
 //   // delete payload.memberships
 //   // delete payload.currentMembership
@@ -262,19 +260,20 @@ export const invite = async (req: FastifyRequest) => {
 }
 
 /**
- * Reinvite a user in pending state
+ * Transfer ownership to another user
  * @async
  * @param {Request} request the request object
  */
 export const transferOwnership = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req)
-  const { targetId, password } = req.body
+  const { password } = req.body
   // ACCESS CHECK
   if (!membership || !membership.$hasAccess('users:manage')) {
     throw Errors.FORBIDDEN()
   }
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const targetId = parseInt(hashIdToId(req.body.targetId), 10)
   joiValidate(
     {
       id: Joi.number().required(),
@@ -303,7 +302,7 @@ export const transferOwnership = async (req: FastifyRequest, rep: FastifyReply) 
 export const joinMembership = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const tokenUserId = getIdentityFromRequest(req)
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   joiValidate(
     {
       id: Joi.number().required(),
@@ -332,7 +331,7 @@ export const reinvite = async (req: FastifyRequest, rep: FastifyReply) => {
   if (!membership || !membership.$hasAccess('users:manage')) {
     throw Errors.FORBIDDEN()
   }
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   joiValidate(
     {
       id: Joi.number().required(),

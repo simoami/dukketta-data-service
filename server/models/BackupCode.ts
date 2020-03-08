@@ -3,24 +3,27 @@ import { BaseModel, mergeSchemas } from './BaseModel'
 
 export interface BackupCode {
   code: number
-  userId: string
+  userId: number
   used?: boolean
 }
 
 export class BackupCode extends BaseModel {
   public static isPublic = false
-  public static tableName = 'backup-codes'
+  public static tableName = 'backup_codes'
+  static hashedFields = ['userId']
 
   static get idColumn() {
     return 'code'
   }
+
+  static hashIdField = null
 
   public static jsonSchema = mergeSchemas({
     type: 'object',
     required: ['code', 'userId', 'used'],
     properties: {
       code: { type: 'integer' },
-      userId: { type: 'string' },
+      userId: { type: 'integer' },
       used: { type: 'boolean', default: false },
     },
   })

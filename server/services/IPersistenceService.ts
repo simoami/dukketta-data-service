@@ -2,7 +2,7 @@ import { ModelClass } from 'objection'
 import { BaseModel } from '@models/BaseModel'
 
 export interface ContextType {
-  userId: string
+  userId: number
 }
 
 export interface QueryParams {

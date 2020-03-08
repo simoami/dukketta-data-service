@@ -112,7 +112,7 @@ export function mapActionToGrant(action: ProjectScopes | ReportScopes | OrgScope
     [ReportScopes.EXPORT_REPORTS]: { action: Action.EXPORT, resource: Resource.REPORT },
     // 'users:manage': { action: Action.UPDATE, subject: Resource.USER },
     // 'account:settings:manage': { action: Action.CREATE, subject: Resource.ACCOUNT_SETTINGS },
-    // 'accounts:subscription:manage': { action: Action.UPDATE, subject: Resource.ACCOUNT_SUBSCRIPTION },
+    // 'organizations:subscription:manage': { action: Action.UPDATE, subject: Resource.ACCOUNT_SUBSCRIPTION },
     [UserScopes.READ_USER]: { action: Action.READ, resource: Resource.USER },
     [UserScopes.UPDATE_USER]: { action: Action.UPDATE, resource: Resource.USER },
     [UserScopes.CHANGE_PASSWORD]: {
@@ -217,7 +217,7 @@ export function mapActionToGrant(action: ProjectScopes | ReportScopes | OrgScope
 //     'reports:export': { action: ApiAction.CREATE, resource: ApiResource.REPORT_EXPORT },
 //     'users:manage': { action: ApiAction.UPDATE, resource: ApiResource.USER },
 //     'account:settings:manage': { action: ApiAction.CREATE, resource: ApiResource.ACCOUNT_SETTINGS },
-//     'accounts:subscription:manage': {
+//     'organizations:subscription:manage': {
 //       action: ApiAction.UPDATE,
 //       resource: ApiResource.ACCOUNT_SUBSCRIPTION,
 //     },
@@ -242,7 +242,7 @@ export function mapActionToGrant(action: ProjectScopes | ReportScopes | OrgScope
 //     this.ownType = ownType
 //   }
 
-//   owned(entity: any, userId: string): boolean {
+//   owned(entity: any, userId: number): boolean {
 //     switch (this.ownType) {
 //       case 'objectId':
 //         return entity[this.ownId] === userId

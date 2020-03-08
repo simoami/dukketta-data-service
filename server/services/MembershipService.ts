@@ -36,7 +36,7 @@ export class MembershipService extends PersistenceService<Membership> implements
   @lazyInject(TYPES.ProjectService) private projectService: IProjectService
   @lazyInject(TYPES.ProjectMembershipService) private projectMembershipService: IProjectMembershipService
 
-  public getProfile = async (id: string, accountId: string) => {
+  public getProfile = async (id: number, organizationId: number) => {
     if (!id) {
       return null
     }
@@ -45,8 +45,8 @@ export class MembershipService extends PersistenceService<Membership> implements
         name: 'memberships.userId',
         value: id,
       },
-      { name: 'memberships.accountId', value: accountId },
-      // { name: 'accounts.enabled', value: true }
+      { name: 'memberships.organizationId', value: organizationId },
+      // { name: 'organizations.enabled', value: true }
     ])
       .withGraphFetched('[organization,user,role.permissions]')
       .modifyGraph('organization', builder => builder.where('active', true))
@@ -56,13 +56,13 @@ export class MembershipService extends PersistenceService<Membership> implements
     return member
   }
 
-  getMembershipsForOrganization = (organizationId: string, query: QueryParams, includes: any): Promise<Membership[]> => {
+  getMembershipsForOrganization = (organizationId: number, query: QueryParams, includes: any): Promise<Membership[]> => {
     return this.findAll(query)
       .withTenant(organizationId)
       .include(includes, '[user,role.permissions]')
   }
 
-  getMembershipForUserOrganization = (userId: string, organizationId: string): Promise<Membership> => {
+  getMembershipForUserOrganization = (userId: number, organizationId: number): Promise<Membership> => {
     return this.findOne({ userId })
       .withTenant(organizationId)
       .include('[user,role.permissions]')
@@ -82,7 +82,7 @@ export class MembershipService extends PersistenceService<Membership> implements
   /*
    * Create a new organization membership for a user
    */
-  public deleteMembership = async (membershipId: number, tokenUserId: string) => {
+  public deleteMembership = async (membershipId: number, tokenUserId: number) => {
     // deleteItemFromCache(CacheCategories.USER_MEMBERSHIPS, membership.userId); // imported from staart
     // fetch role id
     const targetMembership = await this.findById(membershipId).withGraphJoined('[user,role]')
@@ -95,7 +95,7 @@ export class MembershipService extends PersistenceService<Membership> implements
       throw Errors.FORBIDDEN('delete-account-owner-not-allowed')
     }
     if (targetMembership.user.id !== tokenUserId) {
-      const membership = await this.getUserOrganizationMembership(tokenUserId, targetMembership.accountId)
+      const membership = await this.getUserOrganizationMembership(tokenUserId, targetMembership.organizationId)
       if (!membership || !membership.$hasAccess('users:manage')) {
         throw Errors.FORBIDDEN()
       }
@@ -127,7 +127,7 @@ export class MembershipService extends PersistenceService<Membership> implements
     sourceMembershipId: number,
     targetMembershipId: number,
     password: string,
-    organizationId: string,
+    organizationId: number,
   ): Promise<void> => {
     const membership = await this.findById(sourceMembershipId).withGraphJoined('[user,role,organization]')
     if (!membership || !membership.user || membership.organization.id !== organizationId) {
@@ -152,7 +152,7 @@ export class MembershipService extends PersistenceService<Membership> implements
     await this.patch(membership, { roleId: roleAdministrator.id })
   }
 
-  public joinMembership = async (membershipId: number, tokenUserId: string): Promise<void> => {
+  public joinMembership = async (membershipId: number, tokenUserId: number): Promise<void> => {
     const membership = await this.findById(membershipId).withGraphJoined('user')
     if (!membership || !membership.user) {
       throw Errors.RESOURCE_NOT_FOUND('join-membership-not-found')
@@ -167,7 +167,7 @@ export class MembershipService extends PersistenceService<Membership> implements
   }
 
   public inviteMembersToOrganization = async (
-    userId: string | ApiKeyResponse,
+    userId: number | ApiKeyResponse,
     recipients: Recipient[],
     role: MembershipRole,
     organization: string | Organization,
@@ -207,7 +207,7 @@ export class MembershipService extends PersistenceService<Membership> implements
   }
 
   private inviteMemberToOrganization = async (
-    userId: string | ApiKeyResponse,
+    userId: number | ApiKeyResponse,
     organization: string | Organization,
     newMemberName: string,
     newMemberEmail: string,
@@ -224,7 +224,7 @@ export class MembershipService extends PersistenceService<Membership> implements
       const domainDetails = await this.domainService.getDomainByName(emailDomain)
       if (!domainDetails || domainDetails.organizationId != organization.id) throw Errors.FORBIDDEN('domain not allowed')
     }
-    let createdUserId: string
+    let createdUserId: number
     const newUser = await this.userService.getUserByEmail(newMemberEmail)
     if (newUser) {
       const isMemberAlready = !!(await this.getUserOrganizationMembership(newUser.id, organization.id))
@@ -233,7 +233,7 @@ export class MembershipService extends PersistenceService<Membership> implements
       await this.createMembership(
         {
           userId: newUser.id,
-          accountId: organization.id,
+          organizationId: organization.id,
           grantRoleOnNewProjects: !!addToFutureProjects,
         },
         role,
@@ -273,7 +273,7 @@ export class MembershipService extends PersistenceService<Membership> implements
     }
   }
 
-  public resendInvite = async (userId: string | User, membershipId: number | User) => {
+  public resendInvite = async (userId: number | User, membershipId: number | User) => {
     const inviter = typeof userId !== 'object' ? await this.userService.findById(userId) : null
 
     const membership = await this.findById(membershipId).withGraphJoined('[user,organization]')
@@ -284,7 +284,7 @@ export class MembershipService extends PersistenceService<Membership> implements
     await this.sendEmailInvite(inviter, email, membership, true)
   }
 
-  private sendEmailInvite = async (user: string | User, email: string, membership: Membership, isReinvite?: boolean) => {
+  private sendEmailInvite = async (user: number | User, email: string, membership: Membership, isReinvite?: boolean) => {
     let inviter = 'Someone'
     if (user instanceof User) {
       inviter = user.toJSON().nickname
@@ -295,15 +295,15 @@ export class MembershipService extends PersistenceService<Membership> implements
     if (email) await this.mailService.sendMembershipInvite(email, inviter, membership, isReinvite)
   }
 
-  getUserOrganizationMembership = async (user: User | string, organization: Organization | string) => {
-    if (typeof user !== 'string') {
+  private getUserOrganizationMembership = async (user: User | number, organization: Organization | number) => {
+    if (user instanceof User) {
       if (user.id) user = user.id
       else throw Errors.RESOURCE_NOT_FOUND('user not found')
     }
-    if (typeof organization !== 'string') {
+    if (organization instanceof Organization) {
       if (organization.id) organization = organization.id
       else throw Errors.RESOURCE_NOT_FOUND('organization not found')
     }
-    return this.findOne({ userId: user, accountId: organization }).withGraphJoined('[user,organization]')
+    return this.findOne({ userId: user, organizationId: organization }).withGraphJoined('[user,organization]')
   }
 }

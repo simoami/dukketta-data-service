@@ -35,7 +35,5 @@ exports.up = async knex => {
 }
 
 exports.down = async knex => {
-  await knex.schema
-    .dropTableIfExists(TABLES.GUEST_ACCESS_LOG)
-    .dropTableIfExists(TABLES.GUEST_ACCESS)
+  await knex.schema.dropTableIfExists(TABLES.GUEST_ACCESS_LOG).dropTableIfExists(TABLES.GUEST_ACCESS)
 }

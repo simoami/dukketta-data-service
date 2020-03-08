@@ -71,7 +71,7 @@ interface IUserRole {
   slug: string
 }
 interface IUser {
-  id: string | number
+  id: number | number
   role?: IUserRole
 }
 
@@ -94,7 +94,7 @@ export function mapActionToAbilityParams(action: ProjectScopes | ReportScopes | 
     [ReportScopes.EXPORT_REPORTS]: { action: Action.EXPORT, subject: Subject.REPORT },
     // 'users:manage': { action: Action.UPDATE, subject: Subject.USER },
     // 'account:settings:manage': { action: Action.CREATE, subject: Subject.ACCOUNT_SETTINGS },
-    // 'accounts:subscription:manage': { action: Action.UPDATE, subject: Subject.ACCOUNT_SUBSCRIPTION },
+    // 'organizations:subscription:manage': { action: Action.UPDATE, subject: Subject.ACCOUNT_SUBSCRIPTION },
     [UserScopes.READ_USER]: { action: Action.READ, subject: Subject.USER },
     [UserScopes.UPDATE_USER]: { action: Action.UPDATE, subject: Subject.USER },
     [UserScopes.CHANGE_PASSWORD]: {
@@ -191,7 +191,7 @@ export function mapActionToAbilityParams(action: ProjectScopes | ReportScopes | 
 //     this.ownType = ownType
 //   }
 
-//   owned(entity: any, userId: string): boolean {
+//   owned(entity: any, userId: number): boolean {
 //     switch (this.ownType) {
 //       case 'objectId':
 //         return entity[this.ownId] === userId

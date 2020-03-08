@@ -99,7 +99,7 @@ export const createOrganization = async (req: FastifyRequest) => {
   const organization = await organizationService.create(payload)
   await membershipService.createMembership(
     {
-      accountId: organization.id,
+      organizationId: organization.id,
       userId,
       accepted: true,
     },
@@ -113,7 +113,7 @@ export const getOrganization = async (req: FastifyRequest) => {
   // const userId = getIdentityFromRequest(req)
 
   const organizationId = await organizationService.getIdBySubdomain(req.params.id)
-  joiValidate({ organizationId: Joi.string().required() }, { organizationId })
+  joiValidate({ organizationId: Joi.number().required() }, { organizationId })
 
   // await canOrThrow(userId, OrgScopes.READ_ORG, "organization", id))
   const organization = await organizationService.findById(organizationId)
@@ -142,7 +142,7 @@ export const patchOrganization = async (req: FastifyRequest) => {
     req.body,
   )
   const id = await organizationService.getIdBySubdomain(req.params.id)
-  joiValidate({ id: Joi.string().required() }, { id })
+  joiValidate({ id: Joi.number().required() }, { id })
   // await canOrThrow(userId, OrgScopes.UPDATE_ORG, 'organization', id)
   const organization = await organizationService.patchOrganization(id, req.body)
   return { organization }
