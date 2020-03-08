@@ -11,12 +11,14 @@ import { IProjectService } from '@services/IProjectService'
 import { IEntityService } from '@services/IEntityService'
 import { IGroupService } from '@services/IGroupService'
 import { Group } from '@models/Group'
+import { IMembershipService } from '@services/IMembershipService'
 import { TYPES } from '../typings/inversify'
 import { container } from '../inversify.config'
 
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const entityService = container.get<IEntityService>(TYPES.EntityService)
 const groupService = container.get<IGroupService>(TYPES.GroupService)
+const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 // const flowService = new FlowService()
 
 // /**
@@ -90,7 +92,7 @@ const groupService = container.get<IGroupService>(TYPES.GroupService)
  */
 export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -125,7 +127,7 @@ export const create = async (req: FastifyRequest) => {
  */
 export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -163,7 +165,7 @@ export const update = async (req: FastifyRequest) => {
  */
 export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()

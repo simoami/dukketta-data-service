@@ -9,6 +9,7 @@ import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IFlowService } from '@services/IFlowService'
 import { IProjectService } from '@services/IProjectService'
+import { IMembershipService } from '@services/IMembershipService'
 import { IConfigMicroservice } from '../typings/config'
 import packageJson from '../../package.json'
 
@@ -18,6 +19,7 @@ import { TYPES } from '../typings/inversify'
 const reportingServiceConfig = config.get<IConfigMicroservice>('services.reportingService')
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const flowService = container.get<IFlowService>(TYPES.FlowService)
+const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 
 /**
  * Get amortization schedule
@@ -28,7 +30,7 @@ const flowService = container.get<IFlowService>(TYPES.FlowService)
  */
 export const getLoanAmortizationSchedule = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   // const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -62,7 +64,7 @@ export const getLoanAmortizationSchedule = async (req: FastifyRequest) => {
  */
 export const getBalanceSheet = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -124,7 +126,7 @@ export const getBalanceSheet = async (req: FastifyRequest) => {
  */
 export const getProfitLoss = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -187,7 +189,7 @@ export const getProfitLoss = async (req: FastifyRequest) => {
  */
 export const getCashFlow = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()

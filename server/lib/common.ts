@@ -9,9 +9,6 @@ import { FastifyRequest } from 'fastify'
 import { Errors } from '@lib/errors'
 import { Membership } from '@models/Membership'
 import { Organization } from '@models/Organization'
-import { IMembershipService } from '@services/IMembershipService'
-import { container } from '../inversify.config'
-import { TYPES } from '../typings/inversify'
 import { ApiKeyResponse } from './jwt'
 import { Token } from './enums'
 
@@ -23,14 +20,12 @@ export const getTenantFromRequest = (req: FastifyRequest): Organization => {
 
 // TODO this is actually fetching a tenant specific membership data.
 // doesn't work for global/unauth app routes. rename for clarity
-export const getMembershipFromRequest = async (req: FastifyRequest): Promise<Membership> => {
+export const getMembershipFromRequest = async (req: FastifyRequest, service): Promise<Membership> => {
   const id = req.accessToken && req.accessToken.id
   const tenant = getTenantFromRequest(req)
   if (!id || !tenant) return null
-  const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
-  const membership = await membershipService.getProfile(id, tenant.id)
+  const membership = await service.getProfile(id, tenant.id)
   return membership
-  return null
 }
 
 export const getIdentityFromRequest = (req: FastifyRequest): number => {

@@ -23,7 +23,7 @@ const membershipService = container.get<IMembershipService>(TYPES.MembershipServ
  */
 export const list = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -78,7 +78,7 @@ export const list = async (req: FastifyRequest) => {
  */
 export const reactivate = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   // ACCESS CHECK
   if (!membership || !membership.$hasAccess('users:manage')) {
@@ -110,7 +110,7 @@ export const reactivate = async (req: FastifyRequest) => {
  */
 export const deactivate = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   // ACCESS CHECK
   if (!membership || !membership.$hasAccess('users:manage')) {
@@ -205,7 +205,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
  */
 export const invite = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
 
   const { recipients, addToExistingProjects, addToFutureProjects, role }: InvitePayload = req.body
 
@@ -266,7 +266,7 @@ export const invite = async (req: FastifyRequest) => {
  */
 export const transferOwnership = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const { password } = req.body
   // ACCESS CHECK
   if (!membership || !membership.$hasAccess('users:manage')) {
@@ -326,7 +326,7 @@ export const joinMembership = async (req: FastifyRequest, rep: FastifyReply) => 
  */
 export const reinvite = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   // ACCESS CHECK
   if (!membership || !membership.$hasAccess('users:manage')) {
     throw Errors.FORBIDDEN()

@@ -8,10 +8,12 @@ import { Errors } from '@lib/errors'
 import { Project } from '@models/Project'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
+import { IMembershipService } from '@services/IMembershipService'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
+const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 /**
  * Lists projects
  * @async
@@ -22,7 +24,7 @@ const projectService = container.get<IProjectService>(TYPES.ProjectService)
 
 export const list = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) throw Errors.FORBIDDEN()
   const { include, search } = req.query
@@ -39,7 +41,7 @@ export const list = async (req: FastifyRequest) => {
  */
 export const get = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -74,7 +76,7 @@ export const get = async (req: FastifyRequest) => {
  */
 export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -131,7 +133,7 @@ export const create = async (req: FastifyRequest) => {
  */
 export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -182,7 +184,7 @@ export const update = async (req: FastifyRequest) => {
  */
 export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -213,7 +215,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
  */
 export const listProjectEntities = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -246,7 +248,7 @@ export const listProjectEntities = async (req: FastifyRequest) => {
  */
 export const changeVisibility = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -281,7 +283,7 @@ export const changeVisibility = async (req: FastifyRequest) => {
  */
 export const addMembers = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -316,7 +318,7 @@ export const addMembers = async (req: FastifyRequest) => {
  */
 export const removeMember = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()

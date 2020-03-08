@@ -11,12 +11,14 @@ import { IFlowService } from '@services/IFlowService'
 import { IProjectService } from '@services/IProjectService'
 import { IGroupService } from '@services/IGroupService'
 import { Flow } from '@models/Flow'
+import { IMembershipService } from '@services/IMembershipService'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const flowService = container.get<IFlowService>(TYPES.FlowService)
 const groupService = container.get<IGroupService>(TYPES.GroupService)
+const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 
 /**
  * Lists flows
@@ -67,7 +69,7 @@ const groupService = container.get<IGroupService>(TYPES.GroupService)
  */
 export const get = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -97,7 +99,7 @@ export const get = async (req: FastifyRequest) => {
  */
 export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -174,7 +176,7 @@ export const create = async (req: FastifyRequest) => {
  */
 export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -268,7 +270,7 @@ export const update = async (req: FastifyRequest) => {
  */
 export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
