@@ -34,7 +34,7 @@ export class Project extends BaseModel {
   ]
   public static softDeletes = true
   public static isVersioned = true
-  static hashedFields = ['templateId', 'organizationId']
+  static hashedFields: (keyof Project)[] = ['templateId', 'organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['name'],

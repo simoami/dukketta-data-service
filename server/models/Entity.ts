@@ -25,7 +25,7 @@ export class Entity extends BaseModel {
     { field: 'sortOrder', order: 'asc' },
     { field: 'createdAt', order: 'desc' },
   ]
-  static hashedFields = ['projectId', 'organizationId']
+  static hashedFields: (keyof Entity)[] = ['projectId', 'organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['projectId', 'name'],

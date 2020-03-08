@@ -10,7 +10,7 @@ export interface BackupCode {
 export class BackupCode extends BaseModel {
   public static isPublic = false
   public static tableName = 'backup_codes'
-  static hashedFields = ['userId']
+  static hashedFields: (keyof BackupCode)[] = ['userId']
 
   static get idColumn() {
     return 'code'

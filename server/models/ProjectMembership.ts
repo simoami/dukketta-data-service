@@ -16,7 +16,7 @@ export class ProjectMembership extends BaseModel {
   public static tableName = 'project_memberships'
   public static SORT_ORDER = [{ field: `project_memberships.createdAt`, order: 'desc' }]
   public static isPublic = false
-  static hashedFields = ['projectId', 'membershipId', 'roleId']
+  static hashedFields: (keyof ProjectMembership)[] = ['projectId', 'membershipId', 'roleId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['projectId', 'membershipId', 'roleId'],

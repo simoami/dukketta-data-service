@@ -14,7 +14,7 @@ export class Email extends BaseModel {
   public static isPublic = false
   public static searchFields = ['email']
   public static SORT_ORDER = [{ field: 'createdAt', order: 'asc' }]
-  static hashedFields = ['userId']
+  static hashedFields: (keyof Email)[] = ['userId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['email'],

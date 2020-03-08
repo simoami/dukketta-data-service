@@ -33,7 +33,7 @@ export class Organization extends BaseModel {
   // static SORT_ORDER = [{ field: 'sortOrder', order: 'asc' }, { field: 'createdAt', order: 'desc' }]
   public static virtualAttributes = ['baseUrl']
   public static hidden = ['apiKey']
-  static hashedFields = ['planId']
+  static hashedFields: (keyof Organization)[] = ['planId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['name', 'subdomain'],

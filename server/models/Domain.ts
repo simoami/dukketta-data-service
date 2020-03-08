@@ -12,7 +12,7 @@ export interface Domain {
 export class Domain extends BaseModel {
   public static tableName = 'domains'
   public static isPublic = false
-  static hashedFields = ['organizationId']
+  static hashedFields: (keyof Domain)[] = ['organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['domain', 'organizationId', 'isVerified'],
