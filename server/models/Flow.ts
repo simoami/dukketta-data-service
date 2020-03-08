@@ -80,7 +80,7 @@ export class Flow extends BaseModel {
     { field: 'sortOrder', order: 'asc' },
     { field: 'createdAt', order: 'desc' },
   ]
-  static hashedFields = ['groupId', 'organizationId']
+  static hashedFields: (keyof Flow)[] = ['groupId', 'organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['groupId', 'name', 'type', 'cashFlow', 'profitLoss', 'balanceSheet'],

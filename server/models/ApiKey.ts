@@ -15,7 +15,7 @@ export interface ApiKey {
 
 export class ApiKey extends BaseModel {
   public static tableName = 'api_keys'
-  static hashedFields = ['organizationId']
+  static hashedFields: (keyof ApiKey)[] = ['organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['organizationId'],

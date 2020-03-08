@@ -45,7 +45,7 @@ export class User extends BaseModel {
   public static hidden = ['password', 'twoFactorSecret']
   public static softDeletes = true
   public static virtualAttributes = ['nickname']
-  static hashedFields = ['primaryEmail']
+  static hashedFields: (keyof User)[] = ['primaryEmail']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['name', 'username'],

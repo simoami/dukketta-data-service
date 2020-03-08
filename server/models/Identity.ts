@@ -15,7 +15,7 @@ export class Identity extends BaseModel {
     { field: 'sortOrder', order: 'asc' },
     { field: 'createdAt', order: 'desc' },
   ]
-  static hashedFields = ['userId']
+  static hashedFields: (keyof Identity)[] = ['userId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['type', 'identityId', 'loginName'],

@@ -23,7 +23,7 @@ export class Group extends BaseModel {
     { field: 'sortOrder', order: 'asc' },
     { field: 'createdAt', order: 'desc' },
   ]
-  static hashedFields = ['groupId', 'organizationId']
+  static hashedFields: (keyof Group)[] = ['entityId', 'organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['entityId', 'name'],

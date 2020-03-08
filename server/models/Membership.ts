@@ -26,7 +26,7 @@ export class Membership extends BaseModel {
   public static softDeletes = true
   public static isPublic = false
   public static hidden = ['activationKey']
-  static hashedFields = ['userId', 'organizationId', 'roleId']
+  static hashedFields: (keyof Membership)[] = ['userId', 'organizationId', 'roleId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['organizationId'],
