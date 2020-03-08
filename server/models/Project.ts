@@ -7,7 +7,7 @@ import { Role } from './Role'
 import { Membership } from './Membership'
 
 export interface Project {
-  readonly id: string
+  readonly id: number
   name: string
   description?: string
   startPeriod?: Date
@@ -16,9 +16,8 @@ export interface Project {
   fiscalStartMonth?: number
   public: boolean
   isOwner?: boolean
-  templateId?: string
-  userId?: string
-  accountId: string
+  templateId?: number
+  organizationId: number
   sortOrder: number
   entities?: Entity[]
   projectMembership?: ProjectMembership
@@ -35,6 +34,7 @@ export class Project extends BaseModel {
   ]
   public static softDeletes = true
   public static isVersioned = true
+  static hashedFields = ['templateId', 'organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['name'],
@@ -63,7 +63,8 @@ export class Project extends BaseModel {
       public: {
         type: 'boolean',
       },
-      templateId: { type: ['string'] },
+      templateId: { type: 'integer' },
+      organizationId: { type: 'integer' },
       sortOrder: { type: 'integer', minimum: 0, default: 0 },
     },
   })
@@ -124,7 +125,6 @@ export class Project extends BaseModel {
   }
 
   public $formatJson(json) {
-    // Remember to call the super class's implementation.
     json = super.$formatJson(json)
 
     if (json.projectMemberships) {

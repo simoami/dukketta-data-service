@@ -45,13 +45,11 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     projects = projects.filter(project => project.$canAccess(membership, 'projects:view'))
     projects.forEach(p => {
       p.$buildMembers(membership)
-      // TODO run it outside of the loop to prevent running multiple times
-      // await project.$enrichAudit()
     })
     return projects
   }
 
-  public getProject = async (id: string, tenant: Organization, membership: Membership, includes: string[] = []): Promise<Project> => {
+  public getProject = async (id: number, tenant: Organization, membership: Membership, includes: string[] = []): Promise<Project> => {
     const project = await this.findById(id)
       .withTenant(tenant.id)
       .include(
@@ -75,7 +73,6 @@ export class ProjectService extends PersistenceService<Project> implements IProj
       }
     }
     project.$buildMembers(membership)
-    await project.$enrichAudit()
     return project
   }
 
@@ -130,7 +127,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     const { entities }: { entities: Entity[] } = templateData
     const { copyGroups = true, copyFlows = true, copyData = false } = options
     const appendAccountId = d => {
-      d.accountId = membership.accountId
+      d.organizationId = membership.organizationId
       return d
     }
     entities.forEach(e => {
@@ -166,7 +163,6 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   public async updateItem(project: Project, data: Partial<Project>, membership: Membership) {
     await this.patch(project, data, { userId: membership.userId })
     project.$buildMembers(membership)
-    await project.$enrichAudit()
   }
 
   public async getProjectGraph(id) {
@@ -191,7 +187,6 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     }
     await this.patch(project, { public: visible }, { userId: membership.userId })
     project.$buildMembers(membership)
-    await project.$enrichAudit()
   }
 
   public async addMembers(project: Project, membershipIds: string[], tenant: Organization, membership: Membership) {

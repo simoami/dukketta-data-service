@@ -3,9 +3,9 @@ import { BaseModel, mergeSchemas } from './BaseModel'
 
 export interface Identity {
   readonly id: number
-  userId?: string
+  userId?: number
   type: string
-  identityId: string
+  identityId: number
   loginName: string
 }
 
@@ -15,13 +15,14 @@ export class Identity extends BaseModel {
     { field: 'sortOrder', order: 'asc' },
     { field: 'createdAt', order: 'desc' },
   ]
+  static hashedFields = ['userId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['type', 'identityId', 'loginName'],
 
     properties: {
       id: { type: 'integer' },
-      userId: { type: 'string', maxLength: 36 },
+      userId: { type: 'integer' },
       type: { type: 'string', maxLength: 255 },
       identityId: { type: 'string', maxLength: 255 },
       loginName: { type: 'string', maxLength: 255 },

@@ -1,6 +1,7 @@
 import { Model, ModelOptions, QueryContext, raw, RawBuilder } from 'objection'
-import visibilityPlugin from 'objection-visibility'
-import uuidv4 from 'uuid/v4'
+import visibility from 'objection-visibility'
+
+import { generateHashId } from '@lib/common'
 import { EnhancedQueryBuilder } from './EnhancedQueryBuilder'
 
 export function mergeSchemas(...schemas) {
@@ -36,16 +37,14 @@ export function mergeSchemas(...schemas) {
 // models/BaseModel.js
 
 export interface BaseModel {
-  id?: string | number
+  id?: number | number
   createdAt?: Date
   updatedAt?: Date
-  createdBy?: string
-  updatedBy?: string
   deletedAt?: Date
   version?: RawBuilder
 }
 
-export class BaseModel extends visibilityPlugin(Model) {
+export class BaseModel extends visibility(Model) {
   // Centralize the models.
   static modelPaths = [__dirname]
   static isPublic = true
@@ -53,14 +52,20 @@ export class BaseModel extends visibilityPlugin(Model) {
   static softDeletes = false
   static searchFields: string[]
 
+  // This field indicates what property the hashid is written under.
+  // By default, it overwrites id, but if you're using Algolia, for example,
+  // it may be useful to set a custom id field as "ObjectID".
+  static hashIdField = 'id'
+  // These are all of the **non-id** fields that are hashed.
+  // Useful if you have FK references that points to an id that is hashed.
+  static hashedFields: string[] = []
+
   // Uses http://json-schema.org/latest/json-schema-validation.html
   public static jsonSchema = {
     type: 'object',
     required: [],
     properties: {
-      id: { type: 'string', minLength: 36, maxLength: 36 },
-      createdBy: { type: ['string', null] },
-      updatedBy: { type: ['string', null] },
+      id: { type: 'integer' },
       createdAt: { type: ['date', null] },
       updatedAt: { type: ['date', null] },
     },
@@ -72,29 +77,36 @@ export class BaseModel extends visibilityPlugin(Model) {
   // http://vincit.github.io/objection.js/#defaulteageralgorithm
   // static defaultEagerAlgorithm = Model.JoinEagerAlgorithm
 
+  public $formatJson(json) {
+    json = super.$formatJson(json)
+    const staticMembers = this.constructor as typeof BaseModel
+
+    if (staticMembers.hashIdField) {
+      json[staticMembers.hashIdField] = generateHashId(this.$id())
+    }
+
+    // hash the rest of the fields
+    staticMembers.hashedFields.forEach(field => {
+      json[field] = generateHashId(json[field])
+    })
+    return json
+  }
+
   public $is(model) {
     return model && model.constructor === this.constructor && model.id === this.id
   }
 
   /**
    * Ran before inserting into the database.
-   *   - sets the created_at to iso date and created_by to the user in context
-   *   - generates a uuid pk if model is public
+   *   - sets the created_at to iso date
    *
    * @param {object} context
    * @returns {*}
    */
   public async $beforeInsert(context: QueryContext): Promise<void> {
     await super.$beforeInsert(context)
-    const staticMembers = this.constructor as typeof BaseModel
-    if (staticMembers.isPublic && !this.id) {
-      this.id = uuidv4()
-    }
     if (!this.createdAt) {
       this.createdAt = new Date() // toISOFormat()
-    }
-    if (context.userId) {
-      this.createdBy = context.userId
     }
   }
 
@@ -102,7 +114,7 @@ export class BaseModel extends visibilityPlugin(Model) {
    * Ran before updating the database.
    *
    * It will:
-   *   - change the updated_at field to iso date and updated_by to the user in context
+   *   - change the updated_at field to iso date
    *   - increment the version if versioning is enabled for the model
    *
    * @param {ModelOptions} opt
@@ -116,10 +128,6 @@ export class BaseModel extends visibilityPlugin(Model) {
       this.version = raw('version + 1')
     }
     this.updatedAt = new Date() // toISOFormat()
-
-    if (context.userId) {
-      this.updatedBy = context.userId
-    }
   }
 
   /**
@@ -129,8 +137,6 @@ export class BaseModel extends visibilityPlugin(Model) {
   // $afterGet() {
   //   // delete this.createdAt
   //   // delete this.updatedAt
-  //   // delete this.createdBy
-  //   // delete this.updatedBy
   //   // delete this.deletedAt
   // }
 
@@ -141,21 +147,6 @@ export class BaseModel extends visibilityPlugin(Model) {
   // $afterUpdate() {
   //   // delete this.createdAt
   //   // delete this.updatedAt
-  //   // delete this.createdBy
-  //   // delete this.updatedBy
   //   // delete this.deletedAt
   // }
-
-  public async $enrichAudit(): Promise<void> {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { User } = require('./User')
-    const createdById = this.createdBy
-    const updatedById = this.updatedBy
-    if (createdById) {
-      this.createdBy = await User.query().findById(createdById as string)
-    }
-    if (updatedById) {
-      this.updatedBy = updatedById === createdById ? this.createdBy : await User.query().findById(updatedById as string)
-    }
-  }
 }

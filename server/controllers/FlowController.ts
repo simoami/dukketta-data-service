@@ -3,18 +3,22 @@
  * @module
  */
 
-import { getMembershipFromRequest, getTenantFromRequest } from '@lib/common'
+import Joi from 'joi'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, joiValidate } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IFlowService } from '@services/IFlowService'
 import { IProjectService } from '@services/IProjectService'
 import { IGroupService } from '@services/IGroupService'
+import { Flow } from '@models/Flow'
+import { IMembershipService } from '@services/IMembershipService'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const flowService = container.get<IFlowService>(TYPES.FlowService)
 const groupService = container.get<IGroupService>(TYPES.GroupService)
+const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 
 /**
  * Lists flows
@@ -65,13 +69,13 @@ const groupService = container.get<IGroupService>(TYPES.GroupService)
  */
 export const get = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
   const flow = await flowService
     .findById(id)
@@ -95,13 +99,56 @@ export const get = async (req: FastifyRequest) => {
  */
 export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
+
+  joiValidate<Flow>(
+    {
+      name: Joi.string().required(),
+      description: Joi.string().allow('', null),
+      type: Joi.string(),
+      cashFlow: Joi.string(),
+      profitLoss: Joi.string(),
+      profitLossSubcategory: Joi.string(),
+      balanceSheet: Joi.string(),
+      balanceSheetSubcategory: Joi.string(),
+      pricing: Joi.object().keys({
+        cash: Joi.array().items(Joi.number().required()),
+        recognition: Joi.array().items(Joi.number().required()),
+        invoice: Joi.array().items(Joi.number().required()),
+      }),
+      forecast: Joi.object().keys({
+        price: Joi.array().items(Joi.number().required()),
+        quantity: Joi.array().items(Joi.number().required()),
+      }),
+      seasonality: Joi.array().items(Joi.number().required()),
+      loanData: Joi.object().keys({
+        loanType: Joi.string(),
+        loanAmount: Joi.number(),
+        loanTerm: Joi.number(),
+        interestRate: Joi.number(),
+        paymentsPerYear: Joi.number(),
+        compoundFrequency: Joi.number(),
+        extraPayment: Joi.number(),
+        finalAmount: Joi.number(),
+        interestOnlyPeriod: Joi.number(),
+      }),
+      startOffset: Joi.number(),
+      disabled: Joi.boolean(),
+      source: Joi.string(),
+      sortOrder: Joi.number(),
+      groupId: Joi.string(),
+    },
+    req.body,
+  )
+
   // TODO validate model
-  const data = req.body
+  const data = req.body as Flow
+  data.groupId = parseInt(hashIdToId(data.groupId), 10)
+  data.organizationId = tenant.id
 
   const group = await groupService
     .findById(data.groupId)
@@ -116,10 +163,6 @@ export const create = async (req: FastifyRequest) => {
   // create a group means you can edit the project
   project.$requireAccess(membership, 'projects:edit')
 
-  Object.assign(data, {
-    accountId: tenant.id,
-  })
-
   const flow = await flowService.create(data)
   return { flow }
 }
@@ -133,28 +176,75 @@ export const create = async (req: FastifyRequest) => {
  */
 export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   // TODO support include
   const { include } = req.query
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
 
-  const data = req.body
-  delete data.groupId
-  delete data.accountId
-  delete data.project
-  delete data.entity
-  delete data.group
-  delete data.createdAt
-  delete data.updatedAt
-  delete data.createdBy
-  delete data.updatedBy
+  joiValidate<Flow>(
+    {
+      name: Joi.string()
+        .required()
+        .optional(),
+      description: Joi.string()
+        .allow('', null)
+        .optional(),
+      type: Joi.string().optional(),
+      cashFlow: Joi.string().optional(),
+      profitLoss: Joi.string().optional(),
+      profitLossSubcategory: Joi.string().optional(),
+      balanceSheet: Joi.string().optional(),
+      balanceSheetSubcategory: Joi.string().optional(),
+      pricing: Joi.object()
+        .keys({
+          cash: Joi.array().items(Joi.number().required()),
+          recognition: Joi.array().items(Joi.number().required()),
+          invoice: Joi.array().items(Joi.number().required()),
+        })
+        .optional(),
+      forecast: Joi.object()
+        .keys({
+          price: Joi.array()
+            .items(Joi.number().required())
+            .optional(),
+          quantity: Joi.array()
+            .items(Joi.number().required())
+            .optional(),
+        })
+        .optional(),
+      seasonality: Joi.array()
+        .items(Joi.number().required())
+        .optional(),
+      loanData: Joi.object()
+        .keys({
+          loanType: Joi.string(),
+          loanAmount: Joi.number(),
+          loanTerm: Joi.number(),
+          interestRate: Joi.number(),
+          paymentsPerYear: Joi.number(),
+          compoundFrequency: Joi.number(),
+          extraPayment: Joi.number(),
+          finalAmount: Joi.number(),
+          interestOnlyPeriod: Joi.number(),
+        })
+        .optional(),
+      startOffset: Joi.number().optional(),
+      disabled: Joi.boolean().optional(),
+      source: Joi.string().optional(),
+      sortOrder: Joi.number().optional(),
+      groupId: Joi.string().optional(),
+    },
+    req.body,
+  )
+
+  const data = omit(req.body as Flow, 'id', 'groupId', 'organizationId', 'group', 'createdAt', 'updatedAt')
 
   const flow = await flowService
     .findById(id)
@@ -180,14 +270,14 @@ export const update = async (req: FastifyRequest) => {
  */
 export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const flow = await flowService
     .findById(id)
     .withTenant(tenant.id)
@@ -218,7 +308,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
 //   }
 
 //   // path params are passed as strings
-//   const { id } = req.params
+//   const id = parseInt(hashIdToId(req.params.id), 10)
 //   const { include } = req.query
 //   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
 //   // includes.push('groups')

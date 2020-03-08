@@ -7,14 +7,15 @@ export interface ApiKey {
   description?: string
   jwtApiKey?: string
   scopes?: string
-  organizationId: string
+  organizationId: number
   ipRestrictions?: string
   referrerRestrictions?: string
   expiresAt?: Date
 }
 
 export class ApiKey extends BaseModel {
-  public static tableName = 'api-keys'
+  public static tableName = 'api_keys'
+  static hashedFields = ['organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['organizationId'],
@@ -24,7 +25,7 @@ export class ApiKey extends BaseModel {
       description: { type: 'string' },
       jwtApiKey: { type: 'string' },
       scopes: { type: 'string' },
-      organizationId: { type: 'string' },
+      organizationId: { type: 'integer' },
       ipRestrictions: { type: 'string' },
       referrerRestrictions: { type: 'string' },
       expiresAt: { type: 'date' },

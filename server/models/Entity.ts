@@ -5,12 +5,12 @@ import { User } from './User'
 // import { Project } from './Project'
 
 export interface Entity {
-  readonly id: string
+  readonly id: number
   name: string
   description?: string
-  projectId: string
-  userId: string
-  accountId: string
+  createDefaultGroup?: boolean
+  projectId: number
+  organizationId: number
   sortOrder: number
   groups?: Group[]
   project?: Project
@@ -25,12 +25,14 @@ export class Entity extends BaseModel {
     { field: 'sortOrder', order: 'asc' },
     { field: 'createdAt', order: 'desc' },
   ]
+  static hashedFields = ['projectId', 'organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['projectId', 'name'],
 
     properties: {
-      projectId: { type: 'string', minLength: 36, maxLength: 36 },
+      projectId: { type: 'integer' },
+      organizationId: { type: 'integer' },
       name: { type: 'string', minLength: 1, maxLength: 255 },
       description: { type: ['string', null], maxLength: 1024 },
       sortOrder: { type: 'integer', minimum: 0, default: 0 },
@@ -52,14 +54,6 @@ export class Entity extends BaseModel {
       join: {
         from: 'entities.projectId',
         to: 'projects.id',
-      },
-    },
-    user: {
-      relation: BaseModel.BelongsToOneRelation,
-      modelClass: 'User',
-      join: {
-        from: 'entities.userId',
-        to: 'users.id',
       },
     },
   }

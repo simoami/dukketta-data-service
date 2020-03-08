@@ -21,7 +21,7 @@ export interface IMailService {
   /**
    * Send an email verification link
    */
-  sendEmailVerification: (id: string, email: string, user: any) => any
+  sendEmailVerification: (id: number, email: string, user: any) => any
   /**
    * Send a reset password email
    */

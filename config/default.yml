@@ -10,7 +10,7 @@ verifyTokenUrl: /auth/token
 allowDisposableEmails: false
 service2FA: Dukketta
 hashIds: dukketta
-hashIdPrefix: ffe3618- # ref: https://developers.google.com/safe-browsing/v4/urls-hashing 
+hashIdPrefix: ffe3- # ref: https://developers.google.com/safe-browsing/v4/urls-hashing 
 services:
   auth:
     jwtIssuer: dukketta

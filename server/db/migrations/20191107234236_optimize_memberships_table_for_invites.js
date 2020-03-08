@@ -1,18 +1,19 @@
-import { initBasicModelTable, initAuditModelTable } from '../lib/helpers'
+import { initBasicModelTable, initAuditModelTable, removeForeign } from '../lib/helpers'
 import TABLES from '../lib/tables'
 
-exports.up = async function (knex) {
+exports.up = async function(knex) {
+  await removeForeign(knex, TABLES.MEMBERSHIPS, 'userId')
+  await removeForeign(knex, TABLES.MEMBERSHIPS, 'roleId')
+  await removeForeign(knex, TABLES.MEMBERSHIPS, 'accountId')
+
   await knex.schema.alterTable(TABLES.MEMBERSHIPS, table => {
     table.dropColumn('activationKey')
     table.dropColumn('accountEmail')
     table.dropColumn('accountPhone')
-    table.dropForeign('account_id')
-    table.dropForeign('user_id')
-    table.dropForeign('role_id')
     table
       .uuid('accountId')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
       .onDelete('CASCADE')
       .alter()
     table
@@ -33,7 +34,7 @@ exports.up = async function (knex) {
       .notNullable()
       .defaultsTo(false)
   })
-  await knex.schema.alterTable(TABLES.ORGANIZATIONS, table => {
+  await knex.schema.alterTable(TABLES.ACCOUNTS, table => {
     table.dropUnique('name')
     table.string('ipRestrictions')
     table
@@ -58,7 +59,7 @@ exports.up = async function (knex) {
     table
       .uuid('organizationId')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
       .onDelete('CASCADE')
       .index()
     table.string('ipRestrictions')
@@ -80,7 +81,7 @@ exports.up = async function (knex) {
     table
       .uuid('organizationId')
       .references('id')
-      .inTable(TABLES.ORGANIZATIONS)
+      .inTable(TABLES.ACCOUNTS)
       .onDelete('CASCADE')
       .index()
     table.string('domain', 255).notNullable()
@@ -120,7 +121,7 @@ exports.up = async function (knex) {
     .join(TABLES.IDENTITIES, `${TABLES.IDENTITIES}.userId`, '=', `${TABLES.USERS}.id`)
     .select(`${TABLES.USERS}.id`, 'firstName', 'lastName', 'username', 'password', 'email', 'emailVerified', 'lastLogin')
 
-  const organizations = await knex(TABLES.ORGANIZATIONS).select(`id`, 'subdomain')
+  const organizations = await knex(TABLES.ACCOUNTS).select(`id`, 'subdomain')
 
   await knex.transaction(async trx => {
     // set accepted to true for all existing users
@@ -226,7 +227,7 @@ exports.up = async function (knex) {
   })
 }
 
-exports.down = async function (knex) {
+exports.down = async function(knex) {
   await knex.schema.alterTable(TABLES.MEMBERSHIPS, table => {
     table.string('activationKey') // defaults back to 255
     table.string('accountEmail')
@@ -234,7 +235,7 @@ exports.down = async function (knex) {
     table.dropColumn('accepted')
   })
 
-  await knex.schema.alterTable(TABLES.ORGANIZATIONS, table => {
+  await knex.schema.alterTable(TABLES.ACCOUNTS, table => {
     table.unique('name')
     table.dropColumn('ipRestrictions')
     table.dropColumn('forceTwoFactor')
@@ -260,7 +261,7 @@ exports.down = async function (knex) {
 
     // Move email records back to old tables
     const users = await knex(TABLES.USERS)
-      .join(TABLES.EMAILS, function () {
+      .join(TABLES.EMAILS, function() {
         this.on(`${TABLES.EMAILS}.userId`, '=', `${TABLES.USERS}.id`).on(`${TABLES.EMAILS}.id`, '=', `${TABLES.USERS}.primaryEmail`)
       })
       .select(`${TABLES.USERS}.id`, 'name', 'username', 'password', 'email', 'isVerified')

@@ -19,24 +19,24 @@ export interface InvitePayload {
 }
 
 export interface IMembershipService extends IPersistenceService<Membership> {
-  getMembershipsForOrganization(id: string, query: QueryParams, includes: any): Promise<Membership[]>
-  getMembershipForUserOrganization(userId: string, organizationId: string): Promise<Membership>
-  getProfile: (id: string, accountId: string) => Promise<Membership>
+  getMembershipsForOrganization(id: number, query: QueryParams, includes: any): Promise<Membership[]>
+  getMembershipForUserOrganization(userId: number, organizationId: number): Promise<Membership>
+  getProfile: (id: number, organizationId: number) => Promise<Membership>
   createMembership: (data: Partial<Membership>, role: MembershipRole | Role) => Promise<Membership>
-  deleteMembership: (membershipId: number, tokenUserId: string) => Promise<void>
+  deleteMembership: (membershipId: number, tokenUserId: number) => Promise<void>
   /**
    * Load memberships where user is an owner
    */
   getMembershipsAsOwner: (id: any) => Promise<Membership[]>
   inviteMembersToOrganization: (
-    userId: string | ApiKeyResponse,
+    userId: number | ApiKeyResponse,
     recipients: {},
     role: string,
     organization: string | Organization,
     addToExistingProjects: boolean,
     addToFutureProjects: boolean,
   ) => Promise<string[]>
-  resendInvite: (user: string | User, membershipId: number) => Promise<void>
-  transferOwnership: (sourceMembershipId: number, targetMembershipId: number, password: string, organizationId: string) => Promise<void>
-  joinMembership: (membershipId: number, tokenUserId: string) => Promise<void>
+  resendInvite: (user: number | User, membershipId: number) => Promise<void>
+  transferOwnership: (sourceMembershipId: number, targetMembershipId: number, password: string, organizationId: number) => Promise<void>
+  joinMembership: (membershipId: number, tokenUserId: number) => Promise<void>
 }

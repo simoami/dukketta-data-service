@@ -3,15 +3,17 @@
  * @module
  */
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, joiValidate, omit } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, joiValidate, omit, hashIdToId } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { Project } from '@models/Project'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
+import { IMembershipService } from '@services/IMembershipService'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
+const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 /**
  * Lists projects
  * @async
@@ -22,7 +24,7 @@ const projectService = container.get<IProjectService>(TYPES.ProjectService)
 
 export const list = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) throw Errors.FORBIDDEN()
   const { include, search } = req.query
@@ -39,19 +41,19 @@ export const list = async (req: FastifyRequest) => {
  */
 export const get = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   joiValidate(
     {
-      id: Joi.string().required(),
+      id: Joi.number().required(),
     },
     { id },
   )
@@ -74,7 +76,7 @@ export const get = async (req: FastifyRequest) => {
  */
 export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -84,10 +86,6 @@ export const create = async (req: FastifyRequest) => {
     throw Errors.FORBIDDEN()
   }
   const options: string = req.query.options || ''
-  const data: Partial<Project> = {
-    ...(req.body as Project),
-    accountId: tenant.id,
-  }
 
   joiValidate<Partial<Project>>(
     {
@@ -107,11 +105,15 @@ export const create = async (req: FastifyRequest) => {
         .valid('usd', 'eur')
         .required(),
       public: Joi.boolean().required(),
-      accountId: Joi.string().required(),
       templateId: Joi.string().allow('', null),
     },
-    data,
+    req.body,
   )
+
+  const data: Partial<Project> = {
+    ...(req.body as Project),
+    organizationId: tenant.id,
+  }
 
   const templateOptions = {
     copyGroups: options.includes('groups'),
@@ -131,21 +133,21 @@ export const create = async (req: FastifyRequest) => {
  */
 export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
 
-  const data = omit(req.body as Project, 'templateId', 'public')
+  const data = omit(req.body as Project, 'id', 'templateId', 'public')
 
   joiValidate<Partial<Project>>(
     {
-      id: Joi.string().required(),
+      id: Joi.number().required(),
       name: Joi.string().required(),
       description: Joi.string().allow('', null),
       startPeriod: Joi.string().required(),
@@ -182,17 +184,17 @@ export const update = async (req: FastifyRequest) => {
  */
 export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   joiValidate(
     {
-      id: Joi.string().required(),
+      id: Joi.number().required(),
     },
     { id },
   )
@@ -213,19 +215,19 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
  */
 export const listProjectEntities = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
 
   joiValidate(
     {
-      id: Joi.string().required(),
+      id: Joi.number().required(),
     },
     { id },
   )
@@ -246,20 +248,20 @@ export const listProjectEntities = async (req: FastifyRequest) => {
  */
 export const changeVisibility = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
   const { visible } = req.body
 
   joiValidate(
     {
-      id: Joi.string().required(),
+      id: Joi.number().required(),
       visible: Joi.boolean().required(),
     },
     { id, visible },
@@ -281,18 +283,18 @@ export const changeVisibility = async (req: FastifyRequest) => {
  */
 export const addMembers = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const { members: membershipIds } = req.body
 
   joiValidate(
     {
-      id: Joi.string().required(),
+      id: Joi.number().required(),
       membershipIds: Joi.array()
         .items(Joi.number().required())
         .min(1),
@@ -316,18 +318,19 @@ export const addMembers = async (req: FastifyRequest) => {
  */
 export const removeMember = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id, membershipId } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const membershipId = parseInt(hashIdToId(req.params.membershipId), 10)
 
   joiValidate(
     {
-      id: Joi.string().required(),
+      id: Joi.number().required(),
       membershipId: Joi.number().required(),
     },
     { id, membershipId },

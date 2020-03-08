@@ -5,16 +5,14 @@ import Hashids from 'hashids/cjs'
 import { isMatch } from 'matcher'
 import config from 'config'
 import crypto from 'crypto'
+import { FastifyRequest } from 'fastify'
 import { Errors } from '@lib/errors'
 import { Membership } from '@models/Membership'
 import { Organization } from '@models/Organization'
-import { IMembershipService } from '@services/IMembershipService'
-import { container } from '../inversify.config'
-import { TYPES } from '../typings/inversify'
 import { ApiKeyResponse } from './jwt'
 import { Token } from './enums'
 
-const hashIds = new Hashids(config.get<string>('hashIds'), 10, 'abcdefghijklmnopqrstuvwxyz1234567890')
+const hashIds = new Hashids(config.get<string>('hashIds'), 6, 'abcdefghijklmnopqrstuvwxyz1234567890')
 
 export const getTenantFromRequest = (req: FastifyRequest): Organization => {
   return req.tenant
@@ -22,29 +20,27 @@ export const getTenantFromRequest = (req: FastifyRequest): Organization => {
 
 // TODO this is actually fetching a tenant specific membership data.
 // doesn't work for global/unauth app routes. rename for clarity
-export const getMembershipFromRequest = async (req: FastifyRequest): Promise<Membership> => {
+export const getMembershipFromRequest = async (req: FastifyRequest, service): Promise<Membership> => {
   const id = req.accessToken && req.accessToken.id
   const tenant = getTenantFromRequest(req)
   if (!id || !tenant) return null
-  const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
-  const membership = await membershipService.getProfile(id, tenant.id)
+  const membership = await service.getProfile(id, tenant.id)
   return membership
-  return null
 }
 
-export const getIdentityFromRequest = (req: FastifyRequest): string => {
+export const getIdentityFromRequest = (req: FastifyRequest): number => {
   const { accessToken } = req
   if (!accessToken) return undefined
-  return accessToken.id as string
+  return accessToken.id
 }
 
-export const getTokenOrKey = (req: FastifyRequest): string | ApiKeyResponse => {
+export const getTokenOrKey = (req: FastifyRequest): number | ApiKeyResponse => {
   const { accessToken } = req
   if (!accessToken) return undefined
   if ('sub' in accessToken && accessToken.sub == Token.API_KEY) {
     return accessToken as ApiKeyResponse
   }
-  return accessToken.id as string
+  return accessToken.id
 }
 
 export function copy(obj: object, include = [], exclude = []) {
@@ -66,7 +62,7 @@ export function copy(obj: object, include = [], exclude = []) {
  * @param {*} data The data to validate
  *
  *    joiValidate(
- *      { id: [Joi.string().required(), Joi.string().required()] },
+ *      { id: Joi.string().required() },
  *      { id }
  *    );
  */
@@ -118,16 +114,16 @@ export function omit<T extends Record<string, any>, K extends keyof T>(obj: T, .
  * Encode a plain string id to a hashid
  * @param id The plain id to encode
  */
-export const generateHashId = (id: string) => `${config.get<string>('hashIdPrefix')}${hashIds.encode(id)}`
+export const generateHashId = (id: number) => (id && !isNaN(id) ? `${config.get<string>('hashIdPrefix')}${hashIds.encode(id)}` : '')
 
 /**
  * Decode a hashid back to a plain string id
  * @param id the hash id to decode
  */
-export const hashIdToId = (id: string | number): string => {
+export const hashIdToId = (id: number | string): string => {
   if (typeof id === 'number') return id.toString()
   const hashIdPrefix = config.get<string>('hashIdPrefix')
-  if (id.startsWith(hashIdPrefix)) {
+  if (!hashIdPrefix || id.startsWith(hashIdPrefix)) {
     const numberId = parseInt(hashIds.decode(id.replace(hashIdPrefix, '')).join(''))
     if (isNaN(numberId)) {
       const newId = parseInt(id)
@@ -198,3 +194,13 @@ export const md5 = (s: string): string =>
     .createHash('md5')
     .update(s)
     .digest('hex')
+
+/**
+ * Convert camel case to underscore
+ */
+export function camelToUnderscore(key) {
+  return key
+    .replace(/([A-Z])/g, '_$1')
+    .replace('-', '_')
+    .toLowerCase()
+}

@@ -49,7 +49,6 @@ export const getUser = async (req: FastifyRequest) => {
 export const updateUser = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const userId = getIdentityFromRequest(req)
-  const id = await userService.getIdFromUsername(req.params.id, userId)
 
   joiValidate<Partial<User>>(
     {
@@ -59,7 +58,7 @@ export const updateUser = async (req: FastifyRequest) => {
       username: Joi.string()
         .regex(/^[a-z0-9\-]+$/i)
         .optional(),
-      primaryEmail: Joi.number().optional(),
+      primaryEmail: Joi.string().optional(),
       language: Joi.string()
         .allow(null)
         .optional(),
@@ -80,7 +79,8 @@ export const updateUser = async (req: FastifyRequest) => {
     req.body,
   )
 
-  joiValidate({ id: [Joi.string().required(), Joi.string().required()] }, { id })
+  const id = await userService.getIdFromUsername(req.params.id, userId)
+  joiValidate({ id: Joi.number().required() }, { id })
 
   // await canOrThrow(tokenUserId, UserScopes.UPDATE_USER, 'user', updateUserId)
 
@@ -88,6 +88,9 @@ export const updateUser = async (req: FastifyRequest) => {
   if (!user) {
     throw Errors.RESOURCE_NOT_FOUND('user not found')
   }
+  const data = req.body as User
+  data.primaryEmail = parseInt(hashIdToId(data.primaryEmail), 10)
+
   await userService.updateUser(id, req.body)
   return { success: true }
 }
@@ -107,8 +110,9 @@ export const changePassword = async (req: FastifyRequest) => {
     {
       oldPassword: Joi.string().required(),
       newPassword: Joi.string().required(),
+      id: Joi.number().required(),
     },
-    { oldPassword, newPassword },
+    { oldPassword, newPassword, id },
   )
   // await canOrThrow(tokenUserId, UserScopes.CHANGE_PASSWORD, "user", updateUserId)
   await userService.changePassword(id, oldPassword, newPassword)
@@ -121,7 +125,7 @@ export const getEmails = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const userId = getIdentityFromRequest(req)
   const id = await userService.getIdFromUsername(req.params.id, userId)
-  joiValidate({ id: Joi.string().required() }, { id })
+  joiValidate({ id: Joi.number().required() }, { id })
   // await canOrThrow(userId, UserScopes.READ_USER_EMAILS, 'user', userId)
   const emails = await emailService.findAll().where('userId', userId)
   await emailService.addIsPrimaryToEmails(emails)
@@ -132,12 +136,12 @@ export const getEmail = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const userId = getIdentityFromRequest(req)
   const id = await userService.getIdFromUsername(req.params.id, userId)
-  const emailId = hashIdToId(req.params.emailId)
+  const emailId = parseInt(hashIdToId(req.params.emailId), 10)
 
   joiValidate(
     {
-      id: Joi.string().required(),
-      emailId: Joi.string().required(),
+      id: Joi.number().required(),
+      emailId: Joi.number().required(),
     },
     { id, emailId },
   )
@@ -155,11 +159,11 @@ export const resendEmailVerification = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const userId = getIdentityFromRequest(req)
   const id = await userService.getIdFromUsername(req.params.id, userId)
-  const emailId = hashIdToId(req.params.emailId)
+  const emailId = parseInt(hashIdToId(req.params.emailId), 10)
   joiValidate(
     {
-      id: Joi.string().required(),
-      emailId: Joi.string().required(),
+      id: Joi.number().required(),
+      emailId: Joi.number().required(),
     },
     { id, emailId },
   )
@@ -175,7 +179,7 @@ export const addEmail = async (req: FastifyRequest) => {
   const id = await userService.getIdFromUsername(req.params.id, userId)
   joiValidate(
     {
-      id: [Joi.string().required(), Joi.string().required()],
+      id: Joi.number().required(),
       email: Joi.string()
         .email()
         .required(),
@@ -192,11 +196,11 @@ export const deleteEmail = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const userId = getIdentityFromRequest(req)
   const id = await userService.getIdFromUsername(req.params.id, userId)
-  const emailId = hashIdToId(req.params.emailId)
+  const emailId = parseInt(hashIdToId(req.params.emailId), 10)
   joiValidate(
     {
-      id: Joi.string().required(),
-      emailId: Joi.string().required(),
+      id: Joi.number().required(),
+      emailId: Joi.number().required(),
     },
     { id, emailId },
   )
@@ -207,10 +211,11 @@ export const deleteEmail = async (req: FastifyRequest) => {
   const verifiedEmails = await emailService.getUserVerifiedEmails(userId)
   if (verifiedEmails.length === 1 && email.isVerified) throw Errors.FORBIDDEN('cannot delete email')
   const currentPrimaryEmailId = (await emailService.getUserPrimaryEmailObject(userId)).id
-  if (currentPrimaryEmailId == emailId) {
+  if (currentPrimaryEmailId === emailId) {
     const nextVerifiedEmail = verifiedEmails.filter(emailObject => emailObject.id != emailId)[0]
     const user = await userService.findById(userId)
-    await userService.patch(user, { primaryEmail: nextVerifiedEmail })
+    // TODO update the user avatar since the primary email is changing
+    await userService.patch(user, { primaryEmail: nextVerifiedEmail.id })
   }
   await emailService.delete(emailId)
   return { success: true }
@@ -220,7 +225,7 @@ export const getEnable2FA = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const userId = getIdentityFromRequest(req)
   const id = await userService.getIdFromUsername(req.params.id, userId)
-  joiValidate({ id: [Joi.string().required(), Joi.string().required()] }, { id })
+  joiValidate({ id: Joi.number().required() }, { id })
   // await canOrThrow(tokenUserId, UserScopes.ENABLE_USER_2FA, 'user', userId)
   return await userService.enable2FA(id)
 }
@@ -232,7 +237,7 @@ export const verify2FA = async (req: FastifyRequest) => {
   const code = req.body.code
   joiValidate(
     {
-      id: [Joi.string().required(), Joi.string().required()],
+      id: Joi.number().required(),
       code: Joi.number()
         .min(5)
         .required(),
@@ -248,7 +253,7 @@ export const delete2FA = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const userId = getIdentityFromRequest(req)
   const id = await userService.getIdFromUsername(req.params.id, userId)
-  joiValidate({ id: [Joi.string().required(), Joi.string().required()] }, { id })
+  joiValidate({ id: Joi.number().required() }, { id })
   // await canOrThrow(tokenUserId, UserScopes.DISABLE_USER_2FA, 'user', userId)
   await userService.disable2FA(id)
   return {}
@@ -259,7 +264,7 @@ export const getBackupCodes = async (req: FastifyRequest, rep: FastifyReply) => 
   const userId = getIdentityFromRequest(req)
   const { filename } = req.query
   const id = await userService.getIdFromUsername(req.params.id, userId)
-  joiValidate({ id: [Joi.string().required(), Joi.string().required()] }, { id })
+  joiValidate({ id: Joi.number().required() }, { id })
   // await canOrThrow(tokenUserId, UserScopes.READ_USER_BACKUP_CODES, 'user', userId)
   const codes = await userService.getBackupCodes(id)
   if (filename) {
@@ -276,7 +281,7 @@ export const getRegenerateBackupCodes = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const userId = getIdentityFromRequest(req)
   const id = await userService.getIdFromUsername(req.params.id, userId)
-  joiValidate({ id: [Joi.string().required(), Joi.string().required()] }, { id })
+  joiValidate({ id: Joi.number().required() }, { id })
   // await canOrThrow(tokenUserId, UserScopes.REGENERATE_USER_BACKUP_CODES, 'user', userId)
   const codes = await userService.regenerateBackupCodes(id)
   return { codes }

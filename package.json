@@ -37,7 +37,7 @@
   },
   "dependencies": {
     "@casl/ability": "^3.4.0",
-    "@hapi/boom": "^7.4.2",
+    "@hapi/boom": "^7.4.3",
     "@sendgrid/mail": "^6.4.0",
     "@sentry/node": "5.10.2",
     "accesscontrol": "^2.2.1",
@@ -65,6 +65,7 @@
     "matcher": "^2.1.0",
     "moment": "^2.24.0",
     "objection": "^2.1.2",
+    "objection-hashid": "^1.4.0",
     "objection-visibility": "^0.4.0",
     "otplib": "^12.0.1",
     "pg": "^7.11.0",

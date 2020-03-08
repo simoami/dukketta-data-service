@@ -35,7 +35,7 @@ exports.up = function (knex) {
       table.timestamp('lockoutSince', { useTz: false })
       table.integer('accessFailedCount').defaultsTo(0)
       table
-        .uuid('userId')
+        .uuid('user_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.USERS)
@@ -57,7 +57,7 @@ exports.up = function (knex) {
       table.string('templateId')
       table.dateTime('deletedAt')
       table
-        .uuid('userId')
+        .uuid('user_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.USERS)
@@ -67,7 +67,7 @@ exports.up = function (knex) {
     .createTable(TABLES.ENTITIES, table => {
       initPublicModelTable(table, knex)
       table
-        .uuid('projectId')
+        .uuid('project_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.PROJECTS)
@@ -76,7 +76,7 @@ exports.up = function (knex) {
       table.string('name').notNullable()
       table.string('description')
       table
-        .uuid('userId')
+        .uuid('user_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.USERS)
@@ -86,14 +86,14 @@ exports.up = function (knex) {
     .createTable(TABLES.GROUPS, table => {
       initPublicModelTable(table, knex)
       table
-        .uuid('projectId')
+        .uuid('project_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.PROJECTS)
         .onDelete('CASCADE')
         .index()
       table
-        .uuid('entityId')
+        .uuid('entity_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.ENTITIES)
@@ -102,7 +102,7 @@ exports.up = function (knex) {
       table.string('name').notNullable()
       table.string('description')
       table
-        .uuid('userId')
+        .uuid('user_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.USERS)
@@ -112,21 +112,21 @@ exports.up = function (knex) {
     .createTable(TABLES.FLOWS, table => {
       initPublicModelTable(table, knex)
       table
-        .uuid('projectId')
+        .uuid('project_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.PROJECTS)
         .onDelete('CASCADE')
         .index()
       table
-        .uuid('entityId')
+        .uuid('entity_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.ENTITIES)
         .onDelete('CASCADE')
         .index()
       table
-        .uuid('groupId')
+        .uuid('group_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.GROUPS)
@@ -187,7 +187,7 @@ exports.up = function (knex) {
       table.json('loanData')
       table.string('source')
       table
-        .uuid('userId')
+        .uuid('user_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.USERS)
@@ -203,7 +203,7 @@ exports.up = function (knex) {
       table.boolean('public').defaultTo(false)
       table.text('data')
       table
-        .uuid('userId')
+        .uuid('user_id')
         .notNullable()
         .references('id')
         .inTable(TABLES.USERS)

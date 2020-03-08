@@ -5,11 +5,11 @@ export interface IDomainService extends IPersistenceService<Domain> {
   /**
    * Get a list of domains for an organization
    */
-  getOrganizationDomains: (organizationId: string) => Promise<Domain[]>
+  getOrganizationDomains: (organizationId: number) => Promise<Domain[]>
   /**
    * Get a domain
    */
-  getDomain: (organizationId: string, domainId: string) => Promise<Domain>
+  getDomain: (organizationId: number, domainId: number) => Promise<Domain>
   /**
    * Get a domain by name
    */

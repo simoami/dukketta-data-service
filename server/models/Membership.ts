@@ -6,8 +6,8 @@ import { Organization } from './Organization'
 
 export interface Membership {
   readonly id: number
-  accountId: string
-  userId?: string
+  organizationId: number
+  userId?: number
   roleId: number
   accountEmail?: string
   accountPhone?: string
@@ -26,14 +26,15 @@ export class Membership extends BaseModel {
   public static softDeletes = true
   public static isPublic = false
   public static hidden = ['activationKey']
+  static hashedFields = ['userId', 'organizationId', 'roleId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
-    required: ['accountId'],
+    required: ['organizationId'],
 
     properties: {
       id: { type: 'integer' },
-      accountId: { type: 'string', maxLength: 36 },
-      userId: { type: 'string', maxLength: 36 },
+      organizationId: { type: 'integer' },
+      userId: { type: 'integer' },
       roleId: { type: 'integer', maxLength: 36 },
       // accountEmail: { type: 'string', maxLength: 255 },
       // accountPhone: { type: 'string', maxLength: 255 },
@@ -76,8 +77,8 @@ export class Membership extends BaseModel {
       relation: BaseModel.HasOneRelation,
       modelClass: 'Organization',
       join: {
-        from: 'memberships.accountId',
-        to: 'accounts.id',
+        from: 'memberships.organizationId',
+        to: 'organizations.id',
       },
     },
   }

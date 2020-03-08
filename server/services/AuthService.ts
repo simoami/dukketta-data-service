@@ -44,7 +44,7 @@ export class AuthService implements IAuthService {
   public register = async (
     user: User,
     email?: string,
-    organizationId?: string,
+    organizationId?: number,
     role?: MembershipRole | Role,
     emailVerified?: boolean,
     addToFutureProjects?: boolean,
@@ -80,7 +80,7 @@ export class AuthService implements IAuthService {
       await this.membershipService.createMembership(
         {
           userId,
-          accountId: organizationId,
+          organizationId: organizationId,
           grantRoleOnNewProjects: !!addToFutureProjects,
         },
         role || MembershipRole.MEMBER,
@@ -98,7 +98,7 @@ export class AuthService implements IAuthService {
           await this.membershipService.createMembership(
             {
               userId,
-              accountId: domainDetails.organizationId,
+              organizationId: domainDetails.organizationId,
             },
             MembershipRole.MEMBER,
           )
@@ -218,8 +218,11 @@ export class AuthService implements IAuthService {
   public verifyEmail = async (token: string, log) => {
     try {
       // make sure we got a valid token before updating record
-      const emailId: string = (await decodeToken(token, Token.EMAIL_VERIFY)).id
+      const emailId: number = (await decodeToken(token, Token.EMAIL_VERIFY)).id
       const email = await this.emailService.findById(emailId)
+      if (!email) {
+        throw Errors.RESOURCE_NOT_FOUND('email-not-found')
+      }
       if (email.isVerified) {
         throw Errors.RESOURCE_STATE(`verify-email-already-verified`)
       }
@@ -264,7 +267,7 @@ export class AuthService implements IAuthService {
     await this.userService.setPassword(userId, password)
   }
 
-  sendNewPassword = async (userId: string, email: string) => {
+  sendNewPassword = async (userId: number, email: string) => {
     const user = await this.userService.findById(userId)
     if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
     const userEmails = await this.emailService.getUserEmails(userId)

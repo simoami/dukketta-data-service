@@ -77,7 +77,7 @@ export class MailService implements IMailService {
    * @param email  The user email address
    * @param user  The user record
    */
-  public sendEmailVerification = async (id: string, email: string, user: User) => {
+  public sendEmailVerification = async (id: number, email: string, user: User) => {
     const token = await emailVerificationToken(id)
     const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')

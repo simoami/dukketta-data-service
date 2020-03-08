@@ -100,7 +100,7 @@ exports.seed = async knex => {
   await knex(TABLES.PERMISSIONS).insert({
     id: 10,
     name: 'Manage Account',
-    slug: 'accounts:subscription:manage',
+    slug: 'organizations:subscription:manage',
   })
   await knex(TABLES.PERMISSIONS).insert({
     id: 100,

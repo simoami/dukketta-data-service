@@ -56,27 +56,22 @@ async function build(opts: any = {}) {
       const validation = error.validation[0]
       error = boom.preconditionFailed('Parameter `' + validation.dataPath.substr(1) + '` ' + validation.message) as any
     } else if (!error.isBoom) {
-      error = boom.internal(error.message, error)
+      error = boom.boomify(error)
     }
+
+    const { statusCode, payload, headers } = error.output
 
     rep
-      .code(error.output.statusCode)
+      .code(statusCode)
       .type('application/json')
-      .headers(error.output.headers)
-
-    const { statusCode } = error.output
-
-    const payload = {
-      ...error.data,
-      error: error.message,
-    }
+      .headers(headers)
 
     if (statusCode >= 400 && statusCode < 500) {
       req.log.info(error)
     } else {
       req.log.error(error)
     }
-    return commonWrapper(req, rep, payload)
+    return commonWrapper(req, rep, { ...error.data, ...payload })
   })
   server.server.setTimeout(config.get<number>('serverTimeout'))
 

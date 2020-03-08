@@ -14,7 +14,7 @@ exports.seed = async function (knex) {
   await knex(TABLES.ROLE_TO_PERMISSIONS).del()
   await knex(TABLES.PERMISSIONS).del()
   await knex(TABLES.ROLES).del()
-  await knex(TABLES.ORGANIZATIONS).del()
+  await knex(TABLES.ACCOUNTS).del()
   await knex(TABLES.PLANS).del()
   await knex(TABLES.PROJECT_MEMBERSHIPS).del()
   await knex(TABLES.GUEST_ACCESS_LOG).del()

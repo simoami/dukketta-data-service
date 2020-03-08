@@ -21,6 +21,7 @@ const knexConfig = {
     user: user,
   },
   debug,
+  asyncStackTrace: debug,
   migrations: {
     directory: normalize(join(__dirname, '/migrations')),
     tableName: 'migrations',

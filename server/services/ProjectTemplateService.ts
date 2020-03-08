@@ -22,7 +22,7 @@ export class ProjectTemplateService extends PersistenceService<ProjectTemplate> 
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const projectTemplate = this.findById(id)
 
   //   if (!projectTemplate) return rep.notFound('Project Template not found')
@@ -37,11 +37,9 @@ export class ProjectTemplateService extends PersistenceService<ProjectTemplate> 
   //   const body = {
   //     ...req.body,
   //     userId, // force add the userId to prevent manipulation of target users
-  //     createdBy: userId
   //   }
   //   delete body.createdAt
   //   delete body.updatedAt
-  //   delete body.updatedBy
 
   //   const projectTemplate = await this.create(body)
   //   return { projectTemplate }
@@ -51,16 +49,14 @@ export class ProjectTemplateService extends PersistenceService<ProjectTemplate> 
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const body = {
   //     ...req.body,
   //     userId, // force add the userId to prevent manipulation of target users
-  //     updatedBy: userId
   //   }
   //   delete body.id
   //   delete body.createdAt
   //   delete body.updatedAt
-  //   delete body.createdBy
 
   //   let projectTemplate = await this.findById(id)
   //   if (!projectTemplate) return rep.notFound('Project Template not found')
@@ -74,7 +70,7 @@ export class ProjectTemplateService extends PersistenceService<ProjectTemplate> 
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   const projectTemplate = await this.findById(id)
   //   if (!projectTemplate) return rep.notFound('Project Template not found')
   //   if (projectTemplate.userId !== userId) return rep.forbidden()

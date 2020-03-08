@@ -1,10 +1,9 @@
 // implementation of the operations in the openapi specification
 import Joi from 'joi'
 import { injectable } from 'inversify'
-import { getIdentityFromRequest } from '@lib/common'
+import { getIdentityFromRequest, hashIdToId } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { Flow } from '@models/Flow'
-import { Group } from '@models/Group'
 import { PersistenceService } from './PersistenceService'
 
 const flowDuplicateSchema = Joi.object().keys({
@@ -22,123 +21,11 @@ const flowDuplicateSchema = Joi.object().keys({
 export class FlowService extends PersistenceService<Flow> {
   public model = Flow
 
-  public getFlows = async (req: FastifyRequest) => {
-    const userId = getIdentityFromRequest(req)
-    if (!userId) {
-      throw Errors.AUTH_INVALID_TOKEN()
-    }
-    const { include } = req.query
-    const flows = await this.findAll(req.query)
-      .include(include, '[group,entity,project]')
-      .where('userId', userId)
-    // .where('flows.userId', '=', userId)
-    return { flows }
-  }
-
-  public getFlowById = async (req: FastifyRequest) => {
-    const userId = getIdentityFromRequest(req)
-    if (!userId) {
-      throw Errors.AUTH_INVALID_TOKEN()
-    }
-
-    const { id } = req.params
-    const { include } = req.query
-    const flow = await this.findById(id).include(include, '[group,entity,project]')
-    if (!flow) {
-      throw Errors.RESOURCE_NOT_FOUND('flow not found')
-    }
-    if (flow.userId !== userId) {
-      throw Errors.FORBIDDEN()
-    }
-    return { flow }
-  }
-
-  public createFlow = async (req: FastifyRequest) => {
-    const userId = getIdentityFromRequest(req)
-    if (!userId) {
-      throw Errors.AUTH_INVALID_TOKEN()
-    }
-
-    // Ensure the entity we're adding to exists and belongs to user
-    const group = await Group.query().findById(req.body.groupId)
-    if (!group) {
-      throw Errors.RESOURCE_NOT_FOUND('Group not found')
-    }
-    if (group.userId !== userId) {
-      throw Errors.FORBIDDEN()
-    }
-
-    const body = {
-      ...req.body,
-      userId, // force add the userId to prevent manipulation of target users
-      createdBy: userId,
-    }
-    delete body.createdAt
-    delete body.updatedAt
-    delete body.updatedBy
-    const flow = await this.model
-      .query()
-      .insert(body)
-      .context({ userId })
-    return { flow }
-  }
-
-  public updateFlowById = async (req: FastifyRequest) => {
-    const userId = getIdentityFromRequest(req)
-    if (!userId) {
-      throw Errors.AUTH_INVALID_TOKEN()
-    }
-
-    const { id } = req.params
-    const { include } = req.query
-    const body = {
-      ...req.body,
-      updatedBy: userId,
-    }
-    delete body.id
-    delete body.userId
-    delete body.groupId
-    delete body.createdAt
-    delete body.updatedAt
-    delete body.createdBy
-
-    let flow = await this.findById(id)
-    if (!flow) {
-      throw Errors.RESOURCE_NOT_FOUND('flow not found')
-    }
-    if (flow.userId !== userId) {
-      throw Errors.FORBIDDEN()
-    }
-
-    await this.patch(flow, body)
-    flow = await flow.$query().include(include, '[group,entity,project]')
-    return { flow }
-  }
-
-  public deleteFlowById = async (req: FastifyRequest) => {
-    const userId = getIdentityFromRequest(req)
-    if (!userId) {
-      throw Errors.AUTH_INVALID_TOKEN()
-    }
-
-    const { id } = req.params
-    const flow = await this.findById(id)
-    if (!flow) {
-      throw Errors.RESOURCE_NOT_FOUND('flow not found')
-    }
-    if (flow.userId !== userId) {
-      throw Errors.FORBIDDEN()
-    }
-    await this.delete(id, { userId })
-    // rep.status(204).send()
-    return {}
-  }
-
   // rearrangeFlowById = async (req: FastifyRequest) => {
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) { throw Errors.AUTH_INVALID_TOKEN() }
 
-  //   const { id } = req.params
+  //   const id = parseInt(hashIdToId(req.params.id), 10)
   //   let { data: { fromIndex, toIndex, toGroupId } } = req.body
 
   //   // ensure user owns object
@@ -184,20 +71,20 @@ export class FlowService extends PersistenceService<Flow> {
       throw Errors.AUTH_INVALID_TOKEN()
     }
 
-    const { id } = req.params
+    const id = parseInt(hashIdToId(req.params.id), 10)
     const data = req.body
     const { error } = Joi.validate(data, flowDuplicateSchema)
     if (error) {
       throw Errors.VALIDATION_ERROR(error.message)
     }
 
-    const flow = await this.findById(id)
+    const flow = await this.findById(id).withGraphJoined('group.entity.project')
     if (!flow) {
       throw Errors.RESOURCE_NOT_FOUND('flow not found')
     }
-    if (flow.userId !== userId) {
-      throw Errors.FORBIDDEN()
-    }
+    // if (flow.group.entity.project.userId !== userId) {
+    //   throw Errors.FORBIDDEN()
+    // }
 
     const newFlow = {
       ...flow,

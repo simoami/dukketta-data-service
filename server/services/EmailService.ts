@@ -38,14 +38,14 @@ export class EmailService extends PersistenceService<Email> implements IEmailSer
   /**
    * Send an email verification link
    */
-  sendEmailVerification = async (id: string, email: string, user: User) => {
+  sendEmailVerification = async (id: number, email: string, user: User) => {
     await this.mailService.sendEmailVerification(id, email, user)
   }
 
   /**
    * Resend an email verification link
    */
-  resendEmailVerification = async (id: string) => {
+  resendEmailVerification = async (id: number) => {
     const emailObject = await this.findById(id)
     if (!emailObject) {
       throw Errors.RESOURCE_NOT_FOUND('email not found')
@@ -58,7 +58,7 @@ export class EmailService extends PersistenceService<Email> implements IEmailSer
   /**
    * Get a user's primary email's detailed object
    */
-  getUserPrimaryEmailObject = async (user: User | string) => {
+  getUserPrimaryEmailObject = async (user: User | number) => {
     let userObject: User
     if (typeof user === 'string' || typeof user === 'number') {
       userObject = await User.query().findById(user)
@@ -75,21 +75,21 @@ export class EmailService extends PersistenceService<Email> implements IEmailSer
   /**
    * Get a user's primary email
    */
-  getUserPrimaryEmail = async (user: User | string) => {
+  getUserPrimaryEmail = async (user: User | number) => {
     return (await this.getUserPrimaryEmailObject(user)).email
   }
 
   /**
    * Get a list of all emails added by a user
    */
-  getUserEmails = async (userId: string) => {
+  getUserEmails = async (userId: number) => {
     return await this.addIsPrimaryToEmails(await Email.query().where('userId', userId))
   }
 
   /**
    * Gets the best email to get in touch with a user
    */
-  getUserBestEmail = async (userId: string) => {
+  getUserBestEmail = async (userId: number) => {
     try {
       return await this.getUserPrimaryEmail(userId)
     } catch (e) {
@@ -124,7 +124,7 @@ export class EmailService extends PersistenceService<Email> implements IEmailSer
   /**
    * Get a list of all verified emails of a user
    */
-  getUserVerifiedEmails = async (user: User | string | number) => {
+  getUserVerifiedEmails = async (user: User | number | number) => {
     let userId
     if (typeof user === 'object' && user.id) {
       userId = user.id

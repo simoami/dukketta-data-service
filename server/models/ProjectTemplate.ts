@@ -1,20 +1,20 @@
 import { BaseModel, mergeSchemas } from './BaseModel'
 
 export interface ProjectTemplate {
-  readonly id: string
+  readonly id: number
   name: string
   description?: string
   shared: boolean
   data: string
   sortOrder: number
-  userId: string
-  accountId: string
-  projectId?: string
+  userId: number
+  organizationId: number
+  projectId?: number
 }
 
 export class ProjectTemplate extends BaseModel {
   public static LIMIT_DEFAULT = 10
-  public static tableName = 'projectTemplates'
+  public static tableName = 'project_templates'
 
   public static searchFields = ['name', 'description']
   public static SORT_ORDER = [
@@ -23,12 +23,12 @@ export class ProjectTemplate extends BaseModel {
   ]
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
-    required: ['accountId', 'userId', 'name', 'data'],
+    required: ['organizationId', 'userId', 'name', 'data'],
 
     properties: {
-      userId: { type: 'string', maxLength: 36 },
-      accountId: { type: 'string', maxLength: 36 },
-      projectId: { type: 'string', maxLength: 36 },
+      userId: { type: 'integer' },
+      organizationId: { type: 'integer' },
+      projectId: { type: 'integer' },
       name: { type: 'string', minLength: 1, maxLength: 255 },
       description: { type: ['string', null], maxLength: 1024 },
       // startPeriod: { type: 'date' },

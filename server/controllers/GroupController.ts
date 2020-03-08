@@ -3,19 +3,22 @@
  * @module
  */
 
-import { getMembershipFromRequest, getTenantFromRequest } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit } from '@lib/common'
 import { Errors } from '@lib/errors'
 // import FlowService from '@services/FlowService'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
 import { IEntityService } from '@services/IEntityService'
 import { IGroupService } from '@services/IGroupService'
+import { Group } from '@models/Group'
+import { IMembershipService } from '@services/IMembershipService'
 import { TYPES } from '../typings/inversify'
 import { container } from '../inversify.config'
 
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const entityService = container.get<IEntityService>(TYPES.EntityService)
 const groupService = container.get<IGroupService>(TYPES.GroupService)
+const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 // const flowService = new FlowService()
 
 // /**
@@ -70,7 +73,7 @@ const groupService = container.get<IGroupService>(TYPES.GroupService)
 //   const tenant = getTenantFromRequest(req)
 //   if (!membership) throw Errors.AUTH_INVALID_TOKEN()
 //   // path params are passed as strings
-//   const { id } = req.params
+//   const id = parseInt(hashIdToId(req.params.id), 10)
 //   const { include } = req.query
 //   const entity = await entityService.findById(id).include(include, '[groups,project]')
 //   if (!entity) throw Errors.RESOURCE_NOT_FOUND()
@@ -89,7 +92,7 @@ const groupService = container.get<IGroupService>(TYPES.GroupService)
  */
 export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
@@ -108,7 +111,7 @@ export const create = async (req: FastifyRequest) => {
   project.$requireAccess(membership, 'projects:edit')
 
   Object.assign(data, {
-    accountId: tenant.id,
+    organizationId: tenant.id,
   })
 
   const group = await groupService.create(data)
@@ -124,21 +127,19 @@ export const create = async (req: FastifyRequest) => {
  */
 export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   // TODO support include
   const { include } = req.query
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
 
-  const data = req.body
-  delete data.entityId // moving to another entity is via another api operation
-  delete data.accountId
+  const data = omit(req.body as Group, 'entityId', 'organizationId', 'createdAt', 'updatedAt')
 
   const group = await groupService
     .findById(id)
@@ -164,14 +165,14 @@ export const update = async (req: FastifyRequest) => {
  */
 export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
 
   // path params are passed as strings
-  const { id } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
   const group = await groupService
     .findById(id)
     .withTenant(tenant.id)
@@ -202,7 +203,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
 //   }
 
 //   // path params are passed as strings
-//   const { id } = req.params
+//   const id = parseInt(hashIdToId(req.params.id), 10)
 //   const { include } = req.query
 //   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
 //   // includes.push('groups')

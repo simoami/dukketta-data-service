@@ -11,14 +11,14 @@ export class DomainService extends PersistenceService<Domain> implements IDomain
   /**
    * Get a list of domains for an organization
    */
-  getOrganizationDomains = async (organizationId: string): Promise<Domain[]> => {
+  getOrganizationDomains = async (organizationId: number): Promise<Domain[]> => {
     return await this.findByCriteria({ organizationId })
   }
 
   /**
    * Get a domain
    */
-  getDomain = async (organizationId: string, domainId: string): Promise<Domain> => {
+  getDomain = async (organizationId: number, domainId: number): Promise<Domain> => {
     return await this.findOne({ id: domainId, organizationId })
   }
 

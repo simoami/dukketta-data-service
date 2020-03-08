@@ -6,7 +6,7 @@ import { Identity } from './Identity'
 import { Membership } from './Membership'
 
 export interface User {
-  readonly id: string
+  readonly id: number
   name: string
   username: string
   password?: string
@@ -44,8 +44,8 @@ export class User extends BaseModel {
   ]
   public static hidden = ['password', 'twoFactorSecret']
   public static softDeletes = true
-
   public static virtualAttributes = ['nickname']
+  static hashedFields = ['primaryEmail']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
     required: ['name', 'username'],
