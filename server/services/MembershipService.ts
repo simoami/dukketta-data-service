@@ -7,6 +7,7 @@ import { User } from '@models/User'
 import { ApiKeyResponse, comparePassword } from '@lib/jwt'
 import { Organization } from '@models/Organization'
 import { Role } from '@models/Role'
+import { IRequestLocals } from '@plugins/locals'
 import { PersistenceService } from './PersistenceService'
 import { IMembershipService, Recipient } from './IMembershipService'
 import { TYPES } from '../typings/inversify'
@@ -171,6 +172,7 @@ export class MembershipService extends PersistenceService<Membership> implements
     recipients: Recipient[],
     role: MembershipRole,
     organization: string | Organization,
+    locals: IRequestLocals,
     addToExistingProjects: boolean,
     addToFutureProjects: boolean,
   ): Promise<string[]> => {
@@ -193,6 +195,7 @@ export class MembershipService extends PersistenceService<Membership> implements
           recipient.name,
           recipient.email,
           memberRole,
+          locals,
           addToExistingProjects,
           addToFutureProjects,
         )
@@ -212,6 +215,7 @@ export class MembershipService extends PersistenceService<Membership> implements
     newMemberName: string,
     newMemberEmail: string,
     role: MembershipRole | Role,
+    locals: IRequestLocals,
     addToExistingProjects: boolean,
     addToFutureProjects: boolean,
   ) => {
@@ -242,6 +246,7 @@ export class MembershipService extends PersistenceService<Membership> implements
       const newAccount = await this.authService.register(
         { name: newMemberName },
         newMemberEmail,
+        locals,
         organization.id,
         role,
         false,

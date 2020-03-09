@@ -2,6 +2,7 @@ import cryptoRandomString from 'crypto-random-string'
 import Joi from 'joi'
 import slugify from 'slugify'
 import Hashids from 'hashids/cjs'
+import anonymize from 'ip-anonymize'
 import { isMatch } from 'matcher'
 import config from 'config'
 import crypto from 'crypto'
@@ -203,4 +204,12 @@ export function camelToUnderscore(key) {
     .replace(/([A-Z])/g, '_$1')
     .replace('-', '_')
     .toLowerCase()
+}
+
+/**
+ * Anonymize an ip address
+ * @param ipAddress the v4 or v6 IP address to anonymize
+ */
+export function anonymizeIpAddress(ip: string): string {
+  return anonymize(ip) || ip
 }

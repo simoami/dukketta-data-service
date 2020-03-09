@@ -58,6 +58,7 @@
     "hashids": "^2.2.1",
     "inversify": "^5.0.1",
     "inversify-inject-decorators": "^3.1.0",
+    "ip-anonymize": "^0.1.0",
     "joi": "^14.3.1",
     "jsonata": "^1.8.1",
     "jsonwebtoken": "^8.5.1",

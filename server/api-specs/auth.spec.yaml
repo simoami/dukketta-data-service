@@ -19,7 +19,7 @@ paths:
               required:
                 - email
                 - password
-      responses: 
+      responses:
         "200":
           description: ""
           content:
@@ -30,16 +30,12 @@ paths:
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/StatelessAuthResponse
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
         "403":
-          description: "Account not verified"
+          description: "Account not verified or unapproved location"
           content:
             application/json:
               schema:
                 type: object
                 allOf:
-                  - type: object
-                    properties:
-                      userId:
-                        type: string
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
       operationId: login
       tags:
@@ -59,7 +55,7 @@ paths:
               required:
                 - code
                 - token
-      responses: 
+      responses:
         "200":
           description: ""
           content:
@@ -75,7 +71,7 @@ paths:
 
   /v1/auth/refresh:
     post:
-      responses: 
+      responses:
         "200":
           description: ""
           content:
@@ -90,7 +86,7 @@ paths:
         - auth
   /v1/auth/logout:
     get:
-      responses: 
+      responses:
         "200":
           description: ""
           content:
@@ -297,6 +293,40 @@ paths:
       tags:
         - auth
 
+  /v1/auth/approve-location:
+    post:
+      description: Approve a new login location
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: token
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                        default: false
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: approveLocation
+      tags:
+        - auth
+
   /v1/auth/reset-password/request:
     post:
       description: Initiate a reset password request and get an email with token to recover password
@@ -359,7 +389,7 @@ paths:
 tags:
   - name: auth
 servers:
-  - url: '{protocol}://{server}/api'
+  - url: "{protocol}://{server}/api"
     variables:
       protocol:
         enum:

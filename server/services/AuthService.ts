@@ -3,12 +3,13 @@ import moment from 'moment'
 import config from 'config'
 import { injectable } from 'inversify'
 import { authenticator } from 'otplib'
-import { comparePassword, generateToken, decodeToken, loginToken, refreshToken, twoFactorToken } from '@lib/jwt'
-import { getIdentityFromRequest, createSlug } from '@lib/common'
+import { comparePassword, generateToken, decodeToken, loginToken, refreshToken, twoFactorToken, TokenResponse } from '@lib/jwt'
+import { getIdentityFromRequest, createSlug, anonymizeIpAddress } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { User } from '@models/User'
 import { IRequestLocals } from '@plugins/locals'
 import { Role } from '@models/Role'
+import { ApprovedLocation } from '@models/ApprovedLocation'
 import { TYPES } from '../typings/inversify'
 import { IConfigAuthService } from '../typings/config'
 import { MembershipRole, Token } from '../lib/enums'
@@ -44,6 +45,7 @@ export class AuthService implements IAuthService {
   public register = async (
     user: User,
     email?: string,
+    locals?: IRequestLocals,
     organizationId?: number,
     role?: MembershipRole | Role,
     emailVerified?: boolean,
@@ -105,8 +107,7 @@ export class AuthService implements IAuthService {
         }
       }
     }
-    // TODO add location support
-    // if (locals) await addApprovedLocation(userId, locals.ipAddress)
+    if (locals) await this.addApprovedLocation(userId, locals.ipAddress)
     return { created: true, userId }
   }
 
@@ -243,7 +244,7 @@ export class AuthService implements IAuthService {
         throw Errors.RESOURCE_STATE('accept-invite-membership-not-found')
       }
       if (membership.accepted) {
-        throw Errors.RESOURCE_STATE('accept-invite-already-active')
+        throw Errors.RESOURCE_STATE('invite-already-active')
       }
       await this.membershipService.patch(membership, { accepted: true })
     } catch (error) {
@@ -251,6 +252,44 @@ export class AuthService implements IAuthService {
       if (error.isBoom) throw error
       throw Errors.INTERNAL_SERVER_ERROR(error.message)
     }
+  }
+
+  public approveLocation = async (token: string, locals: IRequestLocals, log) => {
+    try {
+      // make sure we got a valid token before updating record
+      const tokenUser = decodeToken(token, Token.APPROVE_LOCATION) as TokenResponse
+      const user = await this.userService.findById(tokenUser.id)
+      if (!user) {
+        throw Errors.RESOURCE_NOT_FOUND('user-not-found')
+      }
+      const ipAddress = tokenUser.ipAddress || locals.ipAddress
+      await this.addApprovedLocation(user.id, ipAddress)
+      return await this.getLoginResponse(user, locals)
+    } catch (error) {
+      log.debug('approve-location-failure', { message: error.message })
+      if (error.isBoom) throw error
+      throw Errors.INTERNAL_SERVER_ERROR(error.message)
+    }
+  }
+
+  private addApprovedLocation = async (userId: number, ipAddress: string) => {
+    const subnet = anonymizeIpAddress(ipAddress)
+    await ApprovedLocation.query().insert({ userId, subnet })
+  }
+
+  /**
+   * Check whether a location is approved for a user
+   * @param ipAddress  IP address for checking
+   */
+  public checkApprovedLocation = async (userId: number, ipAddress: string) => {
+    const user = await this.userService.findById(userId)
+    if (!user) {
+      throw Errors.RESOURCE_NOT_FOUND('user-not-found')
+    }
+    // if (!user.checkLocationOnLogin) return true
+    const subnet = anonymizeIpAddress(ipAddress)
+    const found = await ApprovedLocation.query().findOne({ userId: user.id, subnet })
+    return !!found
   }
 
   public sendPasswordReset = async (email: string) => {
@@ -279,16 +318,15 @@ export class AuthService implements IAuthService {
    * Get the token response after logging in a user
    */
   getLoginResponse = async (user: User, locals: IRequestLocals): Promise<LoginResponse> => {
-    if (!user || !user.id) throw new Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user || !user.id) throw new Errors.RESOURCE_NOT_FOUND('user-not-found')
     const verifiedEmails = await this.emailService.getUserVerifiedEmails(user)
-    console.log('locals printed to ignore unused parameter warning', locals)
-    if (!verifiedEmails.length) throw Errors.FORBIDDEN('account not verified', { userId: user.id })
-    // if (locals) {
-    //   if (!(await checkApprovedLocation(user.id, locals.ipAddress))) {
-    //     await this.mailService.sendUnapprovedLocation(await this.emailService.getUserPrimaryEmail(user), user, locals)
-    //     throw Errors.FORBIDDEN('unapproved location')
-    //   }
-    // }
+    if (!verifiedEmails.length) throw Errors.FORBIDDEN('account-not-verified', { userId: user.id })
+    if (locals) {
+      if (!(await this.checkApprovedLocation(user.id, locals.ipAddress))) {
+        await this.mailService.sendUnapprovedLocation(await this.emailService.getUserPrimaryEmail(user), user, locals)
+        throw Errors.FORBIDDEN('unapproved-location')
+      }
+    }
     if (user.twoFactorEnabled)
       return {
         twoFactorToken: await twoFactorToken(user),

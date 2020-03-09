@@ -570,7 +570,7 @@ components:
           type: string
         logoUrl:
           type: string
-        forceTwoFactor: 
+        forceTwoFactor:
           type: boolean
         autoJoinDomain:
           type: boolean
@@ -694,7 +694,7 @@ components:
       required:
         - name
         - username
-        
+
     Membership:
       type: object
       properties:
@@ -846,6 +846,8 @@ components:
         success:
           type: boolean
         error:
+          type: string
+        message:
           type: string
       additionalProperties: true
 
