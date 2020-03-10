@@ -4,6 +4,7 @@ import { Role } from '@models/Role'
 import { MembershipRole } from '@lib/enums'
 import { Organization } from '@models/Organization'
 import { ApiKeyResponse } from '@lib/jwt'
+import { IRequestLocals } from '@plugins/locals'
 import { IPersistenceService, QueryParams } from './IPersistenceService'
 
 export interface Recipient {
@@ -33,6 +34,7 @@ export interface IMembershipService extends IPersistenceService<Membership> {
     recipients: {},
     role: string,
     organization: string | Organization,
+    locals: IRequestLocals,
     addToExistingProjects: boolean,
     addToFutureProjects: boolean,
   ) => Promise<string[]>

@@ -251,6 +251,7 @@ export const invite = async (req: FastifyRequest) => {
     recipients,
     role || MembershipRole.MEMBER,
     membership.organization,
+    req.locals,
     addToExistingProjects,
     addToFutureProjects,
   )

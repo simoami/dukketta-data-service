@@ -3,7 +3,7 @@ import moment from 'moment'
 import config from 'config'
 import { injectable } from 'inversify'
 import { authenticator } from 'otplib'
-import { comparePassword, generateToken, decodeToken, loginToken, refreshToken, twoFactorToken } from '@lib/jwt'
+import { comparePassword, generateToken, decodeToken, loginToken, refreshToken, twoFactorToken, TokenResponse } from '@lib/jwt'
 import { getIdentityFromRequest, createSlug } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { User } from '@models/User'
@@ -20,6 +20,7 @@ import { IEmailService } from './IEmailService'
 import { IMembershipService } from './IMembershipService'
 import { IDomainService } from './IDomainService'
 import { lazyInject } from '../inversify.config'
+import { ILocationService } from './ILocationService'
 
 const authConfig = config.get<IConfigAuthService>('services.auth')
 
@@ -31,6 +32,7 @@ export class AuthService implements IAuthService {
   @lazyInject(TYPES.MembershipService) private membershipService: IMembershipService
   @lazyInject(TYPES.DomainService) private domainService: IDomainService
   @lazyInject(TYPES.BackupCodeService) private backupCodeService: IBackupCodeService
+  @lazyInject(TYPES.LocationService) private locationService: ILocationService
 
   public model = User
 
@@ -44,6 +46,7 @@ export class AuthService implements IAuthService {
   public register = async (
     user: User,
     email?: string,
+    locals?: IRequestLocals,
     organizationId?: number,
     role?: MembershipRole | Role,
     emailVerified?: boolean,
@@ -105,8 +108,7 @@ export class AuthService implements IAuthService {
         }
       }
     }
-    // TODO add location support
-    // if (locals) await addApprovedLocation(userId, locals.ipAddress)
+    if (locals) await this.locationService.addApprovedLocation(userId, locals.ipAddress)
     return { created: true, userId }
   }
 
@@ -121,9 +123,13 @@ export class AuthService implements IAuthService {
 
     const user = await this.userService.getUserByUsernameOrEmail(usernameOrEmail)
     if (!user || !user.active) {
-      throw Errors.RESOURCE_NOT_FOUND('user not found')
+      throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     }
-    if (!user.password) throw new Errors.RESOURCE_STATE('missing password')
+    if (!user.password) {
+      const primaryEmail = await this.emailService.getUserPrimaryEmail(user)
+      await this.sendPasswordReset(primaryEmail)
+      throw Errors.RESOURCE_STATE('missing-password')
+    }
     let accessFailedCount = user.accessFailedCount
     if (user.lockoutSince) {
       if (moment(user.lockoutSince).add(authConfig.lockoutDuration, 'seconds') > moment()) {
@@ -243,7 +249,7 @@ export class AuthService implements IAuthService {
         throw Errors.RESOURCE_STATE('accept-invite-membership-not-found')
       }
       if (membership.accepted) {
-        throw Errors.RESOURCE_STATE('accept-invite-already-active')
+        throw Errors.RESOURCE_STATE('invite-already-active')
       }
       await this.membershipService.patch(membership, { accepted: true })
     } catch (error) {
@@ -253,11 +259,42 @@ export class AuthService implements IAuthService {
     }
   }
 
+  public approveLocation = async (token: string, locals: IRequestLocals, log) => {
+    try {
+      // make sure we got a valid token before updating record
+      const tokenUser = decodeToken(token, Token.APPROVE_LOCATION) as TokenResponse
+      const user = await this.userService.findById(tokenUser.id)
+      if (!user) {
+        throw Errors.RESOURCE_NOT_FOUND('user-not-found')
+      }
+      const ipAddress = tokenUser.ipAddress || locals.ipAddress
+      await this.locationService.addApprovedLocation(user.id, ipAddress)
+      return await this.getLoginResponse(user, locals)
+    } catch (error) {
+      log.debug('approve-location-failure', { message: error.message })
+      if (error.isBoom) throw error
+      throw Errors.INTERNAL_SERVER_ERROR(error.message)
+    }
+  }
+
+  /**
+   * Check whether a location is approved for a user
+   * @param ipAddress  IP address for checking
+   */
+  public checkApprovedLocation = async (userId: number, ipAddress: string) => {
+    const user = await this.userService.findById(userId)
+    if (!user) {
+      throw Errors.RESOURCE_NOT_FOUND('user-not-found')
+    }
+    if (!user.checkLocationOnLogin) return true
+    return await this.locationService.userHasApprovedLocation(user.id, ipAddress)
+  }
+
   public sendPasswordReset = async (email: string) => {
     // look for active user, if disabled can not reset password
     const lcEmail = String(email).toLowerCase()
     const user = await this.userService.getUserByEmail(lcEmail)
-    if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     await this.mailService.sendPasswordReset(lcEmail, user)
   }
 
@@ -269,7 +306,7 @@ export class AuthService implements IAuthService {
 
   sendNewPassword = async (userId: number, email: string) => {
     const user = await this.userService.findById(userId)
-    if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     const userEmails = await this.emailService.getUserEmails(userId)
     if (!userEmails.filter(userEmail => userEmail.email === email).length) throw Errors.RESOURCE_NOT_FOUND('email not found')
     await this.mailService.sendNewPassword(email, user)
@@ -279,16 +316,20 @@ export class AuthService implements IAuthService {
    * Get the token response after logging in a user
    */
   getLoginResponse = async (user: User, locals: IRequestLocals): Promise<LoginResponse> => {
-    if (!user || !user.id) throw new Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user || !user.id) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     const verifiedEmails = await this.emailService.getUserVerifiedEmails(user)
-    console.log('locals printed to ignore unused parameter warning', locals)
-    if (!verifiedEmails.length) throw Errors.FORBIDDEN('account not verified', { userId: user.id })
-    // if (locals) {
-    //   if (!(await checkApprovedLocation(user.id, locals.ipAddress))) {
-    //     await this.mailService.sendUnapprovedLocation(await this.emailService.getUserPrimaryEmail(user), user, locals)
-    //     throw Errors.FORBIDDEN('unapproved location')
-    //   }
-    // }
+    if (!verifiedEmails.length) {
+      const email = await this.emailService.getUserBestEmail(user.id)
+      const emailObject = await this.emailService.getEmailObject(email)
+      await this.emailService.resendEmailVerification(emailObject.id)
+      throw Errors.FORBIDDEN('email-not-verified', { userId: user.id })
+    }
+    if (locals) {
+      if (!(await this.checkApprovedLocation(user.id, locals.ipAddress))) {
+        await this.mailService.sendUnapprovedLocation(await this.emailService.getUserPrimaryEmail(user), user, locals)
+        throw Errors.FORBIDDEN('unapproved-location')
+      }
+    }
     if (user.twoFactorEnabled)
       return {
         twoFactorToken: await twoFactorToken(user),
@@ -297,7 +338,7 @@ export class AuthService implements IAuthService {
   }
 
   postLoginTokens = async (user: User, refreshTokenString?: string) => {
-    if (!user.id) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user.id) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     const refresh = await refreshToken(user.id)
     // if (!refreshTokenString) {
     //   await createSession({

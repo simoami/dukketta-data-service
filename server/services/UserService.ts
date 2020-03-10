@@ -75,7 +75,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
     // If you're updating your username, make sure it's available
     if (user.username) {
       const usernameOwner = await this.getUserByUsername(user.username)
-      if (usernameOwner && usernameOwner.id && usernameOwner.id != originalUser.id) throw new Errors.RESOURCE_DUPLICATE('username exists')
+      if (usernameOwner && usernameOwner.id && usernameOwner.id != originalUser.id) throw Errors.RESOURCE_DUPLICATE('username exists')
       // if (originalUser.username && user.username !== originalUser.username)
       //   deleteItemFromCache(CacheCategories.USER_USERNAME, originalUser.username)
     }
@@ -103,7 +103,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
    */
   getUserByEmail = async (email: string) => {
     const emailObject = await this.emailService.getEmailObject(email)
-    // if (!emailObject || !emailObject.userId) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    // if (!emailObject || !emailObject.userId) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     return emailObject && (await this.findById(emailObject.userId))
   }
 
@@ -111,7 +111,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
    * Get the details of a user by their username
    */
   getUserByUsername = async (username: string) => {
-    // if (!emailObject || !emailObject.userId) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    // if (!emailObject || !emailObject.userId) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     return await this.findOne({ username })
   }
 
@@ -121,7 +121,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
     } else if (isNaN(Number(username))) {
       const user = await this.getUserByUsername(username)
       if (user && user.id) return user.id
-      throw Errors.RESOURCE_NOT_FOUND('user not found')
+      throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     } else {
       return parseInt(hashIdToId(username), 10)
     }
@@ -136,7 +136,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
    */
   public changePassword = async (id, oldPassword, newPassword): Promise<any> => {
     const user = await this.findById(id)
-    if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     // compare current password to supplied one
     const matching = await comparePassword(oldPassword, user.password)
     if (!matching) throw Errors.AUTH_INVALID_CREDENTIALS('current password invalid')
@@ -145,18 +145,23 @@ export class UserService extends PersistenceService<User> implements IUserServic
 
   public setPassword = async (userOrId: number | User, password): Promise<any> => {
     const user = typeof userOrId === 'number' ? await this.findById(userOrId) : userOrId
-    if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     if (!user.active) throw Errors.FORBIDDEN('user inactive')
     const hash = await hashPassword(password)
-    // TODO IMPORTANT set isVerified: true after changing the password
-    // note isVerified: true is to allow users who didn't verify their account email and forgot their password to be able to log in
+    // set isVerified: true after changing the password to allow users
+    // who didn't verify their account email and forgot their password
+    // to be able to log in
+    const email = await this.emailService.getUserPrimaryEmailObject(user)
+    if (!email.isVerified) {
+      await this.emailService.patch(email, { isVerified: true })
+    }
     return this.patch(user, { password: hash })
   }
 
   enable2FA = async (userId: number) => {
     const secret = authenticator.generateSecret()
     const user = await this.findById(userId)
-    if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     await this.patch(user, { twoFactorSecret: secret })
     const authPath = authenticator.keyuri(user.username || `user-${userId}`, config.get<string>('service2FA'), secret)
     const qrCode = await toDataURL(authPath)
@@ -165,7 +170,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
 
   verify2FA = async (userId: number, verificationCode: number) => {
     const user = await this.findById(userId)
-    if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     const secret = user.twoFactorSecret
     if (!secret) throw Errors.RESOURCE_STATE('2fa not enabled')
     if (!authenticator.check(verificationCode.toString(), secret)) throw Errors.VALIDATION_ERROR('invalid 2fa token')
@@ -175,7 +180,7 @@ export class UserService extends PersistenceService<User> implements IUserServic
 
   disable2FA = async (userId: number) => {
     const user = await this.findById(userId)
-    if (!user) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     await this.backupCodeService.deleteUserBackupCodes(userId)
     await this.patch(user, { twoFactorEnabled: false, twoFactorSecret: '' })
   }

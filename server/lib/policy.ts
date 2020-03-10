@@ -316,7 +316,7 @@ export async function can(
   } else {
     userObject = await User.query().findById(user as string)
   }
-  if (!userObject || !userObject.id) throw Errors.RESOURCE_NOT_FOUND('user not found')
+  if (!userObject || !userObject.id) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
 
   // export function can(membership: Membership, subject: User, action: Action, options: Grant) {
   // First check if current role can create "ANY" (ANY > OWN)
@@ -353,7 +353,7 @@ export async function canOrThrow(
   } else {
     userObject = await User.query().findById(user as string)
   }
-  if (!userObject || !userObject.id) throw Errors.RESOURCE_NOT_FOUND('user not found')
+  if (!userObject || !userObject.id) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
 
   const abilityOptions = mapActionToAbilityParams(action)
   const ability = getAbility(userObject, target || abilityOptions.subject)

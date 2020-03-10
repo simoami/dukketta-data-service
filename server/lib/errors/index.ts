@@ -1,4 +1,5 @@
 import Boom from '@hapi/boom'
+import { KeyValue } from '@typings/globals'
 // import * as Errors from './errors' // used to store mapping between error messages and http codes
 
 interface IError {
@@ -6,26 +7,26 @@ interface IError {
   statusCode: number
 }
 
-function boomFromStr(error: string): Boom {
-  return (message, data) => {
-    if (!data && message != null && typeof message === 'object') {
-      data = message
-      message = null
-    }
-    return Boom.badImplementation(message || error, { ...data })
-  }
-}
+const isObject = obj => obj != null && typeof obj === 'object'
+
+const boomFromStr = (message: string, statusCode = 500): Boom => boomFromObj({ message, statusCode })
 
 function boomFromObj(error: { message: string; statusCode: number }): Boom {
-  return (message, data) => {
-    if (!data && message != null && typeof message === 'object') {
-      data = message
-      message = null
+  return (message, code?: string | KeyValue, data?: KeyValue) => {
+    if (!data && isObject(code)) {
+      // case of ('User not found', { })
+      data = code as KeyValue
+      code = null
     }
-    return new Boom(message || error.message, {
+    const options: KeyValue = {
       statusCode: error.statusCode,
       data: { ...data },
-    })
+    }
+    if (code) {
+      options.error = code
+      options.code = code
+    }
+    return new Boom(message || error.message, options)
   }
 }
 

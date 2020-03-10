@@ -86,11 +86,12 @@ export const updateUser = async (req: FastifyRequest) => {
 
   const user = await userService.findById(id)
   if (!user) {
-    throw Errors.RESOURCE_NOT_FOUND('user not found')
+    throw Errors.RESOURCE_NOT_FOUND('user-not-found')
   }
   const data = req.body as User
-  data.primaryEmail = parseInt(hashIdToId(data.primaryEmail), 10)
-
+  if (data.primaryEmail) {
+    data.primaryEmail = parseInt(hashIdToId(data.primaryEmail), 10)
+  }
   await userService.updateUser(id, req.body)
   return { success: true }
 }

@@ -1,5 +1,6 @@
 import { MembershipRole, Token } from '@lib/enums'
 import { Role } from '@models/Role'
+import { IRequestLocals } from '@plugins/locals'
 
 export interface LoginResponse {
   twoFactorToken?: string
@@ -20,6 +21,7 @@ export interface IAuthService {
   register: (
     user: any,
     email?: string,
+    locals?: IRequestLocals,
     organizationId?: number,
     role?: MembershipRole | Role,
     emailVerified?: boolean,
@@ -31,7 +33,7 @@ export interface IAuthService {
    * @param  {} password
    * @param  {} expiresIn
    */
-  authenticate: (usernameOrEmail: any, password: any, locals: any) => Promise<LoginResponse>
+  authenticate: (usernameOrEmail: any, password: any, locals: IRequestLocals) => Promise<LoginResponse>
   /**
    * authentication using two-factor authentication
    * @param  {} code
@@ -53,12 +55,13 @@ export interface IAuthService {
   verifyToken: (token: string, subject: Token) => any
   verifyEmail: (token: string, log: any) => void
   acceptInvite: (token: string, log: any) => void
+  approveLocation: (token: string, locals: IRequestLocals, log: any) => void
   sendPasswordReset: (email: string) => any
   updatePassword: (password: string, token: string, subject?: Token) => any
   sendNewPassword: (userId: number, email: string) => any
   /**
    * Get the token response after logging in a user
    */
-  getLoginResponse: (user: any, locals: any) => any
+  getLoginResponse: (user: any, locals: IRequestLocals) => any
   postLoginTokens: (user: any, refreshTokenString?: string) => any
 }

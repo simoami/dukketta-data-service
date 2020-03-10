@@ -81,7 +81,7 @@ export const register = async (req: FastifyRequest) => {
     user,
   )
   delete user.email
-  return await authService.register(user, email)
+  return await authService.register(user, email, req.locals)
 }
 
 /**
@@ -338,4 +338,17 @@ export const acceptInvite = async (req: FastifyRequest) => {
   joiValidate({ token: Joi.string().required() }, { token })
   await authService.acceptInvite(token, req.log)
   return { success: true, message: 'auth-accept-invite-success' }
+}
+
+/**
+ * Approve a new user location
+ * @param {Request} req the request object
+ * @param {Reply} rep the request object
+ * @returns {Response} the response object containing confirmation of the registration
+ */
+export const approveLocation = async (req: FastifyRequest) => {
+  const token = req.body.token || req.params.token
+  joiValidate({ token: Joi.string().required() }, { token })
+  await authService.approveLocation(token, req.locals, req.log)
+  return { success: true, message: 'auth-approve-location-success' }
 }

@@ -24,6 +24,7 @@ export interface User {
   timezone?: string
   profilePicture?: string
   notificationEmails?: NotificationEmails
+  checkLocationOnLogin?: boolean
   sortOrder: number
   identities?: Identity[]
   memberships?: Membership[]
@@ -70,6 +71,7 @@ export class User extends BaseModel {
       timezone: { type: 'string', default: 'America/New_York' },
       profilePicture: { type: ['string', null] },
       notificationEmails: { type: 'number', default: NotificationEmails.GENERAL },
+      checkLocationOnLogin: { type: 'boolean', default: false },
       sortOrder: { type: 'integer', minimum: 0, default: 0 },
     },
   })
