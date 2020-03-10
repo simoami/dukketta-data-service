@@ -283,7 +283,7 @@ export class MembershipService extends PersistenceService<Membership> implements
 
     const membership = await this.findById(membershipId).withGraphJoined('[user,organization]')
     if (!membership || !membership.user) {
-      throw Errors.RESOURCE_NOT_FOUND('user not found')
+      throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     }
     const email = await this.emailService.getUserPrimaryEmail(membership.user)
     await this.sendEmailInvite(inviter, email, membership, true)
@@ -303,7 +303,7 @@ export class MembershipService extends PersistenceService<Membership> implements
   private getUserOrganizationMembership = async (user: User | number, organization: Organization | number) => {
     if (user instanceof User) {
       if (user.id) user = user.id
-      else throw Errors.RESOURCE_NOT_FOUND('user not found')
+      else throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     }
     if (organization instanceof Organization) {
       if (organization.id) organization = organization.id

@@ -682,6 +682,8 @@ components:
           type: string
         notificationEmails:
           type: string
+        checkLocationOnLogin:
+          type: boolean
         lastLogin:
           type: string
         lockoutSince:

@@ -131,7 +131,7 @@ export class EmailService extends PersistenceService<Email> implements IEmailSer
     } else if (typeof user === 'string' || typeof user === 'number') {
       userId = user
     }
-    if (!userId) throw Errors.RESOURCE_NOT_FOUND('user not found')
+    if (!userId) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     return await this.addIsPrimaryToEmails(
       await Email.query()
         .where('userId', userId)
@@ -149,6 +149,7 @@ export class EmailService extends PersistenceService<Email> implements IEmailSer
   }
 
   addIsPrimaryToEmails = async (emails: Email[]) => {
+    if (!emails.length) return emails
     const userPrimaryEmailObject = await this.getUserPrimaryEmailObject(emails[0].userId)
     emails.map(email => {
       email.isPrimary = email.id === userPrimaryEmailObject.id

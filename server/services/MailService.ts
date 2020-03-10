@@ -9,17 +9,21 @@ import { injectable } from 'inversify'
 import { User } from '@models/User'
 import { IRequestLocals } from '@plugins/locals'
 import { Membership } from '@models/Membership'
+import { lazyInject } from '../inversify.config'
+import { TYPES } from '../typings/inversify'
 import { IConfigSendgrid } from '../typings/config'
 import { emailVerificationToken, passwordResetToken, approveLocationToken, acceptInviteToken } from '../lib/jwt'
 import { joiValidate, capitalize } from '../lib/common'
 import { Templates } from '../lib/enums'
 import { Errors } from '../lib/errors'
 import { IMailService, ISendParams } from './IMailService'
+import { ILocationService } from './ILocationService'
 
 const sgConfig = config.get<IConfigSendgrid>('services.sendgrid')
 
 @injectable()
 export class MailService implements IMailService {
+  @lazyInject(TYPES.LocationService) private locationService: ILocationService
   constructor() {
     sg.setApiKey(sgConfig.key)
     sg.setSubstitutionWrappers('{{', '}}')
@@ -222,9 +226,8 @@ export class MailService implements IMailService {
    */
   public sendUnapprovedLocation = async (email, user, locals: IRequestLocals) => {
     const token = await approveLocationToken(user.id, locals.ipAddress)
-    // TODO Add geolocation look support
-    let location = null // await locationService.getGeolocationFromIp(locals.ipAddress)
-    location = location ? location.city || location.region_name || location.country_code : 'Unknown location'
+    const location = await this.locationService.getGeolocationFromIp(locals.ipAddress)
+    const locationName = location ? `${location.city}, ${location.region_name}` : 'unknown location'
     const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const url = `${baseUrl}${verifyTokenUrl}?subject=approve-location&token=${token}`
@@ -242,10 +245,10 @@ export class MailService implements IMailService {
       templateId: Templates.UNAPPROVED_LOCATION,
       dynamicTemplateData: {
         fname: nickname,
-        location,
+        location: locationName,
         token,
         link: url,
-        subject: `Approve this login in ${location}`,
+        subject: `Approve this login in ${locationName}`,
       },
       category: 'transactional',
     }
