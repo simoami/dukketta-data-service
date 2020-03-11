@@ -7,7 +7,7 @@ import { isMatch } from 'matcher'
 import config from 'config'
 import { injectable } from 'inversify'
 import { UAParser } from 'ua-parser-js'
-import moment from 'moment'
+import moment from 'moment-timezone'
 import { User } from '@models/User'
 import { IRequestLocals } from '@plugins/locals'
 import { Membership } from '@models/Membership'
@@ -226,18 +226,18 @@ export class MailService implements IMailService {
    * @param email  The user email address
    * @param user  The user record
    */
-  public sendUnapprovedLocation = async (email, user, locals: IRequestLocals) => {
+  public sendUnapprovedLocation = async (email: string, user: User, locals: IRequestLocals) => {
     const token = await approveLocationToken(user.id, locals.ipAddress)
     const ua = new UAParser(locals.userAgent).getResult()
     const browserName = `${ua.browser.name} ${ua.browser.major}`
-    const osName = ua.os.name ? `${ua.os.name} ${ua.os.version}` : 'Unknown'
+    const osName = ua.os.name ? `${ua.os.name} ${ua.os.version}` : 'unknown'
     const deviceName = ua.device.vendor ? `${ua.device.vendor} ${ua.device.model}` : 'unknown device'
     const location = await this.locationService.getGeolocationFromIp(locals.ipAddress)
     const locationName = location ? `${location.city}, ${location.region_name}, ${location.country_code}` : 'unknown location'
     const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const url = `${baseUrl}${verifyTokenUrl}?subject=approve-location&token=${token}`
-    const { name, nickname } = user.toJSON()
+    const { name, nickname, timezone } = user.toJSON()
     const msg = {
       to: {
         name,
@@ -256,7 +256,9 @@ export class MailService implements IMailService {
         browser: browserName,
         os: osName,
         device: deviceName,
-        date: moment().format('LLLL'),
+        date: moment()
+          .tz(timezone)
+          .format('LLLL'),
         token,
         link: url,
         subject: `Approve this login in ${locationName}`,
