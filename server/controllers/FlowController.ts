@@ -112,17 +112,21 @@ export const create = async (req: FastifyRequest) => {
       type: Joi.string(),
       cashFlow: Joi.string(),
       profitLoss: Joi.string(),
-      profitLossSubcategory: Joi.string(),
+      profitLossSubcategory: Joi.string().allow(''),
       balanceSheet: Joi.string(),
-      balanceSheetSubcategory: Joi.string(),
+      balanceSheetSubcategory: Joi.string().allow(''),
       pricing: Joi.object().keys({
         cash: Joi.array().items(Joi.number().required()),
         recognition: Joi.array().items(Joi.number().required()),
         invoice: Joi.array().items(Joi.number().required()),
       }),
       forecast: Joi.object().keys({
-        price: Joi.array().items(Joi.number().required()),
-        quantity: Joi.array().items(Joi.number().required()),
+        price: Joi.array()
+          .items(Joi.number())
+          .optional(),
+        quantity: Joi.array()
+          .items(Joi.number())
+          .optional(),
       }),
       seasonality: Joi.array().items(Joi.number().required()),
       loanData: Joi.object().keys({
@@ -135,6 +139,7 @@ export const create = async (req: FastifyRequest) => {
         extraPayment: Joi.number(),
         finalAmount: Joi.number(),
         interestOnlyPeriod: Joi.number(),
+        processAsFunding: Joi.boolean(),
       }),
       startOffset: Joi.number(),
       disabled: Joi.boolean(),
@@ -199,9 +204,13 @@ export const update = async (req: FastifyRequest) => {
       type: Joi.string().optional(),
       cashFlow: Joi.string().optional(),
       profitLoss: Joi.string().optional(),
-      profitLossSubcategory: Joi.string().optional(),
+      profitLossSubcategory: Joi.string()
+        .allow('')
+        .optional(),
       balanceSheet: Joi.string().optional(),
-      balanceSheetSubcategory: Joi.string().optional(),
+      balanceSheetSubcategory: Joi.string()
+        .allow('')
+        .optional(),
       pricing: Joi.object()
         .keys({
           cash: Joi.array().items(Joi.number().required()),
@@ -212,10 +221,10 @@ export const update = async (req: FastifyRequest) => {
       forecast: Joi.object()
         .keys({
           price: Joi.array()
-            .items(Joi.number().required())
+            .items(Joi.number())
             .optional(),
           quantity: Joi.array()
-            .items(Joi.number().required())
+            .items(Joi.number())
             .optional(),
         })
         .optional(),
@@ -233,6 +242,7 @@ export const update = async (req: FastifyRequest) => {
           extraPayment: Joi.number(),
           finalAmount: Joi.number(),
           interestOnlyPeriod: Joi.number(),
+          processAsFunding: Joi.boolean(),
         })
         .optional(),
       startOffset: Joi.number().optional(),
