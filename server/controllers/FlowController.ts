@@ -133,7 +133,6 @@ export const create = async (req: FastifyRequest) => {
         loanType: Joi.string(),
         loanAmount: Joi.number(),
         loanTerm: Joi.number(),
-        
         interestRate: Joi.number(),
         paymentsPerYear: Joi.number(),
         compoundFrequency: Joi.number(),
