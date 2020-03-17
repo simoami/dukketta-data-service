@@ -33,11 +33,13 @@
     "db:seed": "knex --knexfile server/db/knexfile.ts seed:run",
     "auth:secret": "node build/bin/auth.js secret",
     "auth:token": "node build/bin/auth.js token",
-    "auth:hash": "node build/bin/auth.js hash"
+    "auth:hash": "node build/bin/auth.js hash",
+    "release": "standard-version -a",
+    "postrelease": "git push --follow-tags origin develop"
   },
   "dependencies": {
     "@casl/ability": "^3.4.0",
-    "@hapi/boom": "^7.4.3",
+    "@hapi/boom": "^7.4.11",
     "@sendgrid/mail": "^6.4.0",
     "@sentry/node": "5.10.2",
     "accesscontrol": "^2.2.1",
@@ -84,6 +86,8 @@
     "@babel/node": "^7.8.3",
     "@babel/plugin-proposal-class-properties": "^7.8.3",
     "@babel/preset-env": "^7.8.3",
+    "@commitlint/cli": "^8.3.5",
+    "@commitlint/config-conventional": "^8.3.4",
     "@types/bcrypt": "^3.0.0",
     "@types/boom": "^7.3.0",
     "@types/config": "^0.0.36",
@@ -102,11 +106,13 @@
     "eslint-plugin-import": "^2.20.0",
     "eslint-plugin-prettier": "^3.1.2",
     "fastify-cli": "^1.0.0",
+    "husky": "^4.2.3",
     "jest": "^25.1.0",
     "module-alias": "^2.2.2",
     "nodemon": "^1.18.11",
     "prettier": "^1.19.1",
     "rimraf": "^3.0.0",
+    "standard-version": "^7.1.0",
     "tap": "^12.5.3",
     "ts-jest": "^25.2.0",
     "ts-node-dev": "^1.0.0-pre.44",
@@ -119,6 +125,11 @@
   },
   "engines": {
     "node": ">=10.0.0"
+  },
+  "husky": {
+    "hooks": {
+      "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
+    }
   },
   "_moduleAliases": {
     "@models": "build/server/models",
