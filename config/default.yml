@@ -45,5 +45,5 @@ services:
 
   # Error tracking using Sentry
   sentry:
-    dsn: 
+    dsn: sentry-dsn
     environment: local

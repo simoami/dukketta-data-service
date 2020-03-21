@@ -1,7 +1,7 @@
 import 'reflect-metadata'
 import 'module-alias/register'
 import boom from '@hapi/boom'
-import Sentry from '@sentry/node'
+import * as Sentry from '@sentry/node'
 import fastify from 'fastify'
 import fastifyBlipp from 'fastify-blipp'
 import fastifyCookie from 'fastify-cookie'
@@ -94,7 +94,7 @@ async function build(opts: any = {}) {
       database.connect()
       server.log.info('Database Connected!')
       if (sentryEnabled) {
-        server.log.info('Initialize Sentry client')
+        server.log.info(`Initialize Sentry client for ${sentryConfig.environment}`)
         Sentry.init(sentryConfig)
       }
     }
@@ -145,7 +145,7 @@ if (require.main === module) {
         censor: '**',
       },
       useLevelLabels: true,
-      changeLevelName: 'levelname',
+      levelKey: 'levelname',
       // timestamp: pino.stdTimeFunctions.epochTime,
       messageKey: 'message',
       serializers: {
