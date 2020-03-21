@@ -73,12 +73,14 @@ async function build(opts: any = {}) {
     }
 
     // Sentry
-
     sentryEnabled &&
+      statusCode >= 500 &&
       Sentry.withScope(scope => {
         scope.setUser({
+          id: String(req.accessToken?.id ?? ''),
           ip_address: req.locals.ipAddress,
         })
+        scope.setTag('organization', String(req.tenant?.id ?? ''))
         scope.setTag('path', req.raw.url)
         Sentry.captureException(error)
       })

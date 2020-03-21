@@ -41,7 +41,7 @@
     "@casl/ability": "^3.4.0",
     "@hapi/boom": "^7.4.11",
     "@sendgrid/mail": "^6.4.0",
-    "@sentry/node": "5.10.2",
+    "@sentry/node": "5.15.0",
     "accesscontrol": "^2.2.1",
     "bcrypt": "^3.0.6",
     "config": "^3.1.0",
