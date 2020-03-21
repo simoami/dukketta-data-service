@@ -12,3 +12,6 @@ services:
     user: dukketta-user
     password: ***REMOVED***
     env: prod
+
+  sentry:
+    environment: prod
