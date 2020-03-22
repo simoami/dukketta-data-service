@@ -81,7 +81,9 @@ async function build(opts: any = {}) {
           ip_address: req.locals.ipAddress,
         })
         scope.setTag('organization', String(req.tenant?.id ?? ''))
-        scope.setTag('path', req.raw.url)
+        scope.setTag('path', `${req.raw.method} ${req.raw.url}`)
+        scope.setTag('reqId', req.id)
+        req.body && scope.setTag('body', JSON.stringify(req.body))
         Sentry.captureException(error)
       })
 
