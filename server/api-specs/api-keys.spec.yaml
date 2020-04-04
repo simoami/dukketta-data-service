@@ -1,0 +1,194 @@
+openapi: 3.0.0
+info:
+  title: ApiKey Service
+  version: "1.0"
+  description: Service to manage api-keys
+paths:
+  /v1/api-keys:
+    get:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      apiKeys:
+                        type: array
+                        items:
+                          $ref: ./server/api-specs/common.spec.yaml#/components/schemas/ApiKey
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      summary: List api keys
+      operationId: listApiKeys
+      tags:
+        - api-keys
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                scopes:
+                  type: string
+                ipRestrictions:
+                  type: string
+                referrerRestrictions:
+                  type: string
+              required:
+                - scopes
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      apiKey:
+                        type: object
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/ApiKey
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      summary: Create an api key
+      operationId: createApiKey
+      tags:
+        - api-keys
+  /v1/api-keys/{id}:
+    get:
+      summary: Get an api key
+      description: Get an api key by id
+      operationId: getApiKey
+      tags:
+        - api-keys
+      parameters:
+        - schema:
+            type: string
+          name: id
+          in: path
+          required: true
+          description: The api key id
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      apiKey:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/ApiKey
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+    put:
+      summary: Update an api key
+      description: Update an api key by id
+      operationId: patchApiKey
+      tags:
+        - api-keys
+      parameters:
+        - schema:
+            type: string
+          name: id
+          in: path
+          required: true
+          description: The api key id
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                subdomain:
+                  type: string
+              required:
+                - name
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      exists:
+                        type: boolean
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+    delete:
+      summary: Delete an api key
+      description: Delete an api key by id
+      operationId: deleteApiKey
+      tags:
+        - api-keys
+      parameters:
+        - schema:
+            type: string
+          name: id
+          in: path
+          required: true
+          description: The api key id
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+  /v1/api-keys/{id}/logs:
+    get:
+      summary: Get an api key access log
+      description: Get an api key access log by id
+      operationId: getApiKeyLogs
+      tags:
+        - api-keys
+      parameters:
+        - schema:
+            type: string
+          name: id
+          in: path
+          required: true
+          description: The api key id
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+                allOf:
+                  - type: object
+                    properties:
+                      logs:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/ApiKey
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+
+tags:
+  - name: api-keys
+servers:
+  - url: "{protocol}://{server}/api"
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: https
+      server:
+        default: localhost:5000
+        enum:
+          - localhost:5000
+          - app.dukketta.local
+          - app.dev-dukketta.com
+          - app.dukketta.com

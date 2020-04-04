@@ -7,9 +7,11 @@ import { isMatch } from 'matcher'
 import config from 'config'
 import crypto from 'crypto'
 import { FastifyRequest } from 'fastify'
+import generate from 'project-name-generator'
 import { Errors } from '@lib/errors'
 import { Membership } from '@models/Membership'
 import { Organization } from '@models/Organization'
+import { IMembershipService } from '@services/IMembershipService'
 import { ApiKeyResponse } from './jwt'
 import { Token } from './enums'
 
@@ -21,11 +23,11 @@ export const getTenantFromRequest = (req: FastifyRequest): Organization => {
 
 // TODO this is actually fetching a tenant specific membership data.
 // doesn't work for global/unauth app routes. rename for clarity
-export const getMembershipFromRequest = async (req: FastifyRequest, service): Promise<Membership> => {
+export const getMembershipFromRequest = async (req: FastifyRequest, service: IMembershipService): Promise<Membership> => {
   const id = req.accessToken && req.accessToken.id
   const tenant = getTenantFromRequest(req)
   if (!id || !tenant) return null
-  const membership = await service.getProfile(id, tenant.id)
+  const membership = await service.getMembershipForUserOrganization(id, tenant.id)
   return membership
 }
 
@@ -146,7 +148,13 @@ export const hashIdToId = (id: number | string): string => {
  */
 export const removeFalsyValues = (obj: any) => {
   if (obj && typeof obj === 'object') {
-    return Object.fromEntries(Object.entries(obj).filter(([, v]) => v))
+    const newObj = {}
+    Object.keys(obj).forEach(prop => {
+      if (obj[prop]) {
+        newObj[prop] = obj[prop]
+      }
+    })
+    return newObj
   }
   return obj
 }
@@ -212,4 +220,14 @@ export function camelToUnderscore(key) {
  */
 export function anonymizeIpAddress(ip: string): string {
   return anonymize(ip) || ip
+}
+
+export function isApiKeyResponse(token) {
+  if (typeof token !== 'object') return false
+  return (token as ApiKeyResponse).sub == Token.API_KEY
+}
+
+export function generateName() {
+  const name = generate({ words: 2, alliterative: true }).spaced
+  return capitalizeFullName(name)
 }

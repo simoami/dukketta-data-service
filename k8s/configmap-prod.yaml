@@ -6,4 +6,4 @@ metadata:
 data:
   NODE_CONFIG_ENV: prod
   SENDGRID_API_KEY: ***REMOVED***
-
+  SENTRY_DSN: 

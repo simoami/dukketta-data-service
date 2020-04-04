@@ -1,5 +1,4 @@
 import { Membership } from '@models/Membership'
-import { User } from '@models/User'
 import { Role } from '@models/Role'
 import { MembershipRole } from '@lib/enums'
 import { Organization } from '@models/Organization'
@@ -23,8 +22,11 @@ export interface IMembershipService extends IPersistenceService<Membership> {
   getMembershipsForOrganization(id: number, query: QueryParams, includes: any): Promise<Membership[]>
   getMembershipForUserOrganization(userId: number, organizationId: number): Promise<Membership>
   getProfile: (id: number, organizationId: number) => Promise<Membership>
+  getMembership: (id: number, organizationId: number) => Promise<Membership>
   createMembership: (data: Partial<Membership>, role: MembershipRole | Role) => Promise<Membership>
-  deleteMembership: (membershipId: number, tokenUserId: number) => Promise<void>
+  deactivateMembership: (membershipId: number) => Promise<void>
+  reactivateMembership: (membershipId: number) => Promise<void>
+  deleteMembership: (membershipId: number) => Promise<void>
   /**
    * Load memberships where user is an owner
    */
@@ -33,12 +35,12 @@ export interface IMembershipService extends IPersistenceService<Membership> {
     userId: number | ApiKeyResponse,
     recipients: {},
     role: string,
-    organization: string | Organization,
+    organization: number | Organization,
     locals: IRequestLocals,
     addToExistingProjects: boolean,
     addToFutureProjects: boolean,
   ) => Promise<string[]>
-  resendInvite: (user: number | User, membershipId: number) => Promise<void>
+  resendInvite: (membershipId: number | Membership, tokenUserId: number) => Promise<void>
   transferOwnership: (sourceMembershipId: number, targetMembershipId: number, password: string, organizationId: number) => Promise<void>
   joinMembership: (membershipId: number, tokenUserId: number) => Promise<void>
 }

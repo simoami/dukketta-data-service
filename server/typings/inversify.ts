@@ -8,6 +8,7 @@ export const TYPES = {
   MailService: Symbol.for('MailService'),
   MembershipService: Symbol.for('MembershipService'),
   OrganizationService: Symbol.for('OrganizationService'),
+  ApiKeyService: Symbol.for('ApiKeyService'),
   ProjectMembershipService: Symbol.for('ProjectMembershipService'),
   ProjectTemplateService: Symbol.for('ProjectTemplateService'),
   ProjectService: Symbol.for('ProjectService'),

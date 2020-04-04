@@ -49,6 +49,7 @@ export interface IConfigSendgrid {
 
 export interface IConfigSentry {
   dsn: string
+  environment?: string
 }
 
 export interface IConfigMicroservice {

@@ -118,6 +118,25 @@ yarn auth:token 1 1
 > ***REMOVED***
 ```
 
+### Commit and Release
 
+Commit messages need to follow the Conventional Commits specification.
+https://www.conventionalcommits.org/en/v1.0.0/
+
+```
+<type>[optional scope]: <description>
+```
+where type is:
+- fix: patches a bug in your codebase and will trigger a patch version bump
+- feat: introduces a new feature to the codebase and will trigger a minor version bump
+- BREAKING CHANGE: a commit that has a footer BREAKING CHANGE:, or appends a ! after 
+  the type/scope, introduces a breaking API change and will trigger a major version bump
+- types other than fix: and feat: are allowed. Recommended types are:
+  build:, chore:, ci:, docs:, style:, refactor:, perf:, test: will trigger a patch update
+
+  To release and push changes to develop, use:
+  ```
+  yarn release
+  ```
 
 

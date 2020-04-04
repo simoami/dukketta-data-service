@@ -1,10 +1,17 @@
-import { Ability, RawRule, ForbiddenError } from '@casl/ability'
+import { Ability, RawRule } from '@casl/ability'
 import { permittedFieldsOf } from '@casl/ability/extra'
+import { Membership } from '@models/Membership'
+import { Organization } from '@models/Organization'
 import { User } from '@models/User'
-import { OrgScopes, UserScopes, ProjectScopes, ReportScopes } from './enums'
-import { pick } from './common'
+import { IMembershipService } from '@services/IMembershipService'
+import { OrgScopes, UserScopes, ProjectScopes, ReportScopes, MembershipRole } from './enums'
+import { container } from '../inversify.config'
+import { TYPES } from '../typings/inversify'
+import { pick, isApiKeyResponse } from './common'
 import { Errors } from './errors'
 import { ApiKeyResponse } from './jwt'
+
+const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 
 export interface Dict<T = any> {
   [key: string]: T
@@ -67,12 +74,11 @@ interface IActionRule {
   field?: string
 }
 
-interface IUserRole {
-  slug: string
-}
 interface IUser {
-  id: number | number
-  role?: IUserRole
+  id: number
+  membershipId: number
+  organizationId: number
+  role: string
 }
 
 /**
@@ -97,48 +103,21 @@ export function mapActionToAbilityParams(action: ProjectScopes | ReportScopes | 
     // 'organizations:subscription:manage': { action: Action.UPDATE, subject: Subject.ACCOUNT_SUBSCRIPTION },
     [UserScopes.READ_USER]: { action: Action.READ, subject: Subject.USER },
     [UserScopes.UPDATE_USER]: { action: Action.UPDATE, subject: Subject.USER },
-    [UserScopes.CHANGE_PASSWORD]: {
-      action: Action.UPDATE,
-      subject: Subject.USER,
-      field: 'password',
-    },
+    [UserScopes.CHANGE_PASSWORD]: { action: Action.UPDATE, subject: Subject.USER, field: 'password' },
     [UserScopes.DELETE_USER]: { action: Action.DELETE, subject: Subject.USER },
     [UserScopes.READ_USER_MEMBERSHIPS]: { action: Action.READ, subject: Subject.MEMBERSHIP },
-    [UserScopes.ENABLE_USER_2FA]: {
-      action: Action.UPDATE,
-      subject: Subject.USER,
-      field: 'twoFactorEnabled',
-    },
-    [UserScopes.DISABLE_USER_2FA]: {
-      action: Action.UPDATE,
-      subject: Subject.USER,
-      field: 'twoFactorEnabled',
-    },
+    [UserScopes.ENABLE_USER_2FA]: { action: Action.UPDATE, subject: Subject.USER, field: 'twoFactorEnabled' },
+    [UserScopes.DISABLE_USER_2FA]: { action: Action.UPDATE, subject: Subject.USER, field: 'twoFactorEnabled' },
     [UserScopes.READ_USER_BACKUP_CODES]: { action: Action.READ, subject: Subject.BACKUP_CODE },
-    [UserScopes.REGENERATE_USER_BACKUP_CODES]: {
-      action: Action.UPDATE,
-      subject: Subject.BACKUP_CODE,
-    },
-    [UserScopes.CREATE_USER_ACCESS_TOKENS]: {
-      action: Action.CREATE,
-      subject: Subject.ACCESS_TOKEN,
-    },
+    [UserScopes.REGENERATE_USER_BACKUP_CODES]: { action: Action.UPDATE, subject: Subject.BACKUP_CODE },
+    [UserScopes.CREATE_USER_ACCESS_TOKENS]: { action: Action.CREATE, subject: Subject.ACCESS_TOKEN },
     [UserScopes.READ_USER_ACCESS_TOKENS]: { action: Action.READ, subject: Subject.ACCESS_TOKEN },
-    [UserScopes.UPDATE_USER_ACCESS_TOKENS]: {
-      action: Action.UPDATE,
-      subject: Subject.ACCESS_TOKEN,
-    },
-    [UserScopes.DELETE_USER_ACCESS_TOKENS]: {
-      action: Action.DELETE,
-      subject: Subject.ACCESS_TOKEN,
-    },
+    [UserScopes.UPDATE_USER_ACCESS_TOKENS]: { action: Action.UPDATE, subject: Subject.ACCESS_TOKEN },
+    [UserScopes.DELETE_USER_ACCESS_TOKENS]: { action: Action.DELETE, subject: Subject.ACCESS_TOKEN },
     [UserScopes.CREATE_USER_EMAILS]: { action: Action.CREATE, subject: Subject.EMAIL },
     [UserScopes.READ_USER_EMAILS]: { action: Action.READ, subject: Subject.EMAIL },
     [UserScopes.DELETE_USER_EMAILS]: { action: Action.DELETE, subject: Subject.EMAIL },
-    [UserScopes.RESEND_USER_EMAIL_VERIFICATION]: {
-      action: Action.RESEND_VERIFICATION,
-      subject: Subject.EMAIL,
-    },
+    [UserScopes.RESEND_USER_EMAIL_VERIFICATION]: { action: Action.RESEND_VERIFICATION, subject: Subject.EMAIL },
     [UserScopes.CREATE_USER_IDENTITY]: { action: Action.CREATE, subject: Subject.IDENTITY },
     [UserScopes.READ_USER_IDENTITY]: { action: Action.READ, subject: Subject.IDENTITY },
     [UserScopes.DELETE_USER_IDENTITY]: { action: Action.DELETE, subject: Subject.IDENTITY },
@@ -178,42 +157,6 @@ export function mapActionToAbilityParams(action: ProjectScopes | ReportScopes | 
   return checks[action]
 }
 
-// export class ApiPermission {
-//   action: ApiAction
-//   resource: ApiResource
-//   ownId: any
-//   ownType: any
-
-//   constructor(action: ApiAction, resource: ApiResource, ownId?: any, ownType?: any) {
-//     this.action = action
-//     this.resource = resource
-//     this.ownId = ownId
-//     this.ownType = ownType
-//   }
-
-//   owned(entity: any, userId: number): boolean {
-//     switch (this.ownType) {
-//       case 'objectId':
-//         return entity[this.ownId] === userId
-//     }
-//   }
-// }
-
-// const resource = ApiResource.USER // because controller or method relates to user
-// const to = (action: ApiAction) => new ApiPermission(action, resource, 'id', 'objectId')
-// // resource specific action like 'login-as' or 'approve-achievement-for'
-// to(ApiAction.UPDATE)
-
-// const roles = user.roles
-// const permission = (action: string, owned: boolean): ac.Permission =>
-//   this.access.can(roles)[action + (owned ? 'Own' : '')](intent.resource)
-
-// own = intent.ownId ? intent.owned(request.body, user.id) : false
-
-// request.body = permission(intent.action, own).filter(request.body)
-
-// return permission(intent.action, own).granted
-
 /**
  * Important note: in this grants you can define create, update and delete permissions on a attribute level.
  *
@@ -231,44 +174,88 @@ export function mapActionToAbilityParams(action: ProjectScopes | ReportScopes | 
  * controlled e.g. on the model level (timecreated), some part in the controller and some part in the grants.
  */
 
-function getRulesFor(user: IUser, target: any): RawRule[] {
-  const { role: { slug: role } = { slug: null }, id } = user
+function getPoliciesForUser(user: IUser): RawRule[] {
   const allRules: { [k: string]: RawRule[] } = {
     [Role.ACCOUNT_OWNER]: [
-      { subject: Subject.USER, actions: Action.CRUD },
+      // MEMBERSHIPS
+      { subject: Subject.MEMBERSHIP, actions: [Action.CREATE] },
+      {
+        subject: Subject.MEMBERSHIP,
+        actions: [Action.READ, Action.UPDATE],
+        conditions: { organizationId: user.organizationId },
+      },
+      {
+        subject: Subject.MEMBERSHIP,
+        actions: [Action.DELETE],
+        conditions: { 'role.slug': { $ne: 'account_owner' }, userId: { $ne: user.id }, organizationId: user.organizationId },
+        reason: 'cannot delete account owners',
+      },
+      // ORGANIZATIONS
+      { subject: Subject.ORGANIZATION, actions: [Action.CREATE] },
+      {
+        subject: Subject.ORGANIZATION,
+        actions: [Action.READ, Action.UPDATE, Action.DELETE],
+        conditions: { id: user.organizationId },
+      },
+      // API KEYS
+      {
+        subject: Subject.API_KEY,
+        actions: [Action.CRUD],
+        conditions: { organizationId: user.organizationId },
+      },
+      // PROJECTS
       { subject: Subject.PROJECT, actions: Action.MANAGE },
     ],
     [Role.ADMIN]: [
-      { subject: Subject.USER, actions: [Action.CREATE, Action.READ] },
-      target && {
-        subject: Subject.USER,
+      // MEMBERSHIPS
+      { subject: Subject.MEMBERSHIP, actions: [Action.CREATE] },
+      { subject: Subject.MEMBERSHIP, actions: [Action.READ], conditions: { organizationId: user.organizationId } },
+      {
+        subject: Subject.MEMBERSHIP,
         actions: [Action.UPDATE, Action.DELETE],
-        conditions: { 'role.slug': { $ne: 'account_owner' } },
-        reason: 'admins cannot manage account owners',
+        conditions: { 'role.slug': { $ne: 'account_owner' }, organizationId: user.organizationId },
+        reason: 'cannot update or delete account owners',
       },
+      // ORGANIZATIONS
+      {
+        subject: Subject.ORGANIZATION,
+        actions: [Action.READ, Action.UPDATE],
+        conditions: { id: user.organizationId },
+      },
+      // API KEYS
+      {
+        subject: Subject.API_KEY,
+        actions: [Action.CRUD],
+        conditions: { organizationId: user.organizationId },
+      },
+      // PROJECTS
       { subject: Subject.PROJECT, actions: Action.MANAGE },
     ],
     [Role.MEMBER]: [
-      { subject: Subject.USER, actions: [Action.CREATE, Action.READ] },
-      target && {
-        subject: Subject.USER,
-        actions: [Action.UPDATE, Action.DELETE],
-        conditions: { id },
+      // MEMBERSHIPS
+      // add rules specific to target instances
+      {
+        subject: Subject.MEMBERSHIP,
+        actions: [Action.DELETE],
+        conditions: { userId: user.id },
         reason: 'members cannot manage other accounts',
       },
+      // ORGANIZATIONS - no access
+      // API KEYS - no access
+      // PROJECTS
       { subject: Subject.PROJECT, actions: Action.MANAGE },
     ],
   }
-  if (role in allRules) {
-    return allRules[role].filter(p => p)
+  if (user.role in allRules) {
+    // NOTE filter(p=> p) to remove falsy values from rules array
+    return allRules[user.role].filter(p => p)
   }
   return []
 }
 
-export function getAbility(user: IUser, subject: Subject | Record<string, any>) {
-  const target = typeof subject == 'string' ? null : subject
-  const rules = getRulesFor(user, target)
-  // TODO add dynamic rules thgat are dependent of subject instance
+export function getAbility(user: IUser) {
+  const rules = getPoliciesForUser(user)
+  // TODO add dynamic rules that are dependent of subject instance
   return new Ability(rules)
 }
 
@@ -280,12 +267,12 @@ interface MEMBER {
 }
 
 export function isAllowed(options: MEMBER) {
-  const ability = getAbility(options.user, options.subject)
+  const ability = getAbility(options.user)
   return ability.can(options.action, options.subject, options.field)
 }
 
 /**
- * Convinience wrapper to retrieve permitted fields
+ * Convenience wrapper to retrieve permitted fields
  */
 export function filter(ability: Ability, action: Action, subject: Record<string, any>) {
   const allProductFields = typeof subject === 'string' ? [] : Object.keys(subject.props)
@@ -295,68 +282,90 @@ export function filter(ability: Ability, action: Action, subject: Record<string,
   return pick(subject, ...allowedFields)
 }
 
-export async function can(
-  user: IUser | string,
-  action: ProjectScopes | ReportScopes | OrgScopes | UserScopes,
-  target?: Subject | Record<string, any>,
-) {
-  let userObject: User | ApiKeyResponse | undefined = undefined
-  // const isApiKey = false
-  // const isAccessToken = false
-
-  if (typeof user === 'object') {
-    userObject = user as User
-    //  if ((user as ApiKeyResponse).sub == Tokens.API_KEY) {
-    //     isApiKey = true
-    //   } else if ((user as AccessTokenResponse).sub == Tokens.ACCESS_TOKEN) {
-    //     isAccessToken = true
-    //   } else {
-    //     userObject = user as User
-    //   }
-  } else {
-    userObject = await User.query().findById(user as string)
+class BasePolicy {
+  protected _granted = false
+  protected inverted = false
+  protected organizationId: number
+  // used to chain async api methods
+  protected promiseChain: Promise<any> = Promise.resolve()
+  get granted() {
+    return this.promiseChain.then(() => this._granted)
   }
-  if (!userObject || !userObject.id) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
-
-  // export function can(membership: Membership, subject: User, action: Action, options: Grant) {
-  // First check if current role can create "ANY" (ANY > OWN)
-  // if (!membership.user.active) {
-  //   return false
-  // }
-  const abilityOptions = mapActionToAbilityParams(action)
-  const ability = getAbility(userObject, target || abilityOptions.subject)
-
-  // if (target && granted) {
-  const granted = ability.can(abilityOptions.action, target || abilityOptions.subject, abilityOptions.field)
-  // }
-  return { granted }
+  orThrow() {
+    return this.promiseChain.then(() => {
+      if (!this._granted) throw Errors.FORBIDDEN()
+    })
+  }
+  of(organizationId: number | Organization) {
+    const id = organizationId && typeof organizationId === 'object' ? organizationId.id : (organizationId as number)
+    this.organizationId = id
+    return this
+  }
 }
 
-export async function canOrThrow(
-  user: IUser | string,
-  action: ProjectScopes | ReportScopes | OrgScopes | UserScopes,
-  target?: Subject | Record<string, any>,
-) {
-  let userObject: User | ApiKeyResponse | undefined = undefined
-  // const isApiKey = false
-  // const isAccessToken = false
-
-  if (typeof user === 'object') {
-    userObject = user as User
-    //  if ((user as ApiKeyResponse).sub == Tokens.API_KEY) {
-    //     isApiKey = true
-    //   } else if ((user as AccessTokenResponse).sub == Tokens.ACCESS_TOKEN) {
-    //     isAccessToken = true
-    //   } else {
-    //     userObject = user as User
-    //   }
-  } else {
-    userObject = await User.query().findById(user as string)
+class ApiKeyPolicy extends BasePolicy {
+  private apiKey: ApiKeyResponse
+  constructor(apiKey: ApiKeyResponse) {
+    super()
+    this.apiKey = apiKey
   }
-  if (!userObject || !userObject.id) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
+  access(action: ProjectScopes | ReportScopes | OrgScopes | UserScopes, target?: Subject | Record<string, any>): ApiKeyPolicy {
+    if (!this.apiKey) {
+      this._granted = false
+      return this
+    }
+    // TODO use target prop in this fn
+    console.log(target)
+    this.promiseChain = this.promiseChain.then(() => {
+      // TODO ensure api key is active
+      const permissions = this.apiKey.scopes.split(',')
+      this._granted = permissions.includes(action)
+    })
+    return this
+  }
+}
 
-  const abilityOptions = mapActionToAbilityParams(action)
-  const ability = getAbility(userObject, target || abilityOptions.subject)
+type GetMembershipFn = (organizationId: number) => Promise<Membership>
+class RolePolicy extends BasePolicy {
+  private user: number
+  private getMembershipFn: GetMembershipFn
 
-  ForbiddenError.from(ability).throwUnlessCan(abilityOptions.action, target || abilityOptions.subject, abilityOptions.field)
+  constructor(user?: number, getMembershipFn?: GetMembershipFn) {
+    super()
+    this.getMembershipFn = getMembershipFn
+    this.user = user
+  }
+  access(action: ProjectScopes | ReportScopes | OrgScopes | UserScopes, target?: Subject | Record<string, any>): RolePolicy {
+    if (!this.user || !this.getMembershipFn) {
+      this._granted = false
+      return this
+    }
+    this.promiseChain = this.promiseChain
+      .then(() => this.getMembershipFn(this.organizationId))
+      .then(membership => {
+        if (!membership || !membership.accepted) throw Errors.RESOURCE_NOT_FOUND('membership-not-found')
+        const role = membership.role.slug as MembershipRole
+        const abilityOptions = mapActionToAbilityParams(action)
+        const user = { id: this.user, membershipId: membership.id, organizationId: membership.organizationId, role }
+        const ability = getAbility(user)
+        // if (target && granted) {
+        this._granted = ability[this.inverted ? 'cannot' : 'can'](
+          abilityOptions.action,
+          target || abilityOptions.subject,
+          abilityOptions.field,
+        )
+        // }
+      })
+    return this
+  }
+}
+
+export function can(userOrToken: number | User | ApiKeyResponse) {
+  if (!userOrToken) throw Errors.AUTH_INVALID_TOKEN('unauthenticated')
+  if (isApiKeyResponse(userOrToken)) {
+    return new ApiKeyPolicy(userOrToken as ApiKeyResponse)
+  }
+  const userId = userOrToken && typeof userOrToken === 'object' ? userOrToken.id : (userOrToken as number)
+  const getMembership = async organizationId => membershipService.getMembershipForUserOrganization(userId, organizationId)
+  return new RolePolicy(userId, getMembership)
 }

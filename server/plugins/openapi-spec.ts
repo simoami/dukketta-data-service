@@ -12,6 +12,8 @@ import * as ProjectTemplateController from '@controllers/ProjectTemplateControll
 import * as RoleController from '@controllers/RoleController'
 import * as ReportController from '@controllers/ReportController'
 import * as UserController from '@controllers/UserController'
+import * as ApiKeyController from '@controllers/ApiKeyController'
+
 // TODO DI restore
 const multiOptions: Array<{ specification: string; service: object }> = [
   {
@@ -57,6 +59,10 @@ const multiOptions: Array<{ specification: string; service: object }> = [
   {
     specification: path.join(__dirname, '../api-specs/reports.spec.yaml'),
     service: ReportController,
+  },
+  {
+    specification: path.join(__dirname, '../api-specs/api-keys.spec.yaml'),
+    service: ApiKeyController,
   },
 ]
 

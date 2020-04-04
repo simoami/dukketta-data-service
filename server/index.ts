@@ -1,7 +1,7 @@
 import 'reflect-metadata'
 import 'module-alias/register'
 import boom from '@hapi/boom'
-import Sentry from '@sentry/node'
+import * as Sentry from '@sentry/node'
 import fastify from 'fastify'
 import fastifyBlipp from 'fastify-blipp'
 import fastifyCookie from 'fastify-cookie'
@@ -18,8 +18,8 @@ import { accessTokenPlugin } from '@plugins/access-token'
 import * as database from '@lib/database'
 import { IConfigSentry } from './typings/config'
 
-const sentryConfig = config.get<IConfigSentry>('services.sendgrid')
-
+const sentryConfig = config.get<IConfigSentry>('services.sentry')
+const sentryEnabled = !!(sentryConfig && sentryConfig.environment !== 'local')
 process.send = process.send || (() => true)
 
 async function build(opts: any = {}) {
@@ -71,6 +71,22 @@ async function build(opts: any = {}) {
     } else {
       req.log.error(error)
     }
+
+    // Sentry
+    sentryEnabled &&
+      statusCode >= 500 &&
+      Sentry.withScope(scope => {
+        scope.setUser({
+          id: String(req.accessToken?.id ?? ''),
+          ip_address: req.locals.ipAddress,
+        })
+        scope.setTag('organization', String(req.tenant?.id ?? ''))
+        scope.setTag('path', `${req.raw.method} ${req.raw.url}`)
+        scope.setTag('reqId', req.id)
+        req.body && scope.setTag('body', JSON.stringify(req.body))
+        Sentry.captureException(error)
+      })
+
     return commonWrapper(req, rep, { ...error.data, ...payload })
   })
   server.server.setTimeout(config.get<number>('serverTimeout'))
@@ -81,8 +97,8 @@ async function build(opts: any = {}) {
       server.log.info('Setup database configuration')
       database.connect()
       server.log.info('Database Connected!')
-      if (sentryConfig.dsn) {
-        server.log.info('Initialize Sentry client')
+      if (sentryEnabled) {
+        server.log.info(`Initialize Sentry client for ${sentryConfig.environment}`)
         Sentry.init(sentryConfig)
       }
     }
@@ -133,7 +149,7 @@ if (require.main === module) {
         censor: '**',
       },
       useLevelLabels: true,
-      changeLevelName: 'levelname',
+      levelKey: 'levelname',
       // timestamp: pino.stdTimeFunctions.epochTime,
       messageKey: 'message',
       serializers: {

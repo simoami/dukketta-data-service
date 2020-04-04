@@ -13,5 +13,5 @@ services:
     password: ***REMOVED***
     env: dev
 
-
-
+  sentry:
+    environment: dev
