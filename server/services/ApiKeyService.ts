@@ -1,6 +1,7 @@
 // implementation of the operations in the openapi specification
 import { injectable } from 'inversify'
 import config from 'config'
+import moment from 'moment'
 import { ApiKey } from '@models/ApiKey'
 import { KeyValue } from '@typings/globals'
 import { generateName } from '@lib/common'
@@ -8,7 +9,6 @@ import { apiKeyToken } from '@lib/jwt'
 import { IConfigAuthService } from '@typings/config'
 import { PersistenceService } from './PersistenceService'
 import { IApiKeyService } from './IApiKeyService'
-import moment from 'moment'
 
 const authConfig = config.get<IConfigAuthService>('services.auth')
 
