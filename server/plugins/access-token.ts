@@ -35,7 +35,7 @@ export const accessTokenPlugin = fastifyPlugin(
           }
         }
         if (token) {
-          const decodedToken = await decodeToken(token, Token.AUTH_TOKEN)
+          const decodedToken = await decodeToken<TokenResponse>(token, Token.AUTH_TOKEN)
           // TODO add blacklisted tokens with redis cache support
           // await checkInvalidatedToken(token)
           req.accessToken = decodedToken

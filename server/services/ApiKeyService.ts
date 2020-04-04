@@ -1,0 +1,53 @@
+// implementation of the operations in the openapi specification
+import { injectable } from 'inversify'
+import config from 'config'
+import { ApiKey } from '@models/ApiKey'
+import { KeyValue } from '@typings/globals'
+import { generateName } from '@lib/common'
+import { apiKeyToken } from '@lib/jwt'
+import { IConfigAuthService } from '@typings/config'
+import { PersistenceService } from './PersistenceService'
+import { IApiKeyService } from './IApiKeyService'
+import moment from 'moment'
+
+const authConfig = config.get<IConfigAuthService>('services.auth')
+
+@injectable()
+export class ApiKeyService extends PersistenceService<ApiKey> implements IApiKeyService {
+  public model = ApiKey
+
+  /**
+   * Get all api keys that the user belongs to
+   */
+  public getApiKeysByOrganizationId = async organizationId => {
+    const apiKeys = await this.findAll().where('organizationId', organizationId)
+    // .andWhere('active', true)
+    return apiKeys
+  }
+
+  public createApiKey = async (apiKey: Partial<ApiKey>): Promise<ApiKey> => {
+    if (!apiKey.name) {
+      apiKey.name = generateName()
+    }
+    apiKey.expiresAt = apiKey.expiresAt || moment(authConfig.apiKeyMaxExpiry).toISOString()
+    apiKey.jwtApiKey = await apiKeyToken(apiKey)
+
+    const key = await this.create(apiKey)
+    // queueWebhook(organizationId, Webhooks.CREATE_API_KEY, apiKey);
+    return key
+  }
+
+  public patchApiKey = async (id: number, data: Partial<ApiKey>): Promise<ApiKey> => {
+    return await this.model.query().patchAndFetchById(id, data)
+  }
+
+  public deleteApiKey = async (id: number): Promise<void> => {
+    await this.delete(id)
+    // queueWebhook(organizationId, Webhooks.DELETE_ORGANIZATION);
+  }
+
+  public getApiKeyLogs = async (organizationId: number, apiKeyId: number, query: KeyValue): Promise<any[]> => {
+    console.log('getApiKeyLogs', organizationId, apiKeyId, query)
+    return []
+  }
+}

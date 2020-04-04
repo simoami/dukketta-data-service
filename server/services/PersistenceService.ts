@@ -17,6 +17,7 @@ const buildCriteria = (Model, queryParams: QueryParams = {}) => {
   criteria.limit = queryParams.limit || Model.LIMIT_DEFAULT || LIMIT_DEFAULT
   criteria.page = queryParams.page || 1
   criteria.search = queryParams.search
+  criteria.withArchived = queryParams.withArchived || false
 
   if (queryParams.sort) {
     // split all sorting fields up to a maximum of 5
@@ -62,11 +63,8 @@ export class PersistenceService<M extends BaseModel> implements IPersistenceServ
         .offset((criteria.page - 1) * criteria.limit)
         // .search(criteria.search)
         .modify(query => {
-          if (criteria.sort) {
-            criteria.sort.forEach(param => {
-              query.orderBy(param.field, param.order)
-            })
-          }
+          criteria.sort && criteria.sort.forEach(param => query.orderBy(param.field, param.order))
+          criteria.withArchived && query.withArchived()
         })
         .context(context)
     )

@@ -36,6 +36,8 @@ import { RoleService } from '@services/RoleService'
 import { MailService } from '@services/MailService'
 import { BackupCodeService } from '@services/BackupCodeService'
 import { LocationService } from '@services/LocationService'
+import { ApiKeyService } from '@services/ApiKeyService'
+import { IApiKeyService } from '@services/IApiKeyService'
 import { TYPES } from './typings/inversify'
 
 container
@@ -101,4 +103,8 @@ container
 container
   .bind<ILocationService>(TYPES.LocationService)
   .to(LocationService)
+  .inSingletonScope()
+container
+  .bind<IApiKeyService>(TYPES.ApiKeyService)
+  .to(ApiKeyService)
   .inSingletonScope()

@@ -10,7 +10,7 @@ export interface ApiKey {
   organizationId: number
   ipRestrictions?: string
   referrerRestrictions?: string
-  expiresAt?: Date
+  expiresAt?: string
 }
 
 export class ApiKey extends BaseModel {
@@ -28,7 +28,7 @@ export class ApiKey extends BaseModel {
       organizationId: { type: 'integer' },
       ipRestrictions: { type: 'string' },
       referrerRestrictions: { type: 'string' },
-      expiresAt: { type: 'date' },
+      expiresAt: { type: ['string', null], format: 'date-time' },
     },
   })
 

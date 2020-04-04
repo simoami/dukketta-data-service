@@ -7,6 +7,7 @@ import cryptoRandomString from 'crypto-random-string'
 import { decode, Secret, sign, SignOptions, verify } from 'jsonwebtoken'
 import Util from 'util'
 import config from 'config'
+import moment from 'moment'
 import { User } from '@models/User'
 import { ApiKey } from '@models/ApiKey'
 import { IConfigAuthService } from '../typings/config'
@@ -158,9 +159,9 @@ export const generateToken = (payload: Record<string, any>, expiresIn: string | 
  * @param {string} token the jwt token
  * @param {string} subject the jwt token type
  */
-export const decodeToken = (token, subject = Token.AUTH_TOKEN): TokenResponse | ApiKeyResponse => {
+export const decodeToken = <T>(token, subject = Token.AUTH_TOKEN): T => {
   const secret = Buffer.from(authConfig.secret, 'base64')
-  return verify(token, secret, { subject }) as TokenResponse | ApiKeyResponse
+  return (verify(token, secret, { subject }) as any) as T
 }
 
 // /**
@@ -215,7 +216,7 @@ export const acceptInviteToken = (id: number | string) => generateToken({ id }, 
 /**
  * Generate an API key JWT
  */
-export const apiKeyToken = (apiKey: ApiKey) => {
+export const apiKeyToken = (apiKey: Partial<ApiKey>) => {
   const createApiKey = removeFalsyValues(apiKey)
   delete createApiKey.createdAt
   delete createApiKey.jwtApiKey
@@ -223,9 +224,10 @@ export const apiKeyToken = (apiKey: ApiKey) => {
   delete createApiKey.name
   delete createApiKey.description
   delete createApiKey.expiresAt
+  delete createApiKey.active
   return generateToken(
     createApiKey,
-    (apiKey.expiresAt ? new Date(apiKey.expiresAt).getTime() : authConfig.apiKeyMaxExpiry) - new Date().getTime(),
+    (apiKey.expiresAt ? moment(apiKey.expiresAt).valueOf() : authConfig.apiKeyMaxExpiry) - moment().valueOf(),
     Token.API_KEY,
   )
 }

@@ -57,6 +57,17 @@ export class MembershipService extends PersistenceService<Membership> implements
     return member
   }
 
+  public getMembership = async (id: number, organizationId: number) => {
+    if (!id) return null
+    const membership = await this.findById(id)
+      .withArchived()
+      .withGraphFetched('[organization,user,role.permissions]')
+      .modifyGraph('organization', builder => builder.where('active', true))
+      .modifyGraph('user', builder => builder.where('active', true))
+    if (organizationId && membership.organizationId !== organizationId) return null
+    return membership
+  }
+
   getMembershipsForOrganization = (organizationId: number, query: QueryParams, includes: any): Promise<Membership[]> => {
     return this.findAll(query)
       .withTenant(organizationId)
@@ -64,9 +75,13 @@ export class MembershipService extends PersistenceService<Membership> implements
   }
 
   getMembershipForUserOrganization = (userId: number, organizationId: number): Promise<Membership> => {
-    return this.findOne({ userId })
-      .withTenant(organizationId)
-      .include('[user,role.permissions]')
+    return (
+      this.findOne({ userId })
+        .withTenant(organizationId)
+        // .modifyGraph('organization', builder => builder.where('active', true))
+        .modifyGraph('user', builder => builder.where('active', true))
+        .include('[user,role.permissions]')
+    )
   }
   /*
    * Create a new organization membership for a user
@@ -81,9 +96,9 @@ export class MembershipService extends PersistenceService<Membership> implements
   }
 
   /*
-   * Create a new organization membership for a user
+   * Deactivate a membership by id by soft delete.
    */
-  public deleteMembership = async (membershipId: number, tokenUserId: number) => {
+  public deactivateMembership = async (membershipId: number) => {
     // deleteItemFromCache(CacheCategories.USER_MEMBERSHIPS, membership.userId); // imported from staart
     // fetch role id
     const targetMembership = await this.findById(membershipId).withGraphJoined('[user,role]')
@@ -95,13 +110,42 @@ export class MembershipService extends PersistenceService<Membership> implements
       // Unable to remove the account owner. Delegate ownership to another user prior to removing membership
       throw Errors.FORBIDDEN('delete-account-owner-not-allowed')
     }
-    if (targetMembership.user.id !== tokenUserId) {
-      const membership = await this.getUserOrganizationMembership(tokenUserId, targetMembership.organizationId)
-      if (!membership || !membership.$hasAccess('users:manage')) {
-        throw Errors.FORBIDDEN()
-      }
+    await targetMembership.$query().delete()
+  }
+
+  /*
+   * Reactivate a membership by id.
+   */
+  public reactivateMembership = async (membershipId: number) => {
+    // deleteItemFromCache(CacheCategories.USER_MEMBERSHIPS, membership.userId); // imported from staart
+    // fetch role id
+    const targetMembership = await this.findById(membershipId)
+      .withArchived()
+      .withGraphJoined('[user,role]')
+    if (!targetMembership) {
+      throw Errors.RESOURCE_NOT_FOUND('membership-not-found')
     }
-    await this.delete(membershipId)
+    await targetMembership.$query().undelete()
+  }
+
+  /*
+   * Delete membership by id
+   */
+  public deleteMembership = async (membershipId: number) => {
+    // deleteItemFromCache(CacheCategories.USER_MEMBERSHIPS, membership.userId); // imported from staart
+    // fetch role id
+    const targetMembership = await this.findById(membershipId)
+      .withArchived()
+      .withGraphJoined('[user,role]')
+    if (!targetMembership) {
+      throw Errors.RESOURCE_NOT_FOUND('membership-not-found')
+    }
+    const role = await this.roleService.findById(targetMembership.roleId)
+    if (role.slug === MembershipRole.ACCOUNT_OWNER) {
+      // Unable to remove the account owner. Delegate ownership to another user prior to removing membership
+      throw Errors.FORBIDDEN('delete-account-owner-not-allowed')
+    }
+    await targetMembership.$query().forceDelete()
   }
 
   /**
@@ -171,7 +215,7 @@ export class MembershipService extends PersistenceService<Membership> implements
     userId: number | ApiKeyResponse,
     recipients: Recipient[],
     role: MembershipRole,
-    organization: string | Organization,
+    organization: number | Organization,
     locals: IRequestLocals,
     addToExistingProjects: boolean,
     addToFutureProjects: boolean,
@@ -211,7 +255,7 @@ export class MembershipService extends PersistenceService<Membership> implements
 
   private inviteMemberToOrganization = async (
     userId: number | ApiKeyResponse,
-    organization: string | Organization,
+    organization: number | Organization,
     newMemberName: string,
     newMemberEmail: string,
     role: MembershipRole | Role,
@@ -278,8 +322,8 @@ export class MembershipService extends PersistenceService<Membership> implements
     }
   }
 
-  public resendInvite = async (userId: number | User, membershipId: number | User) => {
-    const inviter = typeof userId !== 'object' ? await this.userService.findById(userId) : null
+  public resendInvite = async (membershipId: number | Membership, tokenUserId: number) => {
+    const inviter = await this.userService.findById(tokenUserId)
 
     const membership = await this.findById(membershipId).withGraphJoined('[user,organization]')
     if (!membership || !membership.user) {

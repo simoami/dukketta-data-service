@@ -4,141 +4,100 @@
  */
 
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, joiValidate, getIdentityFromRequest, hashIdToId } from '@lib/common'
-import { MembershipRole } from '@lib/enums'
-import { Errors } from '@lib/errors'
+import { joiValidate, getIdentityFromRequest, hashIdToId, getTokenOrKey } from '@lib/common'
+import { MembershipRole, OrgScopes } from '@lib/enums'
 import { requireAuthenticated } from '@services/AuthService'
 import { IMembershipService, InvitePayload } from '@services/IMembershipService'
+import { can } from '@lib/policy'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
 const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 
 /**
- * Lists account users
+ * Lists memberships
  * @async
  * @param {Request} request the request object
  * @param {Reply} reply the response object
  * @returns {Response} the response object containing the list of users
  */
 export const list = async (req: FastifyRequest) => {
-  requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.READ_ORG_MEMBERSHIPS)
+    .of(req.tenant?.id)
+    .orThrow()
 
   const { include } = req.query
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   includes.push('role.permissions', 'user')
 
-  const memberships = await membershipService.getMembershipsForOrganization(tenant.id, req.query, includes)
-
-  return { memberships }
-  // const members = memberships.map(m => {
-  //   let data = m.toJSON()
-  //   const user = data.user
-  //   data = {
-  //     ...data,
-  //     name: user && user.name,
-  //     title: user && user.title,
-  //     language: user && user.language,
-  //     lastLogin: user.lastLogin,
-  //     // email: user.email,
-  //     username: user.username,
-  //     status: user.active,
-  //   }
-  //   delete data.user
-  //   return data
-  // })
+  const memberships = await membershipService.getMembershipsForOrganization(req.tenant.id, req.query, includes)
   return { memberships }
 }
 
-// /**
-//  * Create a new user
-//  * @async
-//  * @param {Request} request the request object
-//  * @returns {Response} the response object containing the updated user
-//  */
-// export const create = async (req: FastifyRequest, rep: FastifyReply) => {
-//   const data = await UserService.add(request.payload)
-
-//   // make sure the password is not sent in the response
-//   delete data.password
-
-//   return h.response(data).created('/user/' + data.id)
-// }
-
 /**
- * Reactivate an inactive user
+ * Reactivate an inactive membership
  * @async
  * @param {Request} request the request object
  * @returns {Response} the response object containing the updated user
  */
-export const reactivate = async (req: FastifyRequest) => {
-  requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
-  // ACCESS CHECK
-  if (!membership || !membership.$hasAccess('users:manage')) {
-    throw Errors.FORBIDDEN()
-  }
+export const reactivate = async (req: FastifyRequest, rep: FastifyReply) => {
+  // requireAuthenticated(req)
   const id = parseInt(hashIdToId(req.params.id), 10)
-  const member = await membershipService
-    .findById(id)
-    .withTenant(tenant.id)
-    .withArchived()
-    .withGraphJoined('role')
-  if (!member) {
-    throw Errors.RESOURCE_NOT_FOUND()
-  }
-  if (member.role.slug === MembershipRole.ACCOUNT_OWNER) {
-    throw Errors.FORBIDDEN(
-      "Unable to reactive a user that is an account owner. Delegate current ownership to another user or change this member's role prior to reactivation",
-    )
-  }
-  await membershipService.patch(member, { deletedAt: null }, { userId: membership.userId }).withArchived()
-  return member
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.UPDATE_ORG_MEMBERSHIPS, await membershipService.getMembership(id, req.tenant?.id))
+    .of(req.tenant?.id)
+    .orThrow()
+
+  // const targetMembership = await membershipService
+  //   .findById(id)
+  //   .withTenant(tenant.id)
+  //   .withArchived()
+  //   .withGraphJoined('role')
+  // if (!targetMembership) {
+  //   throw Errors.RESOURCE_NOT_FOUND()
+  // }
+  // if (targetMembership.role.slug === MembershipRole.ACCOUNT_OWNER) {
+  //   throw Errors.FORBIDDEN(
+  //     "Unable to reactive a user that is an account owner. Delegate current ownership to another user or change this member's role prior to reactivation",
+  //   )
+  // }
+  await membershipService.reactivateMembership(id)
+  rep.code(204).send()
 }
 
 /**
- * Deactivate a user
+ * Deactivate a membership
  * @async
  * @param {Request} request the request object
  * @returns {Response} the response object containing the updated user
  */
-export const deactivate = async (req: FastifyRequest) => {
-  requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
-  // ACCESS CHECK
-  if (!membership || !membership.$hasAccess('users:manage')) {
-    throw Errors.FORBIDDEN()
-  }
+export const deactivate = async (req: FastifyRequest, rep: FastifyReply) => {
+  // const membership = await getMembershipFromRequest(req, membershipService)
   const id = parseInt(hashIdToId(req.params.id), 10)
-  const member = await membershipService
-    .findById(id)
-    .withTenant(tenant.id)
-    .withGraphJoined('role')
-  if (!member) {
-    throw Errors.RESOURCE_NOT_FOUND()
-  }
-  if (member.role.slug === MembershipRole.ACCOUNT_OWNER) {
-    throw Errors.FORBIDDEN('Unable to deactive the account owner. Delegate ownership to another user prior to deactivating this member')
-  }
-  if (membership.id === id) {
-    throw Errors.FORBIDDEN(
-      'Unable to deactivate the current user. Log back in as the owner or another admin of the accoun to deactivate this member',
-    )
-  }
 
-  await membershipService
-    .findById(id)
-    .withTenant(tenant.id)
-    .delete()
-  // rep.code(204).send()
-  return member
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.DELETE_ORG_MEMBERSHIPS, await membershipService.getMembership(id, req.tenant?.id))
+    .of(req.tenant?.id)
+    .orThrow()
+  // const targetMembership = await membershipService
+  //   .findById(id)
+  //   .withTenant(tenant.id)
+  //   .withGraphJoined('role')
+  // if (!targetMembership) {
+  //   throw Errors.RESOURCE_NOT_FOUND()
+  // }
+  // if (targetMembership.role.slug === MembershipRole.ACCOUNT_OWNER) {
+  //   throw Errors.FORBIDDEN('Unable to deactive the account owner. Delegate ownership to another user prior to deactivating this member')
+  // }
+  // if (membership.id === id) {
+  //   throw Errors.FORBIDDEN(
+  //     'Unable to deactivate the current user. Log back in as the owner or another admin of the accoun to deactivate this member',
+  //   )
+  // }
+
+  await membershipService.deactivateMembership(id)
+  rep.code(204).send()
 }
 
 /**
@@ -147,9 +106,6 @@ export const deactivate = async (req: FastifyRequest) => {
  * @param {Request} request the request object
  */
 export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
-  requireAuthenticated(req)
-  const tokenUserId = getIdentityFromRequest(req)
-  // const tenant = getTenantFromRequest(req)
   const id = parseInt(hashIdToId(req.params.id), 10)
   joiValidate(
     {
@@ -157,17 +113,11 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     },
     { id },
   )
-  // ACCESS CHECK
-  // const organizationId = membership ? membership.organizationId : targetMembership.organizationId
-
-  // only an admin can remove a membership within an org or a member can leave (self remove) from an org
-  // await canOrThrow(
-  //   userId,
-  //   OrgScopes.DELETE_ORG_MEMBERSHIPS,
-  //   "organization",
-  //   organizationId
-  // )
-  await membershipService.deleteMembership(id, tokenUserId)
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.DELETE_ORG_MEMBERSHIPS, await membershipService.getMembership(id, req.tenant?.id))
+    .of(req.tenant?.id)
+    .orThrow()
+  await membershipService.deleteMembership(id)
   rep.code(204).send()
 }
 
@@ -204,9 +154,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
  * @param {Request} request the request object
  */
 export const invite = async (req: FastifyRequest) => {
-  requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
-
+  const tokenUserId = getIdentityFromRequest(req)
   const { recipients, addToExistingProjects, addToFutureProjects, role }: InvitePayload = req.body
 
   joiValidate(
@@ -235,22 +183,16 @@ export const invite = async (req: FastifyRequest) => {
     },
   )
 
-  // ACCESS CHECK
-  if (!membership || !membership.$hasAccess('users:manage')) {
-    throw Errors.FORBIDDEN()
-  }
-  // await canOrThrow(
-  //   userId,
-  //   OrgScopes.CREATE_ORG_MEMBERSHIPS,
-  //   "organization",
-  //   organizationId
-  // )
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.CREATE_ORG_MEMBERSHIPS)
+    .of(req.tenant?.id)
+    .orThrow()
 
   const recipientsAdded = await membershipService.inviteMembersToOrganization(
-    membership.user.id,
+    tokenUserId,
     recipients,
     role || MembershipRole.MEMBER,
-    membership.organization,
+    req.tenant?.id,
     req.locals,
     addToExistingProjects,
     addToFutureProjects,
@@ -266,32 +208,27 @@ export const invite = async (req: FastifyRequest) => {
  * @param {Request} request the request object
  */
 export const transferOwnership = async (req: FastifyRequest, rep: FastifyReply) => {
-  requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
   const { password } = req.body
-  // ACCESS CHECK
-  if (!membership || !membership.$hasAccess('users:manage')) {
-    throw Errors.FORBIDDEN()
-  }
-  const id = parseInt(hashIdToId(req.params.id), 10)
+  const sourceId = parseInt(hashIdToId(req.params.id), 10)
   const targetId = parseInt(hashIdToId(req.body.targetId), 10)
+
   joiValidate(
     {
-      id: Joi.number().required(),
+      sourceId: Joi.number().required(),
       targetId: Joi.number().required(),
       password: Joi.string()
         .min(4)
         .required(),
     },
-    { id, targetId, password },
+    { sourceId, targetId, password },
   )
-  // await canOrThrow(
-  //   userId,
-  //   OrgScopes.CREATE_ORG_MEMBERSHIPS,
-  //   "organization",
-  //   organizationId
-  // )
-  await membershipService.transferOwnership(id, targetId, password, membership.organization.id)
+
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.UPDATE_ORG_MEMBERSHIPS, await membershipService.getMembership(sourceId, req.tenant?.id))
+    .of(req.tenant?.id)
+    .orThrow()
+
+  await membershipService.transferOwnership(sourceId, targetId, password, req.tenant?.id)
   rep.code(204).send()
 }
 
@@ -326,12 +263,7 @@ export const joinMembership = async (req: FastifyRequest, rep: FastifyReply) => 
  * @param {Request} request the request object
  */
 export const reinvite = async (req: FastifyRequest, rep: FastifyReply) => {
-  requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
-  // ACCESS CHECK
-  if (!membership || !membership.$hasAccess('users:manage')) {
-    throw Errors.FORBIDDEN()
-  }
+  const tokenUserId = getIdentityFromRequest(req)
   const id = parseInt(hashIdToId(req.params.id), 10)
   joiValidate(
     {
@@ -339,12 +271,10 @@ export const reinvite = async (req: FastifyRequest, rep: FastifyReply) => {
     },
     { id },
   )
-  // await canOrThrow(
-  //   userId,
-  //   OrgScopes.READ_ORG_MEMBERSHIPS,
-  //   "organization",
-  //   organizationId
-  // )
-  await membershipService.resendInvite(membership.user.id, id)
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.CREATE_ORG_MEMBERSHIPS)
+    .of(req.tenant?.id)
+    .orThrow()
+  await membershipService.resendInvite(id, tokenUserId)
   rep.code(204).send()
 }

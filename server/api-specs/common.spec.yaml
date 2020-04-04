@@ -712,6 +712,15 @@ components:
           type: string
         organizationId:
           type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type: string
+          format: date-time
         user:
           $ref: "#/components/schemas/User"
         role:
@@ -862,6 +871,34 @@ components:
           type: string
         name:
           type: string
+
+    ApiKey:
+      type: object
+      title: ApiKey
+      description: API key record
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        jwtApiKey:
+          type: string
+        scopes:
+          type: string
+        organizationId:
+          type: string
+        ipRestrictions:
+          type: string
+        referrerRestrictions:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - name
+        - organizationId
 
     StatelessAuthResponse:
       type: object

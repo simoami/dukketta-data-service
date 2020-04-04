@@ -6,7 +6,7 @@ info:
 paths:
   /v1/organizations:
     get:
-      responses: 
+      responses:
         "200":
           description: ""
           content:
@@ -39,7 +39,7 @@ paths:
               required:
                 - name
 
-      responses: 
+      responses:
         "200":
           description: ""
           content:
@@ -75,7 +75,7 @@ paths:
       summary: Checks for an existing subdomain
       operationId: checkOrganizationExists
       tags:
-        - users
+        - organizations
   /v1/organizations/{id}:
     get:
       summary: Get an organization
@@ -90,7 +90,7 @@ paths:
           in: path
           required: true
           description: The organization id or subdomain
-      responses: 
+      responses:
         "200":
           description: ""
           content:
@@ -165,7 +165,7 @@ paths:
 tags:
   - name: organizations
 servers:
-  - url: '{protocol}://{server}/api'
+  - url: "{protocol}://{server}/api"
     variables:
       protocol:
         enum:

@@ -10,6 +10,7 @@ export interface QueryParams {
   page?: number
   search?: string
   sort?: string
+  withArchived?: boolean
 }
 
 export interface IPersistenceService<M extends BaseModel> {

@@ -6,10 +6,11 @@
 import Joi from 'joi'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
-import { createSlug, getIdentityFromRequest, joiValidate } from '@lib/common'
+import { createSlug, getIdentityFromRequest, joiValidate, getTokenOrKey } from '@lib/common'
 import { IOrganizationService } from '@services/IOrganizationService'
 import { IMembershipService } from '@services/IMembershipService'
-import { MembershipRole } from '@lib/enums'
+import { MembershipRole, OrgScopes } from '@lib/enums'
+import { can } from '@lib/policy'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
@@ -72,6 +73,7 @@ export const createOrganization = async (req: FastifyRequest) => {
     },
     { name, subdomain },
   )
+
   // restrict ownership to a single organization
   const ownerMemberships = await membershipService.getMembershipsAsOwner(userId)
   if (ownerMemberships.length > 0) {
@@ -109,11 +111,12 @@ export const createOrganization = async (req: FastifyRequest) => {
 }
 
 export const getOrganization = async (req: FastifyRequest) => {
-  requireAuthenticated(req)
-  // const userId = getIdentityFromRequest(req)
-
   const organizationId = await organizationService.getIdBySubdomain(req.params.id)
   joiValidate({ organizationId: Joi.number().required() }, { organizationId })
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.READ_ORG, await organizationService.findById(organizationId))
+    .of(req.tenant?.id)
+    .orThrow()
 
   // await canOrThrow(userId, OrgScopes.READ_ORG, "organization", id))
   const organization = await organizationService.findById(organizationId)
@@ -143,19 +146,23 @@ export const patchOrganization = async (req: FastifyRequest) => {
   )
   const id = await organizationService.getIdBySubdomain(req.params.id)
   joiValidate({ id: Joi.number().required() }, { id })
-  // await canOrThrow(userId, OrgScopes.UPDATE_ORG, 'organization', id)
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.UPDATE_ORG, await organizationService.findById(id))
+    .of(req.tenant?.id)
+    .orThrow()
   const organization = await organizationService.patchOrganization(id, req.body)
   return { organization }
 }
 
 // @Delete(":id")
 export const deleteOrganization = async (req: FastifyRequest) => {
-  requireAuthenticated(req)
   // const userId = getIdentityFromRequest(req)
-
   const organizationId = await organizationService.getIdBySubdomain(req.params.id)
   joiValidate({ organizationId: Joi.string().required() }, { organizationId })
-  // await canOrThrow(userId, OrgScopes.DELETE_ORG, "organization", organizationId)
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.DELETE_ORG, await organizationService.findById(organizationId))
+    .of(req.tenant?.id)
+    .orThrow()
   await organizationService.deleteOrganization(organizationId)
   return { success: true, message: 'organization-deleted' }
 }

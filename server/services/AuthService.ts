@@ -171,7 +171,7 @@ export class AuthService implements IAuthService {
   login2FA = async (code: number, token: string) => {
     let userId
     try {
-      const decodedToken = decodeToken(token, Token.TWO_FACTOR)
+      const decodedToken = decodeToken<TokenResponse>(token, Token.TWO_FACTOR)
       userId = decodedToken.id
     } catch (err) {
       throw Errors.AUTH_INVALID_TOKEN('invalid refresh token')
@@ -199,7 +199,7 @@ export class AuthService implements IAuthService {
   public renewToken = async (refreshToken: string, expiresIn) => {
     let userId
     try {
-      const decodedToken = decodeToken(refreshToken, Token.REFRESH_TOKEN)
+      const decodedToken = decodeToken<TokenResponse>(refreshToken, Token.REFRESH_TOKEN)
       userId = decodedToken.id
     } catch (err) {
       throw Errors.AUTH_INVALID_TOKEN('invalid refresh token')
@@ -213,9 +213,9 @@ export class AuthService implements IAuthService {
     return { token, userId }
   }
 
-  public verifyToken = async (token: string, subject: Token): Promise<any> => {
+  public verifyToken = async <T>(token: string, subject: Token): Promise<T> => {
     try {
-      return await decodeToken(token, subject)
+      return await decodeToken<T>(token, subject)
     } catch (error) {
       throw Errors.AUTH_INVALID_TOKEN()
     }
@@ -224,7 +224,7 @@ export class AuthService implements IAuthService {
   public verifyEmail = async (token: string, log) => {
     try {
       // make sure we got a valid token before updating record
-      const emailId: number = (await decodeToken(token, Token.EMAIL_VERIFY)).id
+      const emailId: number = (await decodeToken<TokenResponse>(token, Token.EMAIL_VERIFY)).id
       const email = await this.emailService.findById(emailId)
       if (!email) {
         throw Errors.RESOURCE_NOT_FOUND('email-not-found')
@@ -299,7 +299,7 @@ export class AuthService implements IAuthService {
   }
 
   updatePassword = async (password: string, token: string, subject = Token.RESET_PASSWORD) => {
-    const decodedToken = await this.verifyToken(token, subject)
+    const decodedToken = await this.verifyToken<TokenResponse>(token, subject)
     const userId = decodedToken.id
     await this.userService.setPassword(userId, password)
   }
