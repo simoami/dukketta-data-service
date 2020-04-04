@@ -259,18 +259,6 @@ export function getAbility(user: IUser) {
   return new Ability(rules)
 }
 
-interface MEMBER {
-  user: IUser
-  action: Action
-  subject: Subject | Record<string, any>
-  field?: string
-}
-
-export function isAllowed(options: MEMBER) {
-  const ability = getAbility(options.user)
-  return ability.can(options.action, options.subject, options.field)
-}
-
 /**
  * Convenience wrapper to retrieve permitted fields
  */
@@ -303,7 +291,7 @@ class BasePolicy {
   }
 }
 
-class ApiKeyPolicy extends BasePolicy {
+export class ApiKeyPolicy extends BasePolicy {
   private apiKey: ApiKeyResponse
   constructor(apiKey: ApiKeyResponse) {
     super()
@@ -326,7 +314,7 @@ class ApiKeyPolicy extends BasePolicy {
 }
 
 type GetMembershipFn = (organizationId: number) => Promise<Membership>
-class RolePolicy extends BasePolicy {
+export class RolePolicy extends BasePolicy {
   private user: number
   private getMembershipFn: GetMembershipFn
 

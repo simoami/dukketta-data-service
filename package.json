@@ -22,7 +22,7 @@
     "start": "node build/server/index.js",
     "copy-files": "copyfiles -V package.json server/*.json server/**/*.yaml config/** ./build",
     "format": "prettier --write \"server/**/*.ts\" \"test/**/*.ts\"",
-    "test": "jest",
+    "test": "NODE_ENV= jest",
     "lint": "eslint . --ext .ts,.tsx",
     "typedoc": "rimraf docs/* && typedoc --excludeExternals --name \"$npm_package_name\" --readme none --mode file --includeDeclarations --theme markdown --out docs",
     "db:migrate:make": "knex --knexfile server/db/knexfile.ts migrate:make",
