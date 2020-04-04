@@ -56,7 +56,7 @@
     "fastify-jwt": "0.10.0",
     "fastify-openapi-glue": "1.1.0",
     "fastify-plugin": "1.0.1",
-    "geolite2-redist": "^1.0.4",
+    "geolite2-redist": "1.0.4",
     "got": "^9.6.0",
     "hashids": "^2.2.1",
     "inversify": "^5.0.1",
