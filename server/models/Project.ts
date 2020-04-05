@@ -42,7 +42,7 @@ export class Project extends BaseModel {
     properties: {
       name: { type: 'string', minLength: 1, maxLength: 255 },
       description: { type: ['string', null], maxLength: 1024 },
-      startPeriod: { type: 'date' },
+      startPeriod: { type: ['string', null] },
       currency: {
         type: 'string',
         enum: ['usd', 'eur'],

@@ -66,8 +66,8 @@ export class BaseModel extends visibility(Model) {
     required: [],
     properties: {
       id: { type: 'integer' },
-      createdAt: { type: ['date', null] },
-      updatedAt: { type: ['date', null] },
+      createdAt: { type: ['string', null], format: 'date-time' },
+      updatedAt: { type: ['string', null], format: 'date-time' },
     },
   }
 

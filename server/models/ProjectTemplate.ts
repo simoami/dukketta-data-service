@@ -31,7 +31,7 @@ export class ProjectTemplate extends BaseModel {
       projectId: { type: 'integer' },
       name: { type: 'string', minLength: 1, maxLength: 255 },
       description: { type: ['string', null], maxLength: 1024 },
-      // startPeriod: { type: 'date' },
+      // startPeriod: { type: 'string' },
       // currency: { type: 'string', enum: ['usd', 'eur'], default: 'usd' },
       // forecastYears: { type: 'integer', minimum: 1, maximum: 10, default: 1 },
       // fiscalStartMonth: { type: 'integer', minimum: 1, maximum: 12, default: 1 },

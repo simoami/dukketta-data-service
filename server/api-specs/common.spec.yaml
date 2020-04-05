@@ -41,7 +41,7 @@ components:
           format: date-time
         updatedAt:
           type: string
-          format: date-time
+          # format: date-time
         sortOrder:
           type: integer
           default: 0
@@ -85,7 +85,7 @@ components:
           format: date-time
         updatedAt:
           type: string
-          format: date-time
+          # format: date-time
         sortOrder:
           type: integer
           default: 0
@@ -111,7 +111,7 @@ components:
           format: date-time
         updatedAt:
           type: string
-          format: date-time
+          # format: date-time
         sortOrder:
           type: integer
           default: 0
@@ -140,7 +140,7 @@ components:
           format: date-time
         updatedAt:
           type: string
-          format: date-time
+          # format: date-time
       additionalProperties: true
       required:
         - name
@@ -207,7 +207,7 @@ components:
           format: date-time
         updatedAt:
           type: string
-          format: date-time
+          # format: date-time
       additionalProperties: true
       required:
         - name
@@ -580,7 +580,7 @@ components:
           type: string
         currentPeriodEnds:
           type: string
-          format: date-time
+          # format: date-time
         maxProjects:
           type: integer
         maxUsers:
@@ -717,10 +717,10 @@ components:
           format: date-time
         updatedAt:
           type: string
-          format: date-time
+          # format: date-time
         deletedAt:
           type: string
-          format: date-time
+          # format: date-time
         user:
           $ref: "#/components/schemas/User"
         role:
@@ -749,7 +749,7 @@ components:
           format: date-time
         updatedAt:
           type: string
-          format: date-time
+          # format: date-time
 
     Member:
       type: object
@@ -785,7 +785,7 @@ components:
             - pending
         lastLogin:
           type: string
-          format: date-time
+          # format: date-time
       additionalProperties: true
       required:
         - name
@@ -895,7 +895,7 @@ components:
           type: string
         expiresAt:
           type: string
-          format: date-time
+          # format: date-time
       required:
         - name
         - organizationId
