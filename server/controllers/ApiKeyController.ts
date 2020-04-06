@@ -45,6 +45,7 @@ export const createApiKey = async (req: FastifyRequest) => {
     {
       name: Joi.string(),
       description: Joi.string(),
+      active: Joi.bool(),
       scopes: Joi.string(),
       ipRestrictions: Joi.string(),
       referrerRestrictions: Joi.string(),
@@ -85,18 +86,12 @@ export const patchApiKey = async (req: FastifyRequest) => {
 
   joiValidate(
     {
-      name: Joi.string().optional(),
-      subdomain: Joi.string()
-        .min(2)
-        .max(16)
-        .regex(/^[0-9a-z]+$/i, 'combination of alpha-numeric characters')
-        .optional()
-        .allow(''),
-      forceTwoFactor: Joi.boolean().optional(),
-      autoJoinDomain: Joi.boolean().optional(),
-      onlyAllowDomain: Joi.boolean().optional(),
-      ipRestrictions: Joi.string().optional(),
-      logoUrl: Joi.string().optional(),
+      name: Joi.string(),
+      description: Joi.string(),
+      active: Joi.bool(),
+      scopes: Joi.string(),
+      ipRestrictions: Joi.string(),
+      referrerRestrictions: Joi.string(),
     },
     req.body,
   )

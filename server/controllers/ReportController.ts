@@ -72,10 +72,11 @@ export const getBalanceSheet = async (req: FastifyRequest) => {
   const { modelType } = req.params
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
+  const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
   let containerData
   let projectId
   if (modelType === 'project') {
-    containerData = await getFlowContainersByProjectId(id, scope, tenant.id)
+    containerData = await getFlowContainersByProjectId(id, scopeId, tenant.id)
     projectId = containerData.project.id
   } else {
     containerData = await getFlowContainerById(id, tenant.id)
@@ -134,10 +135,11 @@ export const getProfitLoss = async (req: FastifyRequest) => {
   const { modelType } = req.params
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
+  const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
   let containerData
   let projectId
   if (modelType === 'project') {
-    containerData = await getFlowContainersByProjectId(id, scope, tenant.id)
+    containerData = await getFlowContainersByProjectId(id, scopeId, tenant.id)
     projectId = containerData.project.id
   } else {
     containerData = await getFlowContainerById(id, tenant.id)
@@ -197,10 +199,11 @@ export const getCashFlow = async (req: FastifyRequest) => {
   const { modelType } = req.params
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
+  const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
   let containerData
   let projectId
   if (modelType === 'project') {
-    containerData = await getFlowContainersByProjectId(id, scope, tenant.id)
+    containerData = await getFlowContainersByProjectId(id, scopeId, tenant.id)
     projectId = containerData.project.id
   } else {
     containerData = await getFlowContainerById(id, tenant.id)

@@ -18,7 +18,7 @@ export class ApiKey extends BaseModel {
   static hashedFields: (keyof ApiKey)[] = ['organizationId']
 
   public static jsonSchema = mergeSchemas(BaseModel.jsonSchema, {
-    required: ['organizationId'],
+    required: ['organizationId', 'name', 'jwtApiKey', 'scopes'],
 
     properties: {
       name: { type: 'string' },

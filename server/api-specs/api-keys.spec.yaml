@@ -110,10 +110,16 @@ paths:
               properties:
                 name:
                   type: string
-                subdomain:
+                description:
                   type: string
-              required:
-                - name
+                active:
+                  type: boolean
+                scopes:
+                  type: string
+                ipRestrictions:
+                  type: string
+                referrerRestrictions:
+                  type: string
       responses:
         "200":
           description: ""
