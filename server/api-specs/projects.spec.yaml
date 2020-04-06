@@ -162,7 +162,7 @@ paths:
       tags:
         - projects
         - entities
-  '/v1/projects/{id}/members':
+  '/v1/projects/{id}/memberships':
     post:
       summary: Add a member to a project
       operationId: addMembers
@@ -181,9 +181,9 @@ paths:
             schema:
               type: object
               required:
-                - members
+                - membershipIds
               properties:
-                members:
+                membershipIds:
                   type: array
                   items:
                     type: string
@@ -202,7 +202,7 @@ paths:
                           $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Member
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
                 type: object
-  '/v1/projects/{id}/members/{membershipId}':
+  '/v1/projects/{id}/memberships/{membershipId}':
     delete:
       summary: Remove a member from a project
       operationId: removeMember

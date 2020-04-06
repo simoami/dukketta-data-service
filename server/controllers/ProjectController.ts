@@ -290,18 +290,19 @@ export const addMembers = async (req: FastifyRequest) => {
   }
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
-  const { members: membershipIds } = req.body
+  let { membershipIds } = req.body
 
   joiValidate(
     {
       id: Joi.number().required(),
       membershipIds: Joi.array()
-        .items(Joi.number().required())
+        .items(Joi.string().required())
         .min(1),
     },
     { id, membershipIds },
   )
 
+  membershipIds = membershipIds.map(id => parseInt(hashIdToId(id), 10))
   // ACCESS CHECK
   const project = await projectService.getProject(id, tenant, membership)
   project.$requireAccess(membership, 'projects:edit') // only project contributors can add a member

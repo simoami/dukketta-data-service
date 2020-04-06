@@ -171,19 +171,10 @@ export class Project extends BaseModel {
   }
 
   public $canAccess(membership: Membership, ...permissions: string[]) {
-    if (!this.$isProjectOwner(membership)) {
-      if (!this.public) {
-        return false
-      }
-      if (!permissions.length) {
-        return false
-      }
-      // no access when member neither have access to projects view nor the project specifically
-      if (!membership.$hasAccess(...permissions) || !this.$hasAccess(membership, ...permissions)) {
-        return false
-      }
-    }
-    return true
+    if (this.$isProjectOwner(membership)) return true
+    if (!this.public || !permissions.length) return false
+    // no access when member neither have access to projects view nor the project specifically
+    return membership.$hasAccess(...permissions) || this.$hasAccess(membership, ...permissions)
   }
 
   public $requireAccess(membership: Membership, ...permissions) {
