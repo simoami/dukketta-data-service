@@ -883,6 +883,8 @@ components:
           type: string
         description:
           type: string
+        active:
+          type: boolean
         jwtApiKey:
           type: string
         scopes:
@@ -893,6 +895,12 @@ components:
           type: string
         referrerRestrictions:
           type: string
+        createdAt:
+          type: string
+          # format: date-time
+        updatedAt:
+          type: string
+          # format: date-time
         expiresAt:
           type: string
           # format: date-time
