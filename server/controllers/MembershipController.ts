@@ -36,6 +36,38 @@ export const list = async (req: FastifyRequest) => {
 }
 
 /**
+ * Update a membership
+ * @async
+ * @param {Request} request the request object
+ * @returns {Response} the response object containing the updated user
+ */
+export const patchMembership = async function(req) {
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const { roleId } = req.body
+  const payload = {
+    ...req.body,
+  }
+  if (roleId) {
+    payload.roleId = parseInt(hashIdToId(roleId), 10)
+  }
+
+  joiValidate(
+    {
+      roleId: Joi.number().optional(),
+      grantRoleOnNewProjects: Joi.bool().optional(),
+    },
+    payload,
+  )
+  await can(getTokenOrKey(req))
+    .access(OrgScopes.UPDATE_ORG_MEMBERSHIPS, await membershipService.getMembership(id, req.tenant?.id))
+    .of(req.tenant?.id)
+    .orThrow()
+
+  const membership = await membershipService.patchMembership(id, payload)
+  return { membership }
+}
+
+/**
  * Reactivate an inactive membership
  * @async
  * @param {Request} request the request object
@@ -120,33 +152,6 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   await membershipService.deleteMembership(id)
   rep.code(204).send()
 }
-
-// /**
-//  * Update a user
-//  * @async
-//  * @param {Request} request the request object
-//  * @returns {Response} the response object containing the updated user
-//  */
-// export const update = async function(req, res) {
-//   const userId = getIdentityFromRequest(req)
-//   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
-
-//   const id = parseInt(hashIdToId(req.params.id), 10)
-//   const payload = req.body
-//   delete payload.id
-//   delete payload.createdAt
-//   delete payload.updatedAt
-//   delete payload.sortOrder
-//   // delete payload.memberships
-//   // delete payload.currentMembership
-//   delete payload.active
-
-//   let user = await this.findById(id)
-//   if (!user) return rep.notFound('User not found')
-//   // TODO check permissions
-//   await this.patch(user, payload, { userId: membership.userId })
-//   return user
-// }
 
 /**
  * Invite new members
