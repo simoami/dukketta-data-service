@@ -244,6 +244,7 @@ export const update = async (req: FastifyRequest) => {
           interestOnlyPeriod: Joi.number(),
           processAsFunding: Joi.boolean(),
         })
+        .allow(null)
         .optional(),
       startOffset: Joi.number().optional(),
       disabled: Joi.boolean().optional(),
