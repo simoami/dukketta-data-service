@@ -96,6 +96,12 @@ export class MembershipService extends PersistenceService<Membership> implements
   }
 
   /*
+   * Patch a membership by id
+   */
+  public patchMembership = async (id: number, data: Partial<Membership>): Promise<Membership> => {
+    return await this.model.query().patchAndFetchById(id, data)
+  }
+  /*
    * Deactivate a membership by id by soft delete.
    */
   public deactivateMembership = async (membershipId: number) => {

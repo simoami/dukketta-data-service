@@ -68,9 +68,13 @@ paths:
             application/json:
               schema:
                 allOf:
+                  - type: object
+                    properties:
+                      membership:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Membership
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
                 type: object
-      operationId: update
+      operationId: patchMembership
       description: Update membership details
       tags:
         - members

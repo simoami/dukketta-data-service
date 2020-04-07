@@ -24,6 +24,7 @@ export interface IMembershipService extends IPersistenceService<Membership> {
   getProfile: (id: number, organizationId: number) => Promise<Membership>
   getMembership: (id: number, organizationId: number) => Promise<Membership>
   createMembership: (data: Partial<Membership>, role: MembershipRole | Role) => Promise<Membership>
+  patchMembership: (id: number, data: Partial<Membership>) => Promise<Membership>
   deactivateMembership: (membershipId: number) => Promise<void>
   reactivateMembership: (membershipId: number) => Promise<void>
   deleteMembership: (membershipId: number) => Promise<void>
