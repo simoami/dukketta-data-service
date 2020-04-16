@@ -1,9 +1,10 @@
 /**
- * API Entity Controller
+ * API Group Controller
  * @module
  */
 
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit } from '@lib/common'
+import Joi from 'joi'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, joiValidate } from '@lib/common'
 import { Errors } from '@lib/errors'
 // import FlowService from '@services/FlowService'
 import { requireAuthenticated } from '@services/AuthService'
@@ -97,8 +98,20 @@ export const create = async (req: FastifyRequest) => {
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
-  // TODO validate model
-  const data = req.body
+
+  joiValidate<Partial<Group>>(
+    {
+      name: Joi.string().required(),
+      description: Joi.string().allow('', null),
+      entityId: Joi.string().required(),
+    },
+    req.body,
+  )
+
+  const data: Partial<Group> = {
+    ...(req.body as Group),
+    entityId: parseInt(hashIdToId(req.body.entityId), 10),
+  }
 
   const entity = await entityService.findById(data.entityId).withTenant(tenant.id)
 
@@ -139,7 +152,16 @@ export const update = async (req: FastifyRequest) => {
   const { include } = req.query
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
 
-  const data = omit(req.body as Group, 'entityId', 'organizationId', 'createdAt', 'updatedAt')
+  const data = omit(req.body as Group, 'id', 'entityId', 'organizationId', 'createdAt', 'updatedAt')
+
+  joiValidate<Partial<Group>>(
+    {
+      id: Joi.number().required(),
+      name: Joi.string().required(),
+      description: Joi.string().allow('', null),
+    },
+    { ...data, id },
+  )
 
   const group = await groupService
     .findById(id)
