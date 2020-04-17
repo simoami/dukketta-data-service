@@ -26,6 +26,7 @@ export enum Action {
   EXPORT = 'export',
   INVITE = 'invite', // subject membership
   VERIFY = 'verify', // subject domain
+  TRANSFER = 'transfer',
   CHANGE_PASSWORD = 'change-password', // subject user
   RESEND_VERIFICATION = 'resend-verification', // subject email
   IMPERSONATE = 'impersonate', // subject user
@@ -96,6 +97,7 @@ export function mapActionToAbilityParams(action: ProjectScopes | ReportScopes | 
     [ProjectScopes.UPDATE_PROJECTS]: { action: Action.UPDATE, subject: Subject.PROJECT },
     [ProjectScopes.DELETE_PROJECTS]: { action: Action.DELETE, subject: Subject.PROJECT },
     [ProjectScopes.SHARE_PROJECTS]: { action: Action.EXPORT, subject: Subject.PROJECT },
+    [ProjectScopes.TRANSFER_PROJECTS]: { action: Action.TRANSFER, subject: Subject.PROJECT },
     [ReportScopes.READ_REPORTS]: { action: Action.READ, subject: Subject.REPORT },
     [ReportScopes.EXPORT_REPORTS]: { action: Action.EXPORT, subject: Subject.REPORT },
     // 'users:manage': { action: Action.UPDATE, subject: Subject.USER },
@@ -204,7 +206,8 @@ function getPoliciesForUser(user: IUser): RawRule[] {
         conditions: { organizationId: user.organizationId },
       },
       // PROJECTS
-      { subject: Subject.PROJECT, actions: Action.MANAGE },
+      { subject: Subject.PROJECT, actions: [Action.CRUD, Action.EXPORT] },
+      { subject: Subject.PROJECT, actions: Action.TRANSFER, conditions: {} },
     ],
     [Role.ADMIN]: [
       // MEMBERSHIPS
@@ -229,7 +232,8 @@ function getPoliciesForUser(user: IUser): RawRule[] {
         conditions: { organizationId: user.organizationId },
       },
       // PROJECTS
-      { subject: Subject.PROJECT, actions: Action.MANAGE },
+      { subject: Subject.PROJECT, actions: [Action.CRUD, Action.EXPORT] },
+      { subject: Subject.PROJECT, actions: Action.TRANSFER, conditions: {} },
     ],
     [Role.MEMBER]: [
       // MEMBERSHIPS
@@ -243,7 +247,8 @@ function getPoliciesForUser(user: IUser): RawRule[] {
       // ORGANIZATIONS - no access
       // API KEYS - no access
       // PROJECTS
-      { subject: Subject.PROJECT, actions: Action.MANAGE },
+      { subject: Subject.PROJECT, actions: [Action.CRUD, Action.EXPORT] },
+      { subject: Subject.PROJECT, actions: Action.TRANSFER, conditions: {} },
     ],
   }
   if (user.role in allRules) {
@@ -302,8 +307,22 @@ export class ApiKeyPolicy extends BasePolicy {
       this._granted = false
       return this
     }
-    // TODO use target prop in this fn
-    console.log(target)
+    if (this.organizationId) {
+      // check if apiKey org matches the one specified: `.of(organizationId)`
+      if (this.organizationId !== this.apiKey.organizationId) {
+        this._granted = false
+        return this
+      }
+      // check if apiKey org matches the one of the target object
+      if (target && typeof target === 'object') {
+        const organizationId = (target as Record<string, any>).organizationId
+        if (this.organizationId !== organizationId) {
+          this._granted = false
+          return this
+        }
+      }
+    }
+
     this.promiseChain = this.promiseChain.then(() => {
       // TODO ensure api key is active
       const permissions = this.apiKey.scopes.split(',')

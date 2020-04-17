@@ -16,6 +16,7 @@ export interface IProjectService extends IPersistenceService<Project> {
   createItem(data: Partial<Project>, tenant: Organization, membership: Membership, templateOptions?: ICopyTemplateOptions): any
   buildFromTemplate(templateData, membership: Membership, options: ICopyTemplateOptions): { entities: {} }
   updateItem(project: Project, data: Partial<Project>, membership: Membership): any
+  transferProject(id: number, membershipId: number): Promise<void>
   getProjectGraph(id): {}
   getProjectEntities(id, includes): {}
   changeVisibility(project: Project, visible: boolean, membership: Membership): any

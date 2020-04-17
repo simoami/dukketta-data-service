@@ -105,6 +105,7 @@ export enum ProjectScopes {
   UPDATE_PROJECTS = 'projects:edit',
   DELETE_PROJECTS = 'projects:delete',
   SHARE_PROJECTS = 'projects:delete',
+  TRANSFER_PROJECTS = 'projects:transfer',
 }
 
 export enum ReportScopes {

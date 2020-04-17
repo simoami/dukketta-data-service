@@ -56,7 +56,11 @@ export const Errors = {
     statusCode: 401,
   }),
   REFERRER_CHECK_FAIL: wrapError({
-    message: 'referrer not allowed',
+    message: 'referrer-check-fail',
+    statusCode: 401,
+  }),
+  IP_RANGE_CHECK_FAIL: wrapError({
+    message: 'ip-range-check-fail',
     statusCode: 401,
   }),
   FORBIDDEN: wrapError({
@@ -94,6 +98,10 @@ export const Errors = {
   RESOURCE_LIMIT: wrapError({
     message: 'max number of resources reached',
     statusCode: 422,
+  }),
+  TOO_MANY_REQUESTS: wrapError({
+    message: 'too many requests',
+    statusCode: 429,
   }),
   INTERNAL_SERVER_ERROR: wrapError('internal server error'),
 }

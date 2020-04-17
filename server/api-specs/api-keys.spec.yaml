@@ -34,8 +34,6 @@ paths:
               properties:
                 name:
                   type: string
-                description:
-                  type: string
                 scopes:
                   type: string
                 ipRestrictions:
@@ -109,8 +107,6 @@ paths:
               type: object
               properties:
                 name:
-                  type: string
-                description:
                   type: string
                 active:
                   type: boolean

@@ -37,14 +37,12 @@ export class MembershipService extends PersistenceService<Membership> implements
   @lazyInject(TYPES.ProjectService) private projectService: IProjectService
   @lazyInject(TYPES.ProjectMembershipService) private projectMembershipService: IProjectMembershipService
 
-  public getProfile = async (id: number, organizationId: number) => {
-    if (!id) {
-      return null
-    }
+  public getProfile = async (userId: number, organizationId: number) => {
+    if (!userId) throw Errors.VALIDATION_ERROR()
     const member = await this.findByCriteria([
       {
         name: 'memberships.userId',
-        value: id,
+        value: userId,
       },
       { name: 'memberships.organizationId', value: organizationId },
       // { name: 'organizations.enabled', value: true }
@@ -57,9 +55,9 @@ export class MembershipService extends PersistenceService<Membership> implements
     return member
   }
 
-  public getMembership = async (id: number, organizationId: number) => {
-    if (!id) return null
-    const membership = await this.findById(id)
+  public getMembership = async (membershipId: number, organizationId: number) => {
+    if (!membershipId || !organizationId) throw Errors.VALIDATION_ERROR()
+    const membership = await this.findById(membershipId)
       .withArchived()
       .withGraphFetched('[organization,user,role.permissions]')
       .modifyGraph('organization', builder => builder.where('active', true))
@@ -68,13 +66,15 @@ export class MembershipService extends PersistenceService<Membership> implements
     return membership
   }
 
-  getMembershipsForOrganization = (organizationId: number, query: QueryParams, includes: any): Promise<Membership[]> => {
+  getMembershipsForOrganization = async (organizationId: number, query: QueryParams, includes: any): Promise<Membership[]> => {
+    if (!organizationId) throw Errors.VALIDATION_ERROR()
     return this.findAll(query)
       .withTenant(organizationId)
       .include(includes, '[user,role.permissions]')
   }
 
-  getMembershipForUserOrganization = (userId: number, organizationId: number): Promise<Membership> => {
+  getMembershipForUserOrganization = async (userId: number, organizationId: number): Promise<Membership> => {
+    if (!userId || !organizationId) throw Errors.VALIDATION_ERROR()
     return (
       this.findOne({ userId })
         .withTenant(organizationId)
@@ -98,13 +98,18 @@ export class MembershipService extends PersistenceService<Membership> implements
   /*
    * Patch a membership by id
    */
-  public patchMembership = async (id: number, data: Partial<Membership>): Promise<Membership> => {
-    return await this.model.query().patchAndFetchById(id, data)
+  public patchMembership = async (membershipId: number, organizationId: number, data: Partial<Membership>): Promise<Membership> => {
+    if (!membershipId || !organizationId) throw Errors.VALIDATION_ERROR()
+    return await this.model
+      .query()
+      .patchAndFetchById(membershipId, data)
+      .withTenant(organizationId)
   }
   /*
    * Deactivate a membership by id by soft delete.
    */
-  public deactivateMembership = async (membershipId: number) => {
+  public deactivateMembership = async (membershipId: number, organizationId: number) => {
+    if (!membershipId || !organizationId) throw Errors.VALIDATION_ERROR()
     // deleteItemFromCache(CacheCategories.USER_MEMBERSHIPS, membership.userId); // imported from staart
     // fetch role id
     const targetMembership = await this.findById(membershipId).withGraphJoined('[user,role]')
@@ -116,13 +121,17 @@ export class MembershipService extends PersistenceService<Membership> implements
       // Unable to remove the account owner. Delegate ownership to another user prior to removing membership
       throw Errors.FORBIDDEN('delete-account-owner-not-allowed')
     }
-    await targetMembership.$query().delete()
+    await targetMembership
+      .$query()
+      .delete()
+      .withTenant(organizationId)
   }
 
   /*
    * Reactivate a membership by id.
    */
-  public reactivateMembership = async (membershipId: number) => {
+  public reactivateMembership = async (membershipId: number, organizationId: number) => {
+    if (!membershipId || !organizationId) throw Errors.VALIDATION_ERROR()
     // deleteItemFromCache(CacheCategories.USER_MEMBERSHIPS, membership.userId); // imported from staart
     // fetch role id
     const targetMembership = await this.findById(membershipId)
@@ -131,13 +140,17 @@ export class MembershipService extends PersistenceService<Membership> implements
     if (!targetMembership) {
       throw Errors.RESOURCE_NOT_FOUND('membership-not-found')
     }
-    await targetMembership.$query().undelete()
+    await targetMembership
+      .$query()
+      .undelete()
+      .withTenant(organizationId)
   }
 
   /*
    * Delete membership by id
    */
-  public deleteMembership = async (membershipId: number) => {
+  public deleteMembership = async (membershipId: number, organizationId: number) => {
+    if (!membershipId || !organizationId) throw Errors.VALIDATION_ERROR()
     // deleteItemFromCache(CacheCategories.USER_MEMBERSHIPS, membership.userId); // imported from staart
     // fetch role id
     const targetMembership = await this.findById(membershipId)
@@ -151,20 +164,21 @@ export class MembershipService extends PersistenceService<Membership> implements
       // Unable to remove the account owner. Delegate ownership to another user prior to removing membership
       throw Errors.FORBIDDEN('delete-account-owner-not-allowed')
     }
-    await targetMembership.$query().forceDelete()
+    await targetMembership
+      .$query()
+      .forceDelete()
+      .withTenant(organizationId)
   }
 
   /**
    * Load memberships where user is an owner
    */
-  public getMembershipsAsOwner = async id => {
-    if (!id) {
-      return null
-    }
+  public getMembershipsAsOwner = async userId => {
+    if (!userId) throw Errors.VALIDATION_ERROR()
     const memberships = await this.findByCriteria([
       {
         name: 'memberships.userId',
-        value: id,
+        value: userId,
       },
     ])
       .withGraphFetched('[organization,user,role.permissions]')
@@ -180,6 +194,8 @@ export class MembershipService extends PersistenceService<Membership> implements
     password: string,
     organizationId: number,
   ): Promise<void> => {
+    if (!sourceMembershipId || !targetMembershipId || !organizationId) throw Errors.VALIDATION_ERROR()
+
     const membership = await this.findById(sourceMembershipId).withGraphJoined('[user,role,organization]')
     if (!membership || !membership.user || membership.organization.id !== organizationId) {
       throw Errors.RESOURCE_NOT_FOUND('source membership not found')

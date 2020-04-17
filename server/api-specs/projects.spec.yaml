@@ -227,6 +227,32 @@ paths:
             application/json:
               schema:
                 $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+  "/v1/projects/{id}/transfer/{membershipId}":
+    put:
+      operationId: transferProject
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: membershipId
+          required: true
+          schema:
+            type: string
+      responses: 
+        "200":
+          description: "Transfer ownership of a project to another team member"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      tags:
+        - projects
+
 tags:
   - name: projects
 servers:

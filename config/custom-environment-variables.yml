@@ -6,6 +6,14 @@ verifiedUrl: VERIFIED_URL
 allowDisposableEmails: DISPOSABLE_EMAIL
 hashIds: HASH_IDS
 hashIdPrefix: HASH_ID_PREFIX
+rateLimits:
+  bruteForceCount: BRUTE_FORCE_COUNT
+  bruteForceDelay: BRUTE_FORCE_DELAY
+  bruteForceTime: BRUTE_FORCE_TIME
+  publicRateLimitMax: PUBLIC_RATE_LIMIT_MAX
+  publicRateLimitTime: PUBLIC_RATE_LIMIT_TIME
+  rateLimitMax: RATE_LIMIT_MAX
+  rateLimitTime: RATE_LIMIT_TIME
 services:
   auth:
     jwtIssuer: JWT_ISSUER

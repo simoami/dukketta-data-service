@@ -3,12 +3,14 @@
  * @module
  */
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, joiValidate, omit, hashIdToId } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, joiValidate, omit, hashIdToId, getTokenOrKey } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { Project } from '@models/Project'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
 import { IMembershipService } from '@services/IMembershipService'
+import { can } from '@lib/policy'
+import { ProjectScopes } from '@lib/enums'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
@@ -173,6 +175,45 @@ export const update = async (req: FastifyRequest) => {
 
   await projectService.updateItem(project, data, membership)
   return { project }
+}
+
+/**
+ * Update a project
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the updated project
+ */
+export const transferProject = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
+  const tenant = getTenantFromRequest(req)
+  if (!membership) {
+    throw Errors.FORBIDDEN()
+  }
+
+  // path params are passed as strings
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const membershipId = parseInt(hashIdToId(req.params.membershipId), 10)
+
+  joiValidate(
+    {
+      id: Joi.number().required(),
+      membershipId: Joi.number().required(),
+    },
+    { id, membershipId },
+  )
+
+  const project = await projectService.getProject(id, tenant, membership)
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.TRANSFER_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+  // project.$requireAccess(membership, 'projects:edit')
+
+  await projectService.transferProject(id, membershipId)
+  return {}
 }
 
 /**

@@ -25,6 +25,10 @@ export class ApiKeyService extends PersistenceService<ApiKey> implements IApiKey
     return apiKeys
   }
 
+  public getApiKey = async (apiKeyId: number, organizationId: number): Promise<ApiKey> => {
+    return this.findById(apiKeyId).withTenant(organizationId)
+  }
+
   public createApiKey = async (apiKey: Partial<ApiKey>): Promise<ApiKey> => {
     if (!apiKey.name) {
       apiKey.name = generateName()
@@ -37,12 +41,18 @@ export class ApiKeyService extends PersistenceService<ApiKey> implements IApiKey
     return key
   }
 
-  public patchApiKey = async (id: number, data: Partial<ApiKey>): Promise<ApiKey> => {
+  public patchApiKey = async (id: number, organizationId: number, data: Partial<ApiKey>): Promise<ApiKey> => {
+    const apiKey = await this.getApiKey(id, organizationId)
+    // if (apiKey.jwtApiKey) await invalidateToken(apiKey.jwtApiKey);
+    const exists = p => typeof p !== 'undefined'
+    if (exists(data.scopes) || exists(data.ipRestrictions) || exists(data.referrerRestrictions)) {
+      data.jwtApiKey = await apiKeyToken({ ...apiKey, ...data })
+    }
     return await this.model.query().patchAndFetchById(id, data)
   }
 
-  public deleteApiKey = async (id: number): Promise<void> => {
-    await this.delete(id)
+  public deleteApiKey = async (id: number, organizationId: number): Promise<void> => {
+    await this.delete(id).withTenant(organizationId)
     // queueWebhook(organizationId, Webhooks.DELETE_ORGANIZATION);
   }
 

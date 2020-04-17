@@ -17,7 +17,7 @@ export const tenantPlugin = fastifyPlugin(
         return
       }
       try {
-        let subdomain = request.headers['x-tenant-id']
+        let subdomain = request.headers['x-organization-id']
         if (!subdomain) {
           let { host } = request.headers
           host = host.split(':')[0].trim()
@@ -25,7 +25,7 @@ export const tenantPlugin = fastifyPlugin(
           subdomain = parts.length > 1 ? parts[0] : ''
         }
         if (isValid(subdomain)) {
-          request.log.info('request subdomain: %s', subdomain)
+          // request.log.info('request subdomain: %s', subdomain)
           const tenant = await organizationService
             .findByField({
               name: 'subdomain',
