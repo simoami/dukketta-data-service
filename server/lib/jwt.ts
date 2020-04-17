@@ -4,12 +4,14 @@
 
 import Bcrypt from 'bcrypt'
 import cryptoRandomString from 'crypto-random-string'
+import ipRangeCheck from 'ip-range-check'
 import { decode, Secret, sign, SignOptions, verify } from 'jsonwebtoken'
 import Util from 'util'
 import config from 'config'
 import moment from 'moment'
 import { User } from '@models/User'
 import { ApiKey } from '@models/ApiKey'
+import { IRequestLocals } from '@plugins/locals'
 import { IConfigAuthService } from '../typings/config'
 import { Token } from './enums'
 import { removeFalsyValues, includesDomainInCommaList } from './common'
@@ -263,4 +265,15 @@ export const refreshToken = (id: number) => generateToken({ id }, authConfig.max
 export const checkReferrerRestrictions = (apiKey: ApiKeyResponse, domain: string) => {
   if (!apiKey.referrerRestrictions || !domain) return
   if (!includesDomainInCommaList(apiKey.referrerRestrictions, domain)) throw Errors.REFERRER_CHECK_FAIL()
+}
+
+export const checkIpRestrictions = (apiKey: ApiKeyResponse, locals: IRequestLocals) => {
+  if (!apiKey.ipRestrictions) return
+  if (
+    !ipRangeCheck(
+      locals.ipAddress,
+      apiKey.ipRestrictions.split(',').map(range => range.trim()),
+    )
+  )
+    throw Errors.IP_RANGE_CHECK_FAIL()
 }

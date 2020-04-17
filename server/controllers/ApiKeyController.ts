@@ -44,7 +44,7 @@ export const createApiKey = async (req: FastifyRequest) => {
   joiValidate(
     {
       name: Joi.string(),
-      description: Joi.string(),
+      // description: Joi.string(),
       active: Joi.bool(),
       scopes: Joi.string(),
       ipRestrictions: Joi.string(),
@@ -86,12 +86,16 @@ export const patchApiKey = async (req: FastifyRequest) => {
 
   joiValidate(
     {
-      name: Joi.string(),
-      description: Joi.string(),
-      active: Joi.bool(),
-      scopes: Joi.string(),
-      ipRestrictions: Joi.string(),
-      referrerRestrictions: Joi.string(),
+      name: Joi.string().optional(),
+      // description: Joi.string(),
+      active: Joi.bool().optional(),
+      scopes: Joi.string().optional(),
+      ipRestrictions: Joi.string()
+        .allow('')
+        .optional(),
+      referrerRestrictions: Joi.string()
+        .allow('')
+        .optional(),
     },
     req.body,
   )
@@ -99,7 +103,7 @@ export const patchApiKey = async (req: FastifyRequest) => {
     .access(OrgScopes.UPDATE_ORG_API_KEYS, await apiKeyService.findById(id))
     .of(req.tenant?.id)
     .orThrow()
-  const apiKey = await apiKeyService.patchApiKey(id, req.body)
+  const apiKey = await apiKeyService.patchApiKey(id, req.tenant?.id, req.body)
   return { apiKey }
 }
 
@@ -111,7 +115,7 @@ export const deleteApiKey = async (req: FastifyRequest) => {
     .access(OrgScopes.DELETE_ORG_API_KEYS, await apiKeyService.findById(id))
     .of(req.tenant?.id)
     .orThrow()
-  await apiKeyService.deleteApiKey(id)
+  await apiKeyService.deleteApiKey(id, req.tenant?.id)
   return { success: true, message: 'api-key-deleted' }
 }
 

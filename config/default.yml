@@ -11,6 +11,14 @@ allowDisposableEmails: false
 service2FA: Dukketta
 hashIds: dukketta
 hashIdPrefix: ffe3- # ref: https://developers.google.com/safe-browsing/v4/urls-hashing
+rateLimits:
+  bruteForceCount: 5
+  bruteForceDelay: 0.25s
+  bruteForceTime: 5m
+  publicRateLimitMax: 60
+  publicRateLimitTime: 1m
+  rateLimitMax: 1000
+  rateLimitTime: 1m
 services:
   auth:
     jwtIssuer: dukketta

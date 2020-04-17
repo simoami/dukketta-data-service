@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify'
 import fastifyPlugin from 'fastify-plugin'
 import { URL } from 'url'
-import { decodeToken, TokenResponse, ApiKeyResponse, checkReferrerRestrictions } from '@lib/jwt'
+import { decodeToken, TokenResponse, ApiKeyResponse, checkReferrerRestrictions, checkIpRestrictions } from '@lib/jwt'
 import { Token } from '@lib/enums'
 import { Errors } from '@lib/errors'
 import { includesDomainInCommaList } from '@lib/common'
@@ -30,15 +30,16 @@ export const accessTokenPlugin = fastifyPlugin(
             if (!REG_AUTH_HEADER.test(scheme)) {
               throw Errors.VALIDATION_ERROR(badRequestErrorMessage)
             }
-          } else {
-            throw Errors.VALIDATION_ERROR(badRequestErrorMessage)
-          }
+          } else throw Errors.VALIDATION_ERROR(badRequestErrorMessage)
         }
         if (token) {
-          const decodedToken = await decodeToken<TokenResponse>(token, Token.AUTH_TOKEN)
+          let decodedToken: TokenResponse
+          try {
+            decodedToken = decodeToken<TokenResponse>(token, Token.AUTH_TOKEN)
+          } catch (err) {}
           // TODO add blacklisted tokens with redis cache support
           // await checkInvalidatedToken(token)
-          req.accessToken = decodedToken
+          if (decodedToken) req.accessToken = decodedToken
         } else {
           let apiKeyJwt: string = req.query && req.query.key
           if (req.headers && req.headers['x-api-key']) {
@@ -46,23 +47,29 @@ export const accessTokenPlugin = fastifyPlugin(
           }
           if (apiKeyJwt) {
             if (apiKeyJwt.startsWith('Bearer ')) apiKeyJwt = apiKeyJwt.replace('Bearer ', '')
-            const apiKeyToken = (await decodeToken(apiKeyJwt, Token.API_KEY)) as ApiKeyResponse
-            // TODO add blacklisted tokens with redis cache support
-            // await checkInvalidatedToken(apiKeyJwt);
-            // checkIpRestrictions(apiKeyToken, req.locals);
-            const origin = req.req.Origin
-            if (origin) {
-              const referrerDomain = new URL(origin).hostname
-              checkReferrerRestrictions(apiKeyToken, referrerDomain)
-              if (apiKeyToken.referrerRestrictions) {
-                if (includesDomainInCommaList(apiKeyToken.referrerRestrictions, referrerDomain)) {
-                  rep.header('Access-Control-Allow-Origin', origin)
+            let apiKeyToken: ApiKeyResponse
+            try {
+              apiKeyToken = decodeToken<ApiKeyResponse>(apiKeyJwt, Token.API_KEY)
+            } catch (err) {}
+
+            if (apiKeyToken) {
+              // TODO add blacklisted tokens with redis cache support
+              // await checkInvalidatedToken(apiKeyJwt);
+              checkIpRestrictions(apiKeyToken, req.locals)
+              const origin = req.req.Origin
+              if (origin) {
+                const referrerDomain = new URL(origin).hostname
+                checkReferrerRestrictions(apiKeyToken, referrerDomain)
+                if (apiKeyToken.referrerRestrictions) {
+                  if (includesDomainInCommaList(apiKeyToken.referrerRestrictions, referrerDomain)) {
+                    rep.header('Access-Control-Allow-Origin', origin)
+                  }
+                } else {
+                  rep.header('Access-Control-Allow-Origin', '*')
                 }
-              } else {
-                rep.header('Access-Control-Allow-Origin', '*')
               }
+              if (apiKeyToken) req.accessToken = apiKeyToken
             }
-            if (apiKeyToken) req.accessToken = apiKeyToken
           }
         }
       } catch (err) {

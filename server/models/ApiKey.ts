@@ -4,7 +4,7 @@ import { BaseModel, mergeSchemas } from './BaseModel'
 export interface ApiKey {
   id: number
   name?: string
-  description?: string
+  active: boolean
   jwtApiKey?: string
   scopes?: string
   organizationId: number
@@ -22,7 +22,7 @@ export class ApiKey extends BaseModel {
 
     properties: {
       name: { type: 'string' },
-      description: { type: 'string' },
+      active: { type: 'boolean', default: true },
       jwtApiKey: { type: 'string' },
       scopes: { type: 'string' },
       organizationId: { type: 'integer' },

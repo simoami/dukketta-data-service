@@ -13,6 +13,16 @@ export interface IConfig {
   services: IConfigServices
 }
 
+export interface IConfigRateLimits {
+  bruteForceCount: number
+  bruteForceDelay: number
+  bruteForceTime: number
+  publicRateLimitMax: number
+  publicRateLimitTime: number
+  rateLimitMax: number
+  rateLimitTime: number
+}
+
 export interface IConfigAuthService {
   jwtIssuer: string
   domain: string

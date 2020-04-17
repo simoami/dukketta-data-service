@@ -129,25 +129,8 @@ export class Project extends BaseModel {
 
     if (json.projectMemberships) {
       json.projectMemberships = json.projectMemberships.map(data => {
-        const user = data.user
-        return {
-          id: data.membershipId,
-          userId: user && user.id,
-          name: user && user.name,
-          nickname: user && user.nickname,
-          title: user && user.title,
-          language: user && user.language,
-          lastLogin: user.lastLogin,
-          email: user.email,
-          username: user.username,
-          status: user.active ? 'active' : 'pending',
-          isOwner: data.role.slug === ProjectRole.PROJECT_OWNER,
-          role: {
-            name: data.role.name,
-            slug: data.role.slug,
-          },
-          permissions: data.role.permissions.map(p => p.slug),
-        }
+        data.isOwner = data.role.slug === ProjectRole.PROJECT_OWNER
+        return data
       })
     }
     return json

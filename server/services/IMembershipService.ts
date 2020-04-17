@@ -19,15 +19,15 @@ export interface InvitePayload {
 }
 
 export interface IMembershipService extends IPersistenceService<Membership> {
-  getMembershipsForOrganization(id: number, query: QueryParams, includes: any): Promise<Membership[]>
+  getMembershipsForOrganization(organizationId: number, query: QueryParams, includes: any): Promise<Membership[]>
   getMembershipForUserOrganization(userId: number, organizationId: number): Promise<Membership>
-  getProfile: (id: number, organizationId: number) => Promise<Membership>
-  getMembership: (id: number, organizationId: number) => Promise<Membership>
+  getProfile: (userId: number, organizationId: number) => Promise<Membership>
+  getMembership: (membershipId: number, organizationId: number) => Promise<Membership>
   createMembership: (data: Partial<Membership>, role: MembershipRole | Role) => Promise<Membership>
-  patchMembership: (id: number, data: Partial<Membership>) => Promise<Membership>
-  deactivateMembership: (membershipId: number) => Promise<void>
-  reactivateMembership: (membershipId: number) => Promise<void>
-  deleteMembership: (membershipId: number) => Promise<void>
+  patchMembership: (membershipId: number, organizationId: number, data: Partial<Membership>) => Promise<Membership>
+  deactivateMembership: (membershipId: number, organizationId: number) => Promise<void>
+  reactivateMembership: (membershipId: number, organizationId: number) => Promise<void>
+  deleteMembership: (membershipId: number, organizationId: number) => Promise<void>
   /**
    * Load memberships where user is an owner
    */

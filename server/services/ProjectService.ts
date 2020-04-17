@@ -174,6 +174,24 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     return json
   }
 
+  public async transferProject(id: number, membershipId: number) {
+    const ownerRole = await this.roleService.getRoleBySlug(ProjectRole.PROJECT_OWNER)
+    const collaboratorRole = await this.roleService.getRoleBySlug(ProjectRole.COLLABORATOR)
+    const currentOwnership = await this.projectMembershipService.findOne({ projectId: id, roleId: ownerRole.id })
+    if (!currentOwnership) {
+      throw Errors.FORBIDDEN()
+    }
+    // 1. create or update the target membership as project owner
+    const targetMembership = await this.projectMembershipService.findOne({ projectId: id, membershipId })
+    if (targetMembership) {
+      await this.projectMembershipService.patch(targetMembership, { roleId: ownerRole.id })
+    } else {
+      await this.projectMembershipService.create({ membershipId, projectId: id, roleId: ownerRole.id })
+    }
+    // 2. downgrade the current owner to collaborator
+    await this.projectMembershipService.patch(currentOwnership, { roleId: collaboratorRole.id })
+  }
+
   public async getProjectEntities(id, includes) {
     return this.model
       .relatedQuery('entities')

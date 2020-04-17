@@ -15,6 +15,7 @@ import { localsPlugin } from '@plugins/locals'
 import { healthcheckPlugin } from '@plugins/healthcheck'
 import { commonResponsePlugin, commonWrapper } from '@plugins/common-response'
 import { accessTokenPlugin } from '@plugins/access-token'
+import { rateLimiterPlugin } from '@plugins/rate-limiter'
 import * as database from '@lib/database'
 import { IConfigSentry } from './typings/config'
 
@@ -29,11 +30,11 @@ async function build(opts: any = {}) {
   // augment reply object with http error code methods. Sets recommended prod defaults.
   server.register(fastifyBlipp)
   server.register(fastifyCookie)
+  if (opts.localsPlugin) {
+    server.register(opts.localsPlugin)
+  }
   if (opts.tenantPlugin) {
     server.register(opts.tenantPlugin)
-  }
-  if (opts.openApiSpec) {
-    server.register(opts.openApiSpec)
   }
   if (opts.commonResponsePlugin) {
     server.register(opts.commonResponsePlugin)
@@ -41,8 +42,12 @@ async function build(opts: any = {}) {
   if (opts.accessTokenPlugin) {
     server.register(opts.accessTokenPlugin)
   }
-  if (opts.localsPlugin) {
-    server.register(opts.localsPlugin)
+  if (opts.rateLimiterPlugin) {
+    // should be defined before binding routes
+    server.register(opts.rateLimiterPlugin)
+  }
+  if (opts.openApiSpec) {
+    server.register(opts.openApiSpec)
   }
   if (opts.healthcheckPlugin) {
     server.register(opts.healthcheckPlugin)
@@ -140,6 +145,7 @@ if (require.main === module) {
           'req.headers.refreshToken',
           'req.headers.token',
           'req.headers.cookie',
+          'req.headers["x-api-key"]',
           'gotOptions',
           'password',
           'secret',
@@ -178,12 +184,13 @@ if (require.main === module) {
     requestIdHeader: 'x-request-id',
     genReqId: req => req.headers['x-request-id'] || uuidv4(),
     bodyLimit: Math.pow(1024, 2) * 50, // 50MB
+    localsPlugin,
     tenantPlugin,
     openApiSpec,
     commonResponsePlugin,
     accessTokenPlugin,
-    localsPlugin,
     healthcheckPlugin,
+    rateLimiterPlugin,
   })
 }
 

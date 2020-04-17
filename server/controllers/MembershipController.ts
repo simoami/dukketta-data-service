@@ -31,7 +31,7 @@ export const list = async (req: FastifyRequest) => {
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   includes.push('role.permissions', 'user')
 
-  const memberships = await membershipService.getMembershipsForOrganization(req.tenant.id, req.query, includes)
+  const memberships = await membershipService.getMembershipsForOrganization(req.tenant?.id, req.query, includes)
   return { memberships }
 }
 
@@ -63,7 +63,7 @@ export const patchMembership = async function(req) {
     .of(req.tenant?.id)
     .orThrow()
 
-  const membership = await membershipService.patchMembership(id, payload)
+  const membership = await membershipService.patchMembership(id, req.tenant?.id, payload)
   return { membership }
 }
 
@@ -94,7 +94,7 @@ export const reactivate = async (req: FastifyRequest, rep: FastifyReply) => {
   //     "Unable to reactive a user that is an account owner. Delegate current ownership to another user or change this member's role prior to reactivation",
   //   )
   // }
-  await membershipService.reactivateMembership(id)
+  await membershipService.reactivateMembership(id, req.tenant?.id)
   rep.code(204).send()
 }
 
@@ -128,7 +128,7 @@ export const deactivate = async (req: FastifyRequest, rep: FastifyReply) => {
   //   )
   // }
 
-  await membershipService.deactivateMembership(id)
+  await membershipService.deactivateMembership(id, req.tenant?.id)
   rep.code(204).send()
 }
 
@@ -149,7 +149,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .access(OrgScopes.DELETE_ORG_MEMBERSHIPS, await membershipService.getMembership(id, req.tenant?.id))
     .of(req.tenant?.id)
     .orThrow()
-  await membershipService.deleteMembership(id)
+  await membershipService.deleteMembership(id, req.tenant?.id)
   rep.code(204).send()
 }
 
