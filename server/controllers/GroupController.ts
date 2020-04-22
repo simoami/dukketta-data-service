@@ -4,7 +4,7 @@
  */
 
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, joiValidate } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, joiValidate, getTokenOrKey } from '@lib/common'
 import { Errors } from '@lib/errors'
 // import FlowService from '@services/FlowService'
 import { requireAuthenticated } from '@services/AuthService'
@@ -13,6 +13,8 @@ import { IEntityService } from '@services/IEntityService'
 import { IGroupService } from '@services/IGroupService'
 import { Group } from '@models/Group'
 import { IMembershipService } from '@services/IMembershipService'
+import { ProjectScopes } from '@lib/enums'
+import { can } from '@lib/policy'
 import { TYPES } from '../typings/inversify'
 import { container } from '../inversify.config'
 
@@ -80,7 +82,10 @@ const membershipService = container.get<IMembershipService>(TYPES.MembershipServ
 //   if (!entity) throw Errors.RESOURCE_NOT_FOUND()
 //   const project = await projectService.getProject(entity.projectId, tenant.id, membership)
 //   // ACCESS CHECK
-//   project.$requireAccess(membership, 'projects:view')
+// await can(getTokenOrKey(req))
+//   .access(ProjectScopes.UPDATE_PROJECTS, project)
+//   .of(req.tenant?.id)
+//   .orThrow()
 //   return { entity }
 // }
 
@@ -121,7 +126,10 @@ export const create = async (req: FastifyRequest) => {
   const project = await projectService.getProject(entity.projectId, tenant, membership)
   // ACCESS CHECK
   // create a group means you can edit the project
-  project.$requireAccess(membership, 'projects:edit')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   Object.assign(data, {
     organizationId: tenant.id,
@@ -173,7 +181,11 @@ export const update = async (req: FastifyRequest) => {
   }
   const project = await projectService.getProject(group.entity.projectId, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:edit')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
   await groupService.patch(group, data, { userId: membership.userId })
   return { group }
 }
@@ -204,7 +216,11 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   }
   const project = await projectService.getProject(group.entity.projectId, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:edit')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
   await groupService.delete(id)
   rep.code(204).send()
 }
@@ -238,7 +254,10 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
 //   }
 //   const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
 //   // ACCESS CHECK
-//   project.$requireAccess(membership, 'projects:view')
+// await can(getTokenOrKey(req))
+//   .access(ProjectScopes.UPDATE_PROJECTS, project)
+//   .of(req.tenant?.id)
+//   .orThrow()
 //   const flows = await getGroupFlows(id, includes)
 //   return { flows }
 // }

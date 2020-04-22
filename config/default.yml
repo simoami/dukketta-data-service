@@ -24,15 +24,15 @@ services:
     jwtIssuer: dukketta
     domain: dukketta.local # used for session cookies
     secret: ***REMOVED***
-    expiresIn: 900 # token validity for stateful authentication: 15min
-    renewIn: 900 # token validity for stateless renewable authentication: 15mins
-    maxTokenRenew: 604800 # maximum renewable authentication validity in seconds: 7d
-    acceptInviteExpiry: 604800 # token validity for the membership activation token: 7d
-    emailVerificationExpiry: 604800 # token validity for the email verification token: 7d
+    expiresIn: 15m # token validity for stateful authentication: 15min
+    renewIn: 15m # token validity for stateless renewable authentication: 15mins
+    maxTokenRenew: 7d # maximum renewable authentication validity in seconds: 7d
+    acceptInviteExpiry: 7d # token validity for the membership activation token: 7d
+    emailVerificationExpiry: 7d # token validity for the email verification token: 7d
     approvedLocationExpiry: 10m # token expiry for approved locations
     apiKeyMaxExpiry: 10413685800000 # 2299-12-31 is the default maximum expiry (also what Microsoft uses)
-    passwordResetIn: 900 # token validity for password reset: 15m
-    lockoutDuration: 300 # lockout duration in seconds after multiple failed login attempts: 5 mins
+    passwordResetIn: 15m # token validity for password reset: 15m
+    lockoutDuration: 5m # lockout duration in seconds after multiple failed login attempts: 5 mins
     maxFailedLoginAttempts: 5 # Maximum failed attempts before lockout: 5
     version: 1 # the current token version
 

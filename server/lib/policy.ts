@@ -1,10 +1,10 @@
-import { Ability, RawRule } from '@casl/ability'
+import { Ability, RawRule, createAliasResolver } from '@casl/ability'
 import { permittedFieldsOf } from '@casl/ability/extra'
 import { Membership } from '@models/Membership'
 import { Organization } from '@models/Organization'
 import { User } from '@models/User'
 import { IMembershipService } from '@services/IMembershipService'
-import { OrgScopes, UserScopes, ProjectScopes, ReportScopes, MembershipRole } from './enums'
+import { OrgScopes, UserScopes, ProjectScopes, MembershipRole } from './enums'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 import { pick, isApiKeyResponse } from './common'
@@ -86,7 +86,7 @@ interface IUser {
  * function that takes an action assessment and returns corresponding props for ability checks
  * @param action the requested action
  */
-export function mapActionToAbilityParams(action: ProjectScopes | ReportScopes | OrgScopes | UserScopes): IActionRule {
+export function mapActionToAbilityParams(action: ProjectScopes | OrgScopes | UserScopes): IActionRule {
   const checks: Dict<IActionRule> = {
     // 'module:projects': { action: Action.READ, subject: Subject.PROJECT },
     // 'module:flows': { action: Action.READ, subject: Subject.FLOW },
@@ -96,10 +96,10 @@ export function mapActionToAbilityParams(action: ProjectScopes | ReportScopes | 
     [ProjectScopes.READ_PROJECTS]: { action: Action.READ, subject: Subject.PROJECT },
     [ProjectScopes.UPDATE_PROJECTS]: { action: Action.UPDATE, subject: Subject.PROJECT },
     [ProjectScopes.DELETE_PROJECTS]: { action: Action.DELETE, subject: Subject.PROJECT },
-    [ProjectScopes.SHARE_PROJECTS]: { action: Action.EXPORT, subject: Subject.PROJECT },
+    [ProjectScopes.EXPORT_PROJECTS]: { action: Action.EXPORT, subject: Subject.PROJECT },
     [ProjectScopes.TRANSFER_PROJECTS]: { action: Action.TRANSFER, subject: Subject.PROJECT },
-    [ReportScopes.READ_REPORTS]: { action: Action.READ, subject: Subject.REPORT },
-    [ReportScopes.EXPORT_REPORTS]: { action: Action.EXPORT, subject: Subject.REPORT },
+    [ProjectScopes.READ_REPORTS]: { action: Action.READ, subject: Subject.PROJECT },
+    [ProjectScopes.EXPORT_REPORTS]: { action: Action.EXPORT, subject: Subject.PROJECT },
     // 'users:manage': { action: Action.UPDATE, subject: Subject.USER },
     // 'account:settings:manage': { action: Action.CREATE, subject: Subject.ACCOUNT_SETTINGS },
     // 'organizations:subscription:manage': { action: Action.UPDATE, subject: Subject.ACCOUNT_SUBSCRIPTION },
@@ -180,75 +180,134 @@ function getPoliciesForUser(user: IUser): RawRule[] {
   const allRules: { [k: string]: RawRule[] } = {
     [Role.ACCOUNT_OWNER]: [
       // MEMBERSHIPS
-      { subject: Subject.MEMBERSHIP, actions: [Action.CREATE] },
+      { subject: Subject.MEMBERSHIP, action: Action.CREATE },
       {
         subject: Subject.MEMBERSHIP,
-        actions: [Action.READ, Action.UPDATE],
+        action: [Action.READ, Action.UPDATE],
         conditions: { organizationId: user.organizationId },
       },
       {
         subject: Subject.MEMBERSHIP,
-        actions: [Action.DELETE],
+        action: Action.DELETE,
         conditions: { 'role.slug': { $ne: 'account_owner' }, userId: { $ne: user.id }, organizationId: user.organizationId },
         reason: 'cannot delete account owners',
       },
       // ORGANIZATIONS
-      { subject: Subject.ORGANIZATION, actions: [Action.CREATE] },
+      { subject: Subject.ORGANIZATION, action: Action.CREATE },
       {
         subject: Subject.ORGANIZATION,
-        actions: [Action.READ, Action.UPDATE, Action.DELETE],
+        action: [Action.READ, Action.UPDATE, Action.DELETE],
         conditions: { id: user.organizationId },
       },
       // API KEYS
       {
         subject: Subject.API_KEY,
-        actions: [Action.CRUD],
+        action: Action.CRUD,
         conditions: { organizationId: user.organizationId },
       },
       // PROJECTS
-      { subject: Subject.PROJECT, actions: [Action.CRUD, Action.EXPORT] },
-      { subject: Subject.PROJECT, actions: Action.TRANSFER, conditions: {} },
+      {
+        subject: Subject.PROJECT,
+        action: Action.MANAGE,
+        conditions: {
+          public: true,
+        },
+      },
+      {
+        subject: Subject.PROJECT,
+        action: Action.MANAGE,
+        conditions: {
+          projectMemberships: {
+            $elemMatch: { 'role.slug': 'project_owner', membershipId: user.membershipId },
+          },
+        },
+      },
     ],
     [Role.ADMIN]: [
       // MEMBERSHIPS
-      { subject: Subject.MEMBERSHIP, actions: [Action.CREATE] },
-      { subject: Subject.MEMBERSHIP, actions: [Action.READ], conditions: { organizationId: user.organizationId } },
+      { subject: Subject.MEMBERSHIP, action: Action.CREATE },
+      { subject: Subject.MEMBERSHIP, action: Action.READ, conditions: { organizationId: user.organizationId } },
       {
         subject: Subject.MEMBERSHIP,
-        actions: [Action.UPDATE, Action.DELETE],
+        action: [Action.UPDATE, Action.DELETE],
         conditions: { 'role.slug': { $ne: 'account_owner' }, organizationId: user.organizationId },
         reason: 'cannot update or delete account owners',
       },
       // ORGANIZATIONS
       {
         subject: Subject.ORGANIZATION,
-        actions: [Action.READ, Action.UPDATE],
+        action: [Action.READ, Action.UPDATE],
         conditions: { id: user.organizationId },
       },
       // API KEYS
       {
         subject: Subject.API_KEY,
-        actions: [Action.CRUD],
+        action: Action.CRUD,
         conditions: { organizationId: user.organizationId },
       },
       // PROJECTS
-      { subject: Subject.PROJECT, actions: [Action.CRUD, Action.EXPORT] },
-      { subject: Subject.PROJECT, actions: Action.TRANSFER, conditions: {} },
+      {
+        subject: Subject.PROJECT,
+        action: Action.MANAGE,
+        conditions: {
+          public: true,
+        },
+      },
+      {
+        subject: Subject.PROJECT,
+        action: Action.MANAGE,
+        conditions: {
+          projectMemberships: {
+            $elemMatch: { 'role.slug': 'project_owner', membershipId: user.membershipId },
+          },
+        },
+      },
     ],
     [Role.MEMBER]: [
       // MEMBERSHIPS
       // add rules specific to target instances
       {
         subject: Subject.MEMBERSHIP,
-        actions: [Action.DELETE],
+        action: Action.DELETE,
         conditions: { userId: user.id },
         reason: 'members cannot manage other accounts',
       },
       // ORGANIZATIONS - no access
       // API KEYS - no access
       // PROJECTS
-      { subject: Subject.PROJECT, actions: [Action.CRUD, Action.EXPORT] },
-      { subject: Subject.PROJECT, actions: Action.TRANSFER, conditions: {} },
+      { subject: Subject.PROJECT, action: Action.CREATE },
+      {
+        subject: Subject.PROJECT,
+        action: [Action.MANAGE],
+        conditions: {
+          projectMemberships: {
+            $elemMatch: { 'role.slug': 'project_owner', membershipId: user.membershipId },
+          },
+        },
+      },
+      {
+        subject: Subject.PROJECT,
+        action: [Action.READ, Action.EXPORT],
+        conditions: {
+          public: true,
+          projectMemberships: {
+            $elemMatch: {
+              'role.slug': { $in: ['collaborator', 'observer'] },
+              membershipId: user.membershipId,
+            },
+          },
+        },
+      },
+      {
+        subject: Subject.PROJECT,
+        action: Action.UPDATE,
+        conditions: {
+          public: true,
+          projectMemberships: {
+            $elemMatch: { 'role.slug': 'collaborator', membershipId: user.membershipId },
+          },
+        },
+      },
     ],
   }
   if (user.role in allRules) {
@@ -260,8 +319,13 @@ function getPoliciesForUser(user: IUser): RawRule[] {
 
 export function getAbility(user: IUser) {
   const rules = getPoliciesForUser(user)
-  // TODO add dynamic rules that are dependent of subject instance
-  return new Ability(rules)
+  const resolveAction = createAliasResolver({
+    crud: ['create', 'read', 'update', 'delete'],
+  })
+  const options: any = {
+    resolveAction,
+  }
+  return new Ability(rules, options)
 }
 
 /**
@@ -302,7 +366,7 @@ export class ApiKeyPolicy extends BasePolicy {
     super()
     this.apiKey = apiKey
   }
-  access(action: ProjectScopes | ReportScopes | OrgScopes | UserScopes, target?: Subject | Record<string, any>): ApiKeyPolicy {
+  access(action: ProjectScopes | OrgScopes | UserScopes, target?: Subject | Record<string, any>): ApiKeyPolicy {
     if (!this.apiKey) {
       this._granted = false
       return this
@@ -342,7 +406,7 @@ export class RolePolicy extends BasePolicy {
     this.getMembershipFn = getMembershipFn
     this.user = user
   }
-  access(action: ProjectScopes | ReportScopes | OrgScopes | UserScopes, target?: Subject | Record<string, any>): RolePolicy {
+  access(action: ProjectScopes | OrgScopes | UserScopes, target?: Subject | Record<string, any>): RolePolicy {
     if (!this.user || !this.getMembershipFn) {
       this._granted = false
       return this

@@ -3,13 +3,15 @@
  * @module
  */
 
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, getTokenOrKey } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
 import { IProjectTemplateService } from '@services/IProjectTemplateService'
 import { ProjectTemplate } from '@models/ProjectTemplate'
 import { IMembershipService } from '@services/IMembershipService'
+import { ProjectScopes } from '@lib/enums'
+import { can } from '@lib/policy'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
@@ -78,10 +80,6 @@ export const create = async (req: FastifyRequest) => {
   if (!membership) {
     throw Errors.FORBIDDEN()
   }
-  // ACCESS CHECK
-  if (!membership.$hasAccess('projects:create')) {
-    throw Errors.FORBIDDEN()
-  }
   // path params are passed as strings
   const data = req.body as ProjectTemplate
   data.projectId = parseInt(hashIdToId(data.projectId), 10)
@@ -92,10 +90,12 @@ export const create = async (req: FastifyRequest) => {
   if (!project) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-
   // ACCESS CHECK
   // user should be able to read a project before
-  project.$requireAccess(membership, 'projects:view')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   const projectGraph = await projectService.getProjectGraph(data.projectId)
   const json = JSON.stringify(projectGraph)
@@ -134,7 +134,11 @@ export const update = async (req: FastifyRequest) => {
 
   // const project = await projectService.getProject(id, tenant, membership)
   // // ACCESS CHECK
-  // project.$requireAccess(membership, 'projects:edit')
+  // await can(getTokenOrKey(req))
+  //   .access(ProjectScopes.UPDATE_PROJECTS, project)
+  //   .of(req.tenant?.id)
+  //   .orThrow()
+  //
   // await projectService.patch(project, data, { userId: membership.userId })
 
   // project.$buildMembers(membership)

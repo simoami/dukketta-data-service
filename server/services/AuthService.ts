@@ -119,8 +119,6 @@ export class AuthService implements IAuthService {
    * @param  {} expiresIn
    */
   authenticate = async (usernameOrEmail, password, locals: IRequestLocals) => {
-    // const expiresIn = stateless ? authConfig.renewIn : authConfig.expiresIn
-
     const user = await this.userService.getUserByUsernameOrEmail(usernameOrEmail)
     if (!user || !user.active) {
       throw Errors.RESOURCE_NOT_FOUND('user-not-found')

@@ -4,7 +4,7 @@
  */
 
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, joiValidate } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, joiValidate, getTokenOrKey } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IFlowService } from '@services/IFlowService'
@@ -12,6 +12,8 @@ import { IProjectService } from '@services/IProjectService'
 import { IGroupService } from '@services/IGroupService'
 import { Flow } from '@models/Flow'
 import { IMembershipService } from '@services/IMembershipService'
+import { can } from '@lib/policy'
+import { ProjectScopes } from '@lib/enums'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
@@ -86,7 +88,11 @@ export const get = async (req: FastifyRequest) => {
   }
   const project = await projectService.getProject(flow.group.entity.projectId, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:view')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
   return { flow }
 }
 
@@ -166,7 +172,10 @@ export const create = async (req: FastifyRequest) => {
   const project = await projectService.getProject(group.entity.projectId, tenant, membership)
   // ACCESS CHECK
   // create a group means you can edit the project
-  project.$requireAccess(membership, 'projects:edit')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   const flow = await flowService.create(data)
   return { flow }
@@ -267,7 +276,11 @@ export const update = async (req: FastifyRequest) => {
   }
   const project = await projectService.getProject(flow.group.entity.projectId, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:edit')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
   await flowService.patch(flow, data, { userId: membership.userId })
   return { flow }
 }
@@ -298,49 +311,11 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   }
   const project = await projectService.getProject(flow.group.entity.projectId, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:edit')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
   await flowService.delete(id)
   rep.code(204).send()
 }
-
-// /**
-//  * List a flow's flows
-//  * @async
-//  * @param {Request} request the request object
-//  * @param {Reply} reply the response object
-//  * @returns {Response} the response object containing the updated flow
-//  */
-// export const listGroupFlows = async (req: FastifyRequest) => {
-//   requireAuthenticated(req)
-//   const membership = await getMembershipFromRequest(req)
-//   const tenant = getTenantFromRequest(req)
-//   if (!membership) {
-//     throw Errors.FORBIDDEN()
-//   }
-
-//   // path params are passed as strings
-//   const id = parseInt(hashIdToId(req.params.id), 10)
-//   const { include } = req.query
-//   let includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
-//   // includes.push('groups')
-//   const group = await groupService
-//     .findById(id)
-//     .withTenant(tenant.id)
-//     .withGraphFetched('entity')
-//   if (!group) {
-//     throw Errors.RESOURCE_NOT_FOUND()
-//   }
-//   const project = await projectService.getProject(group.entity.projectId, tenant.id, membership)
-//   // ACCESS CHECK
-//   project.$requireAccess(membership, 'projects:view')
-//   const flows = await getGroupFlows(id, includes)
-//   return { flows }
-// }
-
-// async function getGroupFlows(id, includes) {
-//   const flows = await flowService
-//     .findAll()
-//     .include(includes, '[group,flow,project]')
-//     .where('groupId', id)
-//   return flows
-// }

@@ -30,7 +30,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   @lazyInject(TYPES.EmailService) private emailService: IEmailService
 
   public getProjects = async (search: any, tenant: Organization, membership: Membership, includes: string[] = []): Promise<Project[]> => {
-    let projects = await this.findAll(search)
+    const projects = await this.findAll(search)
       .withTenant(tenant.id)
       .include(
         [includes, 'projectMemberships.[user,role.permissions]'],
@@ -42,7 +42,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     // })
 
     // ACCESS CHECK
-    projects = projects.filter(project => project.$canAccess(membership, 'projects:view'))
+    // projects = projects.filter(project => project.$canAccess(membership, 'projects:read'))
     projects.forEach(p => {
       p.$buildMembers(membership)
     })
@@ -63,15 +63,15 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     if (!project) {
       throw Errors.RESOURCE_NOT_FOUND()
     }
-    if (!project.$isProjectOwner(membership)) {
-      // check if current user allowed to load project
-      if (!project.public) {
-        throw Errors.RESOURCE_NOT_FOUND()
-      }
-      if (!membership.$hasAccess('projects:view') && !project.$hasAccess(membership, 'projects:view')) {
-        throw Errors.FORBIDDEN()
-      }
-    }
+    // if (!project.$isProjectOwner(membership)) {
+    //   // check if current user allowed to load project
+    //   if (!project.public) {
+    //     throw Errors.RESOURCE_NOT_FOUND()
+    //   }
+    //   if (!membership.$hasAccess('projects:read') && !project.$hasAccess(membership, 'projects:read')) {
+    //     throw Errors.FORBIDDEN()
+    //   }
+    // }
     project.$buildMembers(membership)
     return project
   }
