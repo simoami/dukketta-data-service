@@ -4,12 +4,14 @@
  */
 import got from 'got'
 import config from 'config'
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, getTokenOrKey } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IFlowService } from '@services/IFlowService'
 import { IProjectService } from '@services/IProjectService'
 import { IMembershipService } from '@services/IMembershipService'
+import { can } from '@lib/policy'
+import { ProjectScopes } from '@lib/enums'
 import { IConfigMicroservice } from '../typings/config'
 import packageJson from '../../package.json'
 
@@ -84,7 +86,10 @@ export const getBalanceSheet = async (req: FastifyRequest) => {
   }
   const project = await projectService.getProject(projectId, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'reports:view')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_REPORTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   Object.assign(containerData, { minYears: minYears || 0 })
   const url = `${reportingServiceConfig.url}/reporting/balanceSheet/${modelType}?period=${period}`
@@ -147,7 +152,10 @@ export const getProfitLoss = async (req: FastifyRequest) => {
   }
   const project = await projectService.getProject(projectId, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'reports:view')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_REPORTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   Object.assign(containerData, { minYears: minYears || 0 })
   const url = `${reportingServiceConfig.url}/reporting/profitLoss/${modelType}?period=${period}`
@@ -211,7 +219,10 @@ export const getCashFlow = async (req: FastifyRequest) => {
   }
   const project = await projectService.getProject(projectId, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'reports:view')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_REPORTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   Object.assign(containerData, { minYears: minYears || 0 })
   const url = `${reportingServiceConfig.url}/reporting/cashFlow/${modelType}?period=${period}`

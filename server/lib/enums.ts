@@ -101,15 +101,12 @@ export enum Authorizations {
 
 export enum ProjectScopes {
   CREATE_PROJECTS = 'projects:create',
-  READ_PROJECTS = 'projects:view',
-  UPDATE_PROJECTS = 'projects:edit',
+  READ_PROJECTS = 'projects:read',
+  UPDATE_PROJECTS = 'projects:update',
   DELETE_PROJECTS = 'projects:delete',
-  SHARE_PROJECTS = 'projects:delete',
+  EXPORT_PROJECTS = 'projects:export',
   TRANSFER_PROJECTS = 'projects:transfer',
-}
-
-export enum ReportScopes {
-  READ_REPORTS = 'reports:view',
+  READ_REPORTS = 'reports:read',
   EXPORT_REPORTS = 'reports:export',
 }
 

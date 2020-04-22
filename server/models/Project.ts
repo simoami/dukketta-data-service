@@ -1,5 +1,4 @@
 import { ProjectRole } from '@lib/enums'
-import { Errors } from '@lib/errors'
 import { BaseModel, mergeSchemas } from './BaseModel'
 import { ProjectMembership } from './ProjectMembership'
 import { Entity } from './Entity'
@@ -160,9 +159,9 @@ export class Project extends BaseModel {
     return membership.$hasAccess(...permissions) || this.$hasAccess(membership, ...permissions)
   }
 
-  public $requireAccess(membership: Membership, ...permissions) {
-    if (!this.$canAccess(membership, ...permissions)) {
-      throw Errors.FORBIDDEN()
-    }
-  }
+  // public $requireAccess(membership: Membership, ...permissions) {
+  //   if (!this.$canAccess(membership, ...permissions)) {
+  //     throw Errors.FORBIDDEN()
+  //   }
+  // }
 }

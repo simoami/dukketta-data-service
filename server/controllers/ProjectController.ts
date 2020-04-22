@@ -30,7 +30,14 @@ export const list = async (req: FastifyRequest) => {
   const tenant = getTenantFromRequest(req)
   if (!membership) throw Errors.FORBIDDEN()
   const { include, search } = req.query
-  const projects = await projectService.getProjects(search, tenant, membership, include)
+  let projects = await projectService.getProjects(search, tenant, membership, include)
+  projects = projects.filter(async project => {
+    const granted = await can(getTokenOrKey(req))
+      .access(ProjectScopes.READ_PROJECTS, project)
+      .of(req.tenant?.id).granted
+    return granted
+  })
+
   return { projects }
 }
 
@@ -65,7 +72,10 @@ export const get = async (req: FastifyRequest) => {
     throw Errors.RESOURCE_NOT_FOUND()
   }
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:view')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
   return { project }
 }
 
@@ -81,10 +91,6 @@ export const create = async (req: FastifyRequest) => {
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
   if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
-  // ACCESS CHECK
-  if (!membership.$hasAccess('projects:create')) {
     throw Errors.FORBIDDEN()
   }
   const options: string = req.query.options || ''
@@ -122,6 +128,12 @@ export const create = async (req: FastifyRequest) => {
     copyFlows: options.includes('flows'),
     copyData: options.includes('data'),
   }
+
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.CREATE_PROJECTS)
+    .of(req.tenant?.id)
+    .orThrow()
+
   const project = await projectService.createItem(data, tenant, membership, templateOptions)
   return { project }
 }
@@ -171,7 +183,10 @@ export const update = async (req: FastifyRequest) => {
 
   const project = await projectService.getProject(id, tenant, membership, include)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:edit')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   await projectService.updateItem(project, data, membership)
   return { project }
@@ -210,7 +225,6 @@ export const transferProject = async (req: FastifyRequest) => {
     .access(ProjectScopes.TRANSFER_PROJECTS, project)
     .of(req.tenant?.id)
     .orThrow()
-  // project.$requireAccess(membership, 'projects:edit')
 
   await projectService.transferProject(id, membershipId)
   return {}
@@ -242,7 +256,11 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
 
   const project = await projectService.getProject(id, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:delete')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.DELETE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
   await projectService.delete(project.id)
   rep.code(204).send()
 }
@@ -276,7 +294,11 @@ export const listProjectEntities = async (req: FastifyRequest) => {
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   const project = await projectService.getProject(id, tenant, membership)
   // ACCESS CHECK
-  project.$requireAccess(membership, 'projects:view')
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
   const entities = await projectService.getProjectEntities(id, includes)
   return { entities }
 }
@@ -308,9 +330,13 @@ export const changeVisibility = async (req: FastifyRequest) => {
     { id, visible },
   )
 
-  // ACCESS CHECK
   const project = await projectService.getProject(id, tenant, membership, include)
-  project.$requireAccess(membership) // only the owner is allowed to change visibility
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    // unlike EDIT, DELETE permission required owner. and only owner can switch visibility
+    .access(ProjectScopes.DELETE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   await projectService.changeVisibility(project, visible, membership)
   return { project }
@@ -344,9 +370,12 @@ export const addMembers = async (req: FastifyRequest) => {
   )
 
   membershipIds = membershipIds.map(id => parseInt(hashIdToId(id), 10))
-  // ACCESS CHECK
   const project = await projectService.getProject(id, tenant, membership)
-  project.$requireAccess(membership, 'projects:edit') // only project contributors can add a member
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   const members = await projectService.addMembers(project, membershipIds, tenant, membership)
   return { members }
@@ -378,9 +407,12 @@ export const removeMember = async (req: FastifyRequest, rep: FastifyReply) => {
     { id, membershipId },
   )
 
-  // ACCESS CHECK
   const project = await projectService.getProject(id, tenant, membership)
-  project.$requireAccess(membership, 'projects:edit') // only project contributors can remove a member
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
   await projectService.removeMember(project, membershipId, membership)
   rep.code(204).send()

@@ -1,7 +1,7 @@
 import { AccessControl, Permission } from 'accesscontrol'
 import jsonata from 'jsonata'
 import { Membership } from '@models/Membership'
-import { OrgScopes, UserScopes, ProjectScopes, ReportScopes } from './enums'
+import { OrgScopes, UserScopes, ProjectScopes } from './enums'
 
 export interface Dict<T = any> {
   [key: string]: T
@@ -97,7 +97,7 @@ interface IActionRule {
  * function that takes an action assessment and returns corresponding props for ability checks
  * @param action the requested action
  */
-export function mapActionToGrant(action: ProjectScopes | ReportScopes | OrgScopes | UserScopes): IActionRule {
+export function mapActionToGrant(action: ProjectScopes | OrgScopes | UserScopes): IActionRule {
   const checks: Dict<IActionRule> = {
     // 'module:projects': { action: Action.READ, subject: Resource.PROJECT },
     // 'module:flows': { action: Action.READ, subject: Resource.FLOW },
@@ -107,9 +107,9 @@ export function mapActionToGrant(action: ProjectScopes | ReportScopes | OrgScope
     [ProjectScopes.READ_PROJECTS]: { action: Action.READ, resource: Resource.PROJECT },
     [ProjectScopes.UPDATE_PROJECTS]: { action: Action.UPDATE, resource: Resource.PROJECT },
     [ProjectScopes.DELETE_PROJECTS]: { action: Action.DELETE, resource: Resource.PROJECT },
-    [ProjectScopes.SHARE_PROJECTS]: { action: Action.EXPORT, resource: Resource.PROJECT },
-    [ReportScopes.READ_REPORTS]: { action: Action.READ, resource: Resource.REPORT },
-    [ReportScopes.EXPORT_REPORTS]: { action: Action.EXPORT, resource: Resource.REPORT },
+    [ProjectScopes.EXPORT_PROJECTS]: { action: Action.EXPORT, resource: Resource.PROJECT },
+    [ProjectScopes.READ_REPORTS]: { action: Action.READ, resource: Resource.REPORT },
+    [ProjectScopes.EXPORT_REPORTS]: { action: Action.EXPORT, resource: Resource.REPORT },
     // 'users:manage': { action: Action.UPDATE, subject: Resource.USER },
     // 'account:settings:manage': { action: Action.CREATE, subject: Resource.ACCOUNT_SETTINGS },
     // 'organizations:subscription:manage': { action: Action.UPDATE, subject: Resource.ACCOUNT_SUBSCRIPTION },
@@ -209,11 +209,11 @@ export function mapActionToGrant(action: ProjectScopes | ReportScopes | OrgScope
 // export const mapPermissionToAction = (perm: string): IActionResource => {
 //   const map: Dict<IActionResource> = {
 //     'projects:create': { action: ApiAction.CREATE, resource: ApiResource.PROJECT },
-//     'projects:view': { action: ApiAction.READ, resource: ApiResource.PROJECT },
-//     'projects:edit': { action: ApiAction.UPDATE, resource: ApiResource.PROJECT },
+//     'projects:read': { action: ApiAction.READ, resource: ApiResource.PROJECT },
+//     'projects:update': { action: ApiAction.UPDATE, resource: ApiResource.PROJECT },
 //     'projects:delete': { action: ApiAction.DELETE, resource: ApiResource.PROJECT },
 //     'projects:share': { action: ApiAction.CREATE, resource: ApiResource.PROJECT_EXPORT },
-//     'reports:view': { action: ApiAction.READ, resource: ApiResource.REPORT },
+//     'reports:read': { action: ApiAction.READ, resource: ApiResource.REPORT },
 //     'reports:export': { action: ApiAction.CREATE, resource: ApiResource.REPORT_EXPORT },
 //     'users:manage': { action: ApiAction.UPDATE, resource: ApiResource.USER },
 //     'account:settings:manage': { action: ApiAction.CREATE, resource: ApiResource.ACCOUNT_SETTINGS },
@@ -468,7 +468,7 @@ function acl(): AccessControl {
   return acInstance
 }
 
-export function can(membership: Membership, action: ProjectScopes | ReportScopes | OrgScopes | UserScopes, target?: Membership) {
+export function can(membership: Membership, action: ProjectScopes | OrgScopes | UserScopes, target?: Membership) {
   const grantObject = mapActionToGrant(action)
 
   // First check if current role can create "ANY" (ANY > OWN)

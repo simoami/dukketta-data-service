@@ -60,12 +60,12 @@ exports.seed = async knex => {
   await knex(TABLES.PERMISSIONS).insert({
     id: 2,
     name: 'View Project',
-    slug: 'projects:view',
+    slug: 'projects:read',
   })
   await knex(TABLES.PERMISSIONS).insert({
     id: 3,
     name: 'Edit Project',
-    slug: 'projects:edit',
+    slug: 'projects:update',
   })
   await knex(TABLES.PERMISSIONS).insert({
     id: 4,
@@ -80,7 +80,7 @@ exports.seed = async knex => {
   await knex(TABLES.PERMISSIONS).insert({
     id: 6,
     name: 'View Report',
-    slug: 'reports:view',
+    slug: 'reports:read',
   })
   await knex(TABLES.PERMISSIONS).insert({
     id: 7,
