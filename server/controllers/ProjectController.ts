@@ -3,7 +3,7 @@
  * @module
  */
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, joiValidate, omit, hashIdToId, getTokenOrKey } from '@lib/common'
+import { getMembershipFromRequest, getTenantFromRequest, joiValidate, omit, hashIdToId, getTokenOrKey, filterAsync } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { Project } from '@models/Project'
 import { requireAuthenticated } from '@services/AuthService'
@@ -31,11 +31,10 @@ export const list = async (req: FastifyRequest) => {
   if (!membership) throw Errors.FORBIDDEN()
   const { include, search } = req.query
   let projects = await projectService.getProjects(search, tenant, membership, include)
-  projects = projects.filter(async project => {
-    const granted = await can(getTokenOrKey(req))
+  projects = await filterAsync(projects, async project => {
+    return await can(getTokenOrKey(req))
       .access(ProjectScopes.READ_PROJECTS, project)
       .of(req.tenant?.id).granted
-    return granted
   })
 
   return { projects }
