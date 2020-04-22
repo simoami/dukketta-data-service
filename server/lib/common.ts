@@ -231,3 +231,12 @@ export function generateName() {
   const name = generate({ words: 2, alliterative: true }).spaced
   return capitalizeFullName(name)
 }
+
+export function mapAsync<T, U>(array: T[], callbackfn: (value: T, index: number, array: T[]) => Promise<U>): Promise<U[]> {
+  return Promise.all(array.map(callbackfn))
+}
+
+export async function filterAsync<T>(array: T[], callbackfn: (value: T, index: number, array: T[]) => Promise<boolean>): Promise<T[]> {
+  const filterMap = await mapAsync(array, callbackfn)
+  return array.filter((_value, index) => filterMap[index])
+}
