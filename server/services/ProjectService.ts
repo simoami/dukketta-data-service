@@ -17,12 +17,14 @@ import { IProjectTemplateService } from './IProjectTemplateService'
 import { IRoleService } from './IRoleService'
 import { IMailService } from './IMailService'
 import { IEmailService } from './IEmailService'
+import { IFlowService } from './IFlowService'
 
 @injectable()
 export class ProjectService extends PersistenceService<Project> implements IProjectService {
   public model = Project
 
   @lazyInject(TYPES.MembershipService) private membershipService: IMembershipService
+  @lazyInject(TYPES.FlowService) private flowService: IFlowService
   @lazyInject(TYPES.ProjectMembershipService) private projectMembershipService: IProjectMembershipService
   @lazyInject(TYPES.ProjectTemplateService) private projectTemplateService: IProjectTemplateService
   @lazyInject(TYPES.RoleService) private roleService: IRoleService
@@ -33,9 +35,10 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     const projects = await this.findAll(search)
       .withTenant(tenant.id)
       .include(
-        [includes, 'projectMemberships.[user,role.permissions]'],
+        ['projectMemberships.[user,role.permissions]'].concat(includes),
         '[entities.groups.flows,projectMemberships.[user,role.permissions]]',
       )
+      .modifyGraph('projectMemberships', qb => qb.orderBy('createdAt'))
       .modifyGraph('entities', qb => qb.orderBy('createdAt'))
     // .modifyGraph('projectMembership', builder => {
     //   builder.where('membershipId', membership.id)
@@ -49,16 +52,28 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     return projects
   }
 
-  public getProject = async (id: number, tenant: Organization, membership: Membership, includes: string[] = []): Promise<Project> => {
+  public getProjectByFlowId = async (
+    flowId: number,
+    tenant: Organization,
+    membership: Membership,
+    includes?: string[],
+  ): Promise<Project> => {
+    const flow = await this.flowService
+      .findById(flowId)
+      .withTenant(tenant.id)
+      .withGraphJoined('group.entity')
+    if (!flow) throw Errors.RESOURCE_NOT_FOUND('flow not found')
+    return this.getProject(flow.group.entity.projectId, tenant, membership, includes)
+  }
+  public getProject = async (id: number, tenant: Organization, membership: Membership, includes?: string[]): Promise<Project> => {
     const project = await this.findById(id)
       .withTenant(tenant.id)
       .include(
         ['projectMemberships.[user,role.permissions]'].concat(includes),
         '[projectMemberships.[user,role.permissions],entities.groups.flows]',
       )
-      .modifyGraph('projectMemberships', builder => {
-        builder.orderBy('createdAt')
-      })
+      .modifyGraph('projectMemberships', qb => qb.orderBy('createdAt'))
+      .modifyGraph('entities', qb => qb.orderBy('createdAt'))
 
     if (!project) {
       throw Errors.RESOURCE_NOT_FOUND()

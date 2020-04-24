@@ -64,7 +64,7 @@ async function build(opts: any = {}) {
       error = boom.boomify(error)
     }
 
-    const { statusCode, payload, headers } = error.output
+    const { statusCode, /* payload, */ headers } = error.output
 
     rep
       .code(statusCode)
@@ -92,7 +92,7 @@ async function build(opts: any = {}) {
         Sentry.captureException(error)
       })
 
-    return commonWrapper(req, rep, { ...error.data, ...payload })
+    return commonWrapper(req, rep, { error: error.message, ...error.data })
   })
   server.server.setTimeout(config.get<number>('serverTimeout'))
 

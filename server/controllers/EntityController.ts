@@ -72,9 +72,6 @@ export const get = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -108,9 +105,7 @@ export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
+
   // TODO validate model
   const data = req.body as Entity
   data.projectId = parseInt(hashIdToId(data.projectId), 10)
@@ -157,9 +152,6 @@ export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -196,9 +188,6 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -228,9 +217,6 @@ export const listEntityGroups = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)

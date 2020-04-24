@@ -73,9 +73,6 @@ export const get = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
@@ -86,7 +83,7 @@ export const get = async (req: FastifyRequest) => {
   if (!flow) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(flow.group.entity.projectId, tenant, membership)
+  const project = await projectService.getProjectByFlowId(flow.id, tenant, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.READ_PROJECTS, project)
@@ -107,9 +104,6 @@ export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
 
   joiValidate<Flow>(
     {
@@ -192,9 +186,6 @@ export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -296,9 +287,6 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)

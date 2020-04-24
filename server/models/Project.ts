@@ -141,6 +141,7 @@ export class Project extends BaseModel {
   }
 
   public $isProjectOwner(membership: Membership) {
+    if (!membership) return false
     const projectRole = this.$getMembershipRole(membership.id)
     return projectRole ? projectRole.slug === ProjectRole.PROJECT_OWNER : false
   }

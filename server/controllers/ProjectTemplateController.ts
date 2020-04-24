@@ -30,9 +30,6 @@ export const list = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
   const { search } = req.query
   const templates = await projectTemplateService.getTemplates(search, tenant, membership)
   return { templates }
@@ -47,11 +44,7 @@ export const list = async (req: FastifyRequest) => {
  */
 export const get = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -77,9 +70,6 @@ export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
   // path params are passed as strings
   const data = req.body as ProjectTemplate
   data.projectId = parseInt(hashIdToId(data.projectId), 10)
@@ -156,9 +146,6 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)

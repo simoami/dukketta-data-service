@@ -34,9 +34,10 @@ export class ApiKeyService extends PersistenceService<ApiKey> implements IApiKey
       apiKey.name = generateName()
     }
     apiKey.expiresAt = apiKey.expiresAt || moment(authConfig.apiKeyMaxExpiry).toISOString()
-    apiKey.jwtApiKey = await apiKeyToken(apiKey)
-
+    apiKey.jwtApiKey = 'token' // await apiKeyToken(apiKey)
     const key = await this.create(apiKey)
+    key.jwtApiKey = await apiKeyToken(key)
+    await key.$query().patch()
     // queueWebhook(organizationId, Webhooks.CREATE_API_KEY, apiKey);
     return key
   }
