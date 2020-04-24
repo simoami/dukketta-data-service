@@ -32,11 +32,6 @@ const membershipService = container.get<IMembershipService>(TYPES.MembershipServ
  */
 export const getLoanAmortizationSchedule = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
-  // const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
   const url = `${reportingServiceConfig.url}/reporting/amortizationSchedule`
   try {
     const { body } = await got.post(url, {
@@ -68,9 +63,6 @@ export const getBalanceSheet = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
   const { modelType } = req.params
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
@@ -134,9 +126,6 @@ export const getProfitLoss = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
   const { modelType } = req.params
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
@@ -201,9 +190,6 @@ export const getCashFlow = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  if (!membership) {
-    throw Errors.FORBIDDEN()
-  }
   const { modelType } = req.params
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query

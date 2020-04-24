@@ -371,23 +371,22 @@ export class ApiKeyPolicy extends BasePolicy {
       this._granted = false
       return this
     }
-    if (this.organizationId) {
-      // check if apiKey org matches the one specified: `.of(organizationId)`
-      if (this.organizationId !== this.apiKey.organizationId) {
-        this._granted = false
-        return this
-      }
-      // check if apiKey org matches the one of the target object
-      if (target && typeof target === 'object') {
-        const organizationId = (target as Record<string, any>).organizationId
-        if (this.organizationId !== organizationId) {
+    this.promiseChain = this.promiseChain.then(() => {
+      if (this.organizationId) {
+        // check if apiKey org matches the one specified: `.of(organizationId)`
+        if (this.organizationId !== this.apiKey.organizationId) {
           this._granted = false
-          return this
+          return
+        }
+        // check if apiKey org matches the one of the target object
+        if (target && typeof target === 'object') {
+          const organizationId = (target as Record<string, any>).organizationId
+          if (organizationId && this.organizationId !== organizationId) {
+            this._granted = false
+            return
+          }
         }
       }
-    }
-
-    this.promiseChain = this.promiseChain.then(() => {
       // TODO ensure api key is active
       const permissions = this.apiKey.scopes.split(',')
       this._granted = permissions.includes(action)
