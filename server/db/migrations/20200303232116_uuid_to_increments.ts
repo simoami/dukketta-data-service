@@ -143,10 +143,12 @@ async function addAuditUser(knex: Knex, table: string) {
 }
 
 async function removeAuditUser(knex: Knex, table: string) {
-  await knex.schema.table(table, async table => {
-    table.dropColumn('createdBy')
-    table.dropColumn('updatedBy')
-  })
+  if (await knex.schema.hasColumn(table, 'createdBy')) {
+    await knex.schema.table(table, async t => t.dropColumn('createdBy'))
+  }
+  if (await knex.schema.hasColumn(table, 'updatedBy')) {
+    await knex.schema.table(table, async t => t.dropColumn('updatedBy'))
+  }
 }
 
 export async function up(knex: Knex): Promise<any> {

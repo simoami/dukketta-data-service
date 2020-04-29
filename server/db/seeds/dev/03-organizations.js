@@ -1,7 +1,7 @@
 import TABLES from '../../lib/tables'
-exports.seed = async function (knex) {
+exports.seed = async function(knex) {
   await knex(TABLES.PLANS).insert({
-    id: 'b2fa059b-c9ff-4e75-ae3a-3750e0430001',
+    id: 1,
     name: 'Free Trial',
     duration: 15,
     price: 0,
@@ -11,7 +11,7 @@ exports.seed = async function (knex) {
     features: [],
   })
   await knex(TABLES.PLANS).insert({
-    id: 'b2fa059b-c9ff-4e75-ae3a-3750e0430002',
+    id: 2,
     name: 'Starter',
     duration: 30,
     price: 15,
@@ -21,7 +21,7 @@ exports.seed = async function (knex) {
     features: [],
   })
   await knex(TABLES.PLANS).insert({
-    id: 'b2fa059b-c9ff-4e75-ae3a-3750e0430003',
+    id: 3,
     name: 'Small Business',
     duration: 30,
     price: 25,
@@ -30,8 +30,8 @@ exports.seed = async function (knex) {
     maxForecastYears: 5,
     features: [],
   })
-  await knex(TABLES.ACCOUNTS).insert({
-    id: 'fd854230-b218-4710-9003-e85f9b650001',
+  await knex(TABLES.ORGANIZATIONS).insert({
+    id: 1,
     name: 'Dukketta',
     subdomain: 'dukketta',
     currentPeriodEnds: null,
@@ -42,10 +42,10 @@ exports.seed = async function (knex) {
     maxUsers: 5,
     maxForecastYears: 5,
     features: [],
-    planId: 'b2fa059b-c9ff-4e75-ae3a-3750e0430002',
+    planId: 2,
   })
-  await knex(TABLES.ACCOUNTS).insert({
-    id: 'fd854230-b218-4710-9003-e85f9b650002',
+  await knex(TABLES.ORGANIZATIONS).insert({
+    id: 2,
     name: 'Northwind',
     subdomain: 'northwind',
     currentPeriodEnds: null,
@@ -56,30 +56,30 @@ exports.seed = async function (knex) {
     maxUsers: 5,
     maxForecastYears: 5,
     features: [],
-    planId: 'b2fa059b-c9ff-4e75-ae3a-3750e0430002',
+    planId: 2,
   })
   // Admin user membership with Dukketta
   await knex(TABLES.MEMBERSHIPS).insert({
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
-    userId: '0f2b8666-1669-46e8-8422-c759ebb7cdc7',
+    organizationId: 1,
+    userId: 1,
     roleId: 1,
   })
   // Admin user membership with Northwind
   await knex(TABLES.MEMBERSHIPS).insert({
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650002',
-    userId: '0f2b8666-1669-46e8-8422-c759ebb7cdc7',
+    organizationId: 2,
+    userId: 1,
     roleId: 2,
   })
   // Test user membership with Dukketta
   await knex(TABLES.MEMBERSHIPS).insert({
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
-    userId: '61c71131-0ab9-4469-9398-3a8b24f94c13',
+    organizationId: 1,
+    userId: 2,
     roleId: 2,
   })
   // Test user membership with Northwind
   await knex(TABLES.MEMBERSHIPS).insert({
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650002',
-    userId: '61c71131-0ab9-4469-9398-3a8b24f94c13',
+    organizationId: 2,
+    userId: 2,
     roleId: 3,
   })
 }

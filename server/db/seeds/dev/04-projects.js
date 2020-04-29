@@ -1,8 +1,9 @@
 import TABLES from '../../lib/tables'
+import { resetSequences } from '../../lib/helpers'
 
-exports.seed = async function (knex) {
+exports.seed = async function(knex) {
   await knex(TABLES.PROJECTS).insert({
-    id: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
+    id: 1,
     name: 'Test Project 1',
     description: 'This is a description',
     startPeriod: '2019-01-01',
@@ -11,12 +12,12 @@ exports.seed = async function (knex) {
     fiscalStartMonth: 1,
     templateId: '',
     public: true,
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    organizationId: 1,
     sortOrder: 0,
     createdAt: new Date(),
   })
   await knex(TABLES.PROJECTS).insert({
-    id: '27449ed5-7a59-4376-a69c-13e8aabd51b1',
+    id: 2,
     name: 'Test Project 2',
     description: '',
     startPeriod: '2019-01-01',
@@ -25,12 +26,12 @@ exports.seed = async function (knex) {
     fiscalStartMonth: 1,
     templateId: '',
     public: true,
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    organizationId: 1,
     sortOrder: 0,
     createdAt: new Date(),
   })
   await knex(TABLES.PROJECTS).insert({
-    id: '33c3c3ea-4632-4ef4-87ed-f99250b94656',
+    id: 3,
     name: 'Test Project 3',
     description: '',
     startPeriod: '2019-01-01',
@@ -39,86 +40,86 @@ exports.seed = async function (knex) {
     fiscalStartMonth: 1,
     templateId: '',
     public: false,
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650002',
+    organizationId: 2,
     sortOrder: 0,
     createdAt: new Date(),
   })
   await knex(TABLES.ENTITIES).insert({
-    id: 'fd854230-b218-4710-9003-e85f9b658761',
-    projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 1,
+    projectId: 1,
+    organizationId: 1,
     name: 'Test Entity 1',
     description: '',
     sortOrder: 0,
   })
   await knex(TABLES.ENTITIES).insert({
-    id: 'ce309fe5-e8d3-4fa4-814a-f5c291da70f4',
-    projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 2,
+    projectId: 1,
+    organizationId: 1,
     name: 'Test Entity 2',
     description: '',
     sortOrder: 1,
   })
   await knex(TABLES.ENTITIES).insert({
-    id: 'e5241842-2252-4a8f-a264-13a2ab65b19a',
-    projectId: '27449ed5-7a59-4376-a69c-13e8aabd51b1',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 3,
+    projectId: 2,
+    organizationId: 1,
     name: 'Test Entity 3',
     description: '',
     sortOrder: 0,
   })
   await knex(TABLES.ENTITIES).insert({
-    id: '49e68d29-74ac-438a-aa36-c73b9354bfd0',
-    projectId: '33c3c3ea-4632-4ef4-87ed-f99250b94656',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650002',
+    id: 4,
+    projectId: 3,
+    organizationId: 2,
     name: 'Test Entity 4',
     description: '',
     sortOrder: 0,
   })
   await knex(TABLES.GROUPS).insert({
-    id: 'f624da6f-c0ce-484a-acf2-4e713e5ef072',
-    entityId: 'fd854230-b218-4710-9003-e85f9b658761',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 1,
+    entityId: 1,
+    organizationId: 1,
     name: 'Revenue Items',
     description: '',
     sortOrder: 0,
   })
   await knex(TABLES.GROUPS).insert({
-    id: 'd7bacf83-cc15-40c9-82da-7f2b6c5cdb34',
-    entityId: 'fd854230-b218-4710-9003-e85f9b658761',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 2,
+    entityId: 1,
+    organizationId: 1,
     name: 'Expense Items',
     description: '',
     sortOrder: 1,
   })
   await knex(TABLES.GROUPS).insert({
-    id: 'fb2f7412-9e86-4a1b-9f3c-400f4c5f05ed',
-    entityId: 'ce309fe5-e8d3-4fa4-814a-f5c291da70f4',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 3,
+    entityId: 2,
+    organizationId: 1,
     name: 'Loans',
     description: '',
     sortOrder: 0,
   })
   await knex(TABLES.GROUPS).insert({
-    id: 'b8132c3d-1bdb-417d-92c0-53366fac90c1',
-    entityId: 'e5241842-2252-4a8f-a264-13a2ab65b19a',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 4,
+    entityId: 3,
+    organizationId: 1,
     name: 'Default',
     description: '',
     sortOrder: 0,
   })
   await knex(TABLES.GROUPS).insert({
-    id: 'e08d8bba-2da7-45d5-9e8e-6dec57b9c0c2',
-    entityId: '49e68d29-74ac-438a-aa36-c73b9354bfd0',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 5,
+    entityId: 4,
+    organizationId: 1,
     name: 'Default',
     description: '',
     sortOrder: 0,
   })
   await knex(TABLES.FLOWS).insert({
-    id: '29101db5-ca57-4e13-946b-d7c0ce78e2d4',
-    groupId: 'f624da6f-c0ce-484a-acf2-4e713e5ef072',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 1,
+    groupId: 1,
+    organizationId: 1,
     name: 'Flow 1: Income',
     description: '',
     type: 'inflow',
@@ -144,9 +145,9 @@ exports.seed = async function (knex) {
     sortOrder: 0,
   })
   await knex(TABLES.FLOWS).insert({
-    id: 'd8c18e16-2c6e-463c-91e4-8514e1cc84e5',
-    groupId: 'd7bacf83-cc15-40c9-82da-7f2b6c5cdb34',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 2,
+    groupId: 2,
+    organizationId: 1,
     name: 'Flow 2: Expense',
     description: '',
     type: 'outflow',
@@ -172,9 +173,9 @@ exports.seed = async function (knex) {
     sortOrder: 0,
   })
   await knex(TABLES.FLOWS).insert({
-    id: '051aced7-a0ae-408b-b1f4-27edc18fadb1',
-    groupId: 'fb2f7412-9e86-4a1b-9f3c-400f4c5f05ed',
-    organizationId: 'fd854230-b218-4710-9003-e85f9b650001',
+    id: 3,
+    groupId: 3,
+    organizationId: 1,
     name: 'Flow 3: Loan',
     description: '',
     type: 'loan',
@@ -211,23 +212,25 @@ exports.seed = async function (knex) {
   })
   // Add owners
   await knex(TABLES.PROJECT_MEMBERSHIPS).insert({
-    projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
+    projectId: 1,
     membershipId: 1, // Member Admin at Dukketta account
     roleId: 4, // Project owner
   })
   await knex(TABLES.PROJECT_MEMBERSHIPS).insert({
-    projectId: 'b2fa059b-c9ff-4e75-ae3a-3750e04348ec',
+    projectId: 1,
     membershipId: 3, // Member Test at Dukketta account
     roleId: 5, // Collaborator
   })
   await knex(TABLES.PROJECT_MEMBERSHIPS).insert({
-    projectId: '27449ed5-7a59-4376-a69c-13e8aabd51b1',
+    projectId: 2,
     membershipId: 1, // Member Admin at Dukketta account
     roleId: 4, // Project owner
   })
   await knex(TABLES.PROJECT_MEMBERSHIPS).insert({
-    projectId: '33c3c3ea-4632-4ef4-87ed-f99250b94656',
+    projectId: 3,
     membershipId: 4, // Member Test at Northwind account
     roleId: 4, // Project owner
   })
+
+  await resetSequences(knex)
 }
