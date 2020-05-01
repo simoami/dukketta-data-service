@@ -13,5 +13,11 @@ services:
     password: ***REMOVED***
     env: prod
 
+  reportingService:
+    url: http://reporting-service:8080
+
+  exportService:
+    url: http://export-service:8080
+
   sentry:
     environment: prod
