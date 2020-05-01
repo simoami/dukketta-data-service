@@ -7,11 +7,13 @@ import config from 'config'
 import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, getTokenOrKey } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
-import { IFlowService } from '@services/IFlowService'
 import { IProjectService } from '@services/IProjectService'
 import { IMembershipService } from '@services/IMembershipService'
+import { IReportService } from '@services/IReportService'
+import { IExportService } from '@services/IExportService'
 import { can } from '@lib/policy'
 import { ProjectScopes } from '@lib/enums'
+import { Project } from '@models/Project'
 import { IConfigMicroservice } from '../typings/config'
 import packageJson from '../../package.json'
 
@@ -20,8 +22,9 @@ import { TYPES } from '../typings/inversify'
 
 const reportingServiceConfig = config.get<IConfigMicroservice>('services.reportingService')
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
-const flowService = container.get<IFlowService>(TYPES.FlowService)
 const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
+const reportService = container.get<IReportService>(TYPES.ReportService)
+const exportService = container.get<IExportService>(TYPES.ExportService)
 
 /**
  * Get amortization schedule
@@ -67,52 +70,19 @@ export const getBalanceSheet = async (req: FastifyRequest) => {
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
   const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
-  let containerData
-  let projectId
+  let project: Project
   if (modelType === 'project') {
-    containerData = await getFlowContainersByProjectId(id, scopeId, tenant.id)
-    projectId = containerData.project.id
+    project = await projectService.getProject(id, tenant, membership)
   } else {
-    containerData = await getFlowContainerById(id, tenant.id)
-    projectId = containerData.project.id
+    project = await projectService.getProjectByFlowId(id, tenant, membership)
   }
-  const project = await projectService.getProject(projectId, tenant, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.READ_REPORTS, project)
     .of(req.tenant?.id)
     .orThrow()
 
-  Object.assign(containerData, { minYears: minYears || 0 })
-  const url = `${reportingServiceConfig.url}/reporting/balanceSheet/${modelType}?period=${period}`
-  try {
-    req.log.info(`Fetching report from ${url}`)
-    const start: number = new Date().getMilliseconds()
-    const { body } = await got.post(url, {
-      json: true,
-      body: containerData,
-      headers: {
-        'x-request-id': req.id,
-        'user-agent': `${packageJson.name}/${packageJson.version}`,
-      },
-      retry: 0,
-    })
-    const {
-      report: { date, duration, name },
-    } = body
-    req.log.info(`Received report data in ${(new Date().getMilliseconds() - start) / 1000}`, {
-      date,
-      duration,
-      name,
-    })
-    return {
-      report: body.report,
-    }
-  } catch (err) {
-    req.log.error(err)
-    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
-    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
-  }
+  return reportService.getBalanceSheetReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
 }
 
 /**
@@ -130,53 +100,19 @@ export const getProfitLoss = async (req: FastifyRequest) => {
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
   const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
-  let containerData
-  let projectId
+  let project: Project
   if (modelType === 'project') {
-    containerData = await getFlowContainersByProjectId(id, scopeId, tenant.id)
-    projectId = containerData.project.id
+    project = await projectService.getProject(id, tenant, membership)
   } else {
-    containerData = await getFlowContainerById(id, tenant.id)
-    projectId = containerData.project.id
+    project = await projectService.getProjectByFlowId(id, tenant, membership)
   }
-  const project = await projectService.getProject(projectId, tenant, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.READ_REPORTS, project)
     .of(req.tenant?.id)
     .orThrow()
 
-  Object.assign(containerData, { minYears: minYears || 0 })
-  const url = `${reportingServiceConfig.url}/reporting/profitLoss/${modelType}?period=${period}`
-
-  try {
-    req.log.info(`Fetching report from ${url}`)
-    const start: number = new Date().getMilliseconds()
-    const { body } = await got.post(url, {
-      json: true,
-      body: containerData,
-      headers: {
-        'x-request-id': req.id,
-        'user-agent': `${packageJson.name}/${packageJson.version}`,
-      },
-      retry: 0,
-    })
-    const {
-      report: { date, duration, name },
-    } = body
-    req.log.info(`Received report data in ${(new Date().getMilliseconds() - start) / 1000}`, {
-      date,
-      duration,
-      name,
-    })
-    return {
-      report: body.report,
-    }
-  } catch (err) {
-    req.log.error(err)
-    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
-    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
-  }
+  return reportService.getProfitLossReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
 }
 
 /**
@@ -194,87 +130,122 @@ export const getCashFlow = async (req: FastifyRequest) => {
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { period, scope, minYears } = req.query
   const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
-  let containerData
-  let projectId
+  let project: Project
   if (modelType === 'project') {
-    containerData = await getFlowContainersByProjectId(id, scopeId, tenant.id)
-    projectId = containerData.project.id
+    project = await projectService.getProject(id, tenant, membership)
   } else {
-    containerData = await getFlowContainerById(id, tenant.id)
-    projectId = containerData.project.id
+    project = await projectService.getProjectByFlowId(id, tenant, membership)
   }
-  const project = await projectService.getProject(projectId, tenant, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.READ_REPORTS, project)
     .of(req.tenant?.id)
     .orThrow()
 
-  Object.assign(containerData, { minYears: minYears || 0 })
-  const url = `${reportingServiceConfig.url}/reporting/cashFlow/${modelType}?period=${period}`
-  try {
-    req.log.info(`Fetching report from ${url}`)
-    const start: number = new Date().getMilliseconds()
-    const { body } = await got.post(url, {
-      json: true,
-      body: containerData,
-      headers: {
-        'x-request-id': req.id,
-        'user-agent': `${packageJson.name}/${packageJson.version}`,
-      },
-      retry: 0,
-    })
-    const {
-      report: { date, duration, name },
-    } = body
-    req.log.info(`Received report data in ${(new Date().getMilliseconds() - start) / 1000}`, {
-      date,
-      duration,
-      name,
-    })
-    return {
-      report: body.report,
-    }
-  } catch (err) {
-    req.log.error(err)
-    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
-    throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
-  }
+  return reportService.getCashFlowReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
 }
 
-async function getFlowContainerById(id, organizationId) {
-  const flow = await flowService
-    .findById(id)
-    .withTenant(organizationId)
-    .include(['group.entity.project'])
-  return {
-    project: flow.group.entity.project,
-    flow,
+/**
+ * Get the balance sheet cvs export
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the report
+ */
+export const getBalanceSheetCsvExport = async (req: FastifyRequest, rep: FastifyReply) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
+  const tenant = getTenantFromRequest(req)
+  const { modelType } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const { period, scope, minYears } = req.query
+  const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
+  let project: Project
+  if (modelType === 'project') {
+    project = await projectService.getProject(id, tenant, membership)
+  } else {
+    project = await projectService.getProjectByFlowId(id, tenant, membership)
   }
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_REPORTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
+  const reportData = await reportService.getBalanceSheetReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+  const rawOutput = await exportService.getBalanceSheetAsCSV(reportData, req.id)
+  const filename = 'report-bs-project.csv'
+  rep.header('Content-Disposition', `attachment; filename=${filename}`)
+  rep.header('Content-type', 'text/csv')
+  rep.send(rawOutput)
 }
 
-async function getFlowContainersByProjectId(id, scope, organizationId) {
-  const project = await projectService.findById(id).withTenant(organizationId)
-  const criteria = [
-    {
-      name: 'group:entity.projectId',
-      value: id,
-    },
-    {
-      name: 'disabled',
-      value: false,
-    },
-  ]
-  if (scope) {
-    criteria.push({ name: 'group.entityId', value: scope })
+/**
+ * Get the profit and loss cvs export
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the report
+ */
+export const getProfitLossCsvExport = async (req: FastifyRequest, rep: FastifyReply) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
+  const tenant = getTenantFromRequest(req)
+  const { modelType } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const { period, scope, minYears } = req.query
+  const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
+  let project: Project
+  if (modelType === 'project') {
+    project = await projectService.getProject(id, tenant, membership)
+  } else {
+    project = await projectService.getProjectByFlowId(id, tenant, membership)
   }
-  const flows = await flowService
-    .findByCriteria(criteria)
-    .withTenant(organizationId)
-    .withGraphJoined('group.entity')
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_REPORTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
 
-  return {
-    project,
-    flows,
+  const reportData = await reportService.getProfitLossReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+  const rawOutput = await exportService.getProfitLossAsCSV(reportData, req.id)
+  const filename = 'report-pl-project.csv'
+  rep.header('Content-Disposition', `attachment; filename=${filename}`)
+  rep.header('Content-type', 'text/csv')
+  rep.send(rawOutput)
+}
+
+/**
+ * Get the cash flow cvs export
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the report
+ */
+export const getCashFlowCsvExport = async (req: FastifyRequest, rep: FastifyReply) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
+  const tenant = getTenantFromRequest(req)
+  const { modelType } = req.params
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const { period, scope, minYears } = req.query
+  const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
+  let project: Project
+  if (modelType === 'project') {
+    project = await projectService.getProject(id, tenant, membership)
+  } else {
+    project = await projectService.getProjectByFlowId(id, tenant, membership)
   }
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_REPORTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
+  const reportData = await reportService.getCashFlowReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+  const rawOutput = await exportService.getCashFlowAsCSV(reportData, req.id)
+  const filename = 'report-cf-project.csv'
+  rep.header('Content-Disposition', `attachment; filename=${filename}`)
+  rep.header('Content-type', 'text/csv')
+  rep.send(rawOutput)
 }

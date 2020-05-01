@@ -51,6 +51,9 @@ services:
   reportingService:
     url: http://reporting-service:8080
 
+  exportService:
+    url: http://export-service:8082
+
   # Error tracking using Sentry
   sentry:
     dsn: sentry-dsn

@@ -38,6 +38,10 @@ import { BackupCodeService } from '@services/BackupCodeService'
 import { LocationService } from '@services/LocationService'
 import { ApiKeyService } from '@services/ApiKeyService'
 import { IApiKeyService } from '@services/IApiKeyService'
+import { ReportService } from '@services/ReportService'
+import { IReportService } from '@services/IReportService'
+import { ExportService } from '@services/ExportService'
+import { IExportService } from '@services/IExportService'
 import { TYPES } from './typings/inversify'
 
 container
@@ -107,4 +111,12 @@ container
 container
   .bind<IApiKeyService>(TYPES.ApiKeyService)
   .to(ApiKeyService)
+  .inSingletonScope()
+container
+  .bind<IReportService>(TYPES.ReportService)
+  .to(ReportService)
+  .inSingletonScope()
+container
+  .bind<IExportService>(TYPES.ExportService)
+  .to(ExportService)
   .inSingletonScope()

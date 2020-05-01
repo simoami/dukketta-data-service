@@ -16,4 +16,6 @@ export const TYPES = {
   DomainService: Symbol.for('DomainService'),
   BackupCodeService: Symbol.for('BackupCodeService'),
   LocationService: Symbol.for('LocationService'),
+  ReportService: Symbol.for('ReportService'),
+  ExportService: Symbol.for('ExportService'),
 }
