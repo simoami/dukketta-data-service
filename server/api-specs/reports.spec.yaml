@@ -29,7 +29,7 @@ paths:
       operationId: getLoanAmortizationSchedule
       tags:
         - reports
-  "/v1/reports/balanceSheet/{modelType}/{id}":
+  "/v1/reports/balanceSheet/{modelType}/{id}/data":
     get:
       parameters:
         - name: modelType
@@ -82,7 +82,7 @@ paths:
       operationId: getBalanceSheet
       tags:
         - reports
-  "/v1/reports/profitLoss/{modelType}/{id}":
+  "/v1/reports/profitLoss/{modelType}/{id}/data":
     get:
       parameters:
         - name: modelType
@@ -135,7 +135,7 @@ paths:
       operationId: getProfitLoss
       tags:
         - reports
-  "/v1/reports/cashFlow/{modelType}/{id}":
+  "/v1/reports/cashFlow/{modelType}/{id}/data":
     get:
       parameters:
         - name: modelType
@@ -188,6 +188,94 @@ paths:
       operationId: getCashFlow
       tags:
         - reports
+  "/v1/reports/balanceSheet/{modelType}/{id}/export/csv":
+    get:
+      parameters:
+        - name: id
+          in: path
+          description: The id of the model to run the report for
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          description: Indicates if the output should be yearly or monthly
+          schema:
+            type: string
+            default: yearly
+      responses:
+        "200":
+          description: CSV download of specified report
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-type:
+              schema:
+                type: string
+      summary: Download the Balance Sheet report in CSV format
+      operationId: getBalanceSheetCsvExport
+      tags:
+        - reports
+  "/v1/reports/profitLoss/{modelType}/{id}/export/csv":
+    get:
+      parameters:
+        - name: id
+          in: path
+          description: The id of the model to run the report for
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          description: Indicates if the output should be yearly or monthly
+          schema:
+            type: string
+            default: yearly
+      responses:
+        "200":
+          description: CSV download of specified report
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-type:
+              schema:
+                type: string
+      summary: Download the Profit & Loss report in CSV format
+      operationId: getProfitLossCsvExport
+      tags:
+        - reports
+  "/v1/reports/cashFlow/{modelType}/{id}/export/csv":
+    get:
+      parameters:
+        - name: id
+          in: path
+          description: The id of the model to run the report for
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          description: Indicates if the output should be yearly or monthly
+          schema:
+            type: string
+            default: yearly
+      responses:
+        "200":
+          description: CSV download of specified report
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-type:
+              schema:
+                type: string
+      summary: Download the Cash Flow report in CSV format
+      operationId: getCashFlowCsvExport
+      tags:
+        - reports
+
 tags:
   - name: groups
 servers:

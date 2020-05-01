@@ -1,6 +1,7 @@
 import TABLES from '../../lib/tables'
+import { resetSequences } from '../../lib/helpers'
 
-exports.seed = async function (knex) {
+exports.seed = async function(knex) {
   // await knex(TABLES.MEMBERSHIP_TO_ROLES).del()
   await knex(TABLES.FLOWS).del()
   await knex(TABLES.GROUPS).del()
@@ -14,7 +15,7 @@ exports.seed = async function (knex) {
   await knex(TABLES.ROLE_TO_PERMISSIONS).del()
   await knex(TABLES.PERMISSIONS).del()
   await knex(TABLES.ROLES).del()
-  await knex(TABLES.ACCOUNTS).del()
+  await knex(TABLES.ORGANIZATIONS).del()
   await knex(TABLES.PLANS).del()
   await knex(TABLES.PROJECT_MEMBERSHIPS).del()
   await knex(TABLES.GUEST_ACCESS_LOG).del()
@@ -23,4 +24,5 @@ exports.seed = async function (knex) {
   await knex(TABLES.DOMAINS).del()
   await knex(TABLES.API_KEYS).del()
   await knex(TABLES.APPROVED_LOCATIONS).del()
+  await resetSequences(knex)
 }

@@ -30,4 +30,6 @@ services:
     dsn: SENTRY_DSN
   reportingService:
     url: REPORTING_SERVICE_URL
+  exportService:
+    url: EXPORT_SERVICE_URL
 
