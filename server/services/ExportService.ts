@@ -9,25 +9,13 @@ import packageJson from '../../package.json'
 
 @injectable()
 export class ExportService implements IExportService {
-  public async getBalanceSheetAsCSV(reportData: KeyValue, reqId: string) {
+  public async getExportAsCSV(reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet', reportData: KeyValue, reqId: string) {
     const exportServiceConfig = config.get<IConfigMicroservice>('services.exportService')
-    const url = `${exportServiceConfig.url}/api/v1/reports/balanceSheet/csv`
-    return await this.getExport(url, reportData, reqId)
+    const url = `${exportServiceConfig.url}/api/v1/reports/${reportType}/csv`
+    return await this.fetchExport(url, reportData, reqId)
   }
 
-  public async getProfitLossAsCSV(reportData: KeyValue, reqId: string) {
-    const exportServiceConfig = config.get<IConfigMicroservice>('services.exportService')
-    const url = `${exportServiceConfig.url}/api/v1/reports/profitLoss/csv`
-    return await this.getExport(url, reportData, reqId)
-  }
-
-  public async getCashFlowAsCSV(reportData: KeyValue, reqId: string) {
-    const exportServiceConfig = config.get<IConfigMicroservice>('services.exportService')
-    const url = `${exportServiceConfig.url}/api/v1/reports/cashFlow/csv`
-    return await this.getExport(url, reportData, reqId)
-  }
-
-  private async getExport(url: string, requestBody: KeyValue, reqId: string) {
+  private async fetchExport(url: string, requestBody: KeyValue, reqId: string) {
     try {
       // req.log.info(`Fetching report from ${url}`)
       // const start: number = new Date().getMilliseconds()

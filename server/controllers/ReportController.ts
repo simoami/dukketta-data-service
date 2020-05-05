@@ -4,13 +4,14 @@
  */
 import got from 'got'
 import config from 'config'
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, getTokenOrKey } from '@lib/common'
+import Joi from 'joi'
+
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, getTokenOrKey, joiValidate } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
 import { IMembershipService } from '@services/IMembershipService'
 import { IReportService } from '@services/IReportService'
-import { IExportService } from '@services/IExportService'
 import { can } from '@lib/policy'
 import { ProjectScopes } from '@lib/enums'
 import { Project } from '@models/Project'
@@ -24,7 +25,6 @@ const reportingServiceConfig = config.get<IConfigMicroservice>('services.reporti
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 const reportService = container.get<IReportService>(TYPES.ReportService)
-const exportService = container.get<IExportService>(TYPES.ExportService)
 
 /**
  * Get amortization schedule
@@ -146,95 +146,56 @@ export const getCashFlow = async (req: FastifyRequest) => {
 }
 
 /**
- * Get the balance sheet cvs export
- * @async
- * @param {Request} request the request object
- * @param {Reply} reply the response object
- * @returns {Response} the response object containing the report
- */
-export const getBalanceSheetCsvExport = async (req: FastifyRequest, rep: FastifyReply) => {
-  requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
-  const { modelType } = req.params
-  const id = parseInt(hashIdToId(req.params.id), 10)
-  const { period, scope, minYears } = req.query
-  const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
-  let project: Project
-  if (modelType === 'project') {
-    project = await projectService.getProject(id, tenant, membership)
-  } else {
-    project = await projectService.getProjectByFlowId(id, tenant, membership)
-  }
-  // ACCESS CHECK
-  await can(getTokenOrKey(req))
-    .access(ProjectScopes.READ_REPORTS, project)
-    .of(req.tenant?.id)
-    .orThrow()
-
-  const reportData = await reportService.getBalanceSheetReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
-  const rawOutput = await exportService.getBalanceSheetAsCSV(reportData, req.id)
-  const filename = 'report-bs-project.csv'
-  rep.header('Content-Disposition', `attachment; filename=${filename}`)
-  rep.header('Content-type', 'text/csv')
-  rep.send(rawOutput)
-}
-
-/**
- * Get the profit and loss cvs export
- * @async
- * @param {Request} request the request object
- * @param {Reply} reply the response object
- * @returns {Response} the response object containing the report
- */
-export const getProfitLossCsvExport = async (req: FastifyRequest, rep: FastifyReply) => {
-  requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
-  const { modelType } = req.params
-  const id = parseInt(hashIdToId(req.params.id), 10)
-  const { period, scope, minYears } = req.query
-  const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
-  let project: Project
-  if (modelType === 'project') {
-    project = await projectService.getProject(id, tenant, membership)
-  } else {
-    project = await projectService.getProjectByFlowId(id, tenant, membership)
-  }
-  // ACCESS CHECK
-  await can(getTokenOrKey(req))
-    .access(ProjectScopes.READ_REPORTS, project)
-    .of(req.tenant?.id)
-    .orThrow()
-
-  const reportData = await reportService.getProfitLossReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
-  const rawOutput = await exportService.getProfitLossAsCSV(reportData, req.id)
-  const filename = 'report-pl-project.csv'
-  rep.header('Content-Disposition', `attachment; filename=${filename}`)
-  rep.header('Content-type', 'text/csv')
-  rep.send(rawOutput)
-}
-
-/**
  * Get the cash flow cvs export
  * @async
  * @param {Request} request the request object
  * @param {Reply} reply the response object
  * @returns {Response} the response object containing the report
  */
-export const getCashFlowCsvExport = async (req: FastifyRequest, rep: FastifyReply) => {
+export const downloadReport = async (req: FastifyRequest, rep: FastifyReply) => {
+  const { token } = req.query
+  const { output, filename } = await reportService.getReportDownloadByToken(token, req.id)
+  rep.header('Content-Disposition', `attachment; filename=${filename}`)
+  rep.header('Content-type', 'text/csv')
+  rep.send(output)
+}
+
+/**
+ * Sign download link
+ * @param {Request} req the request object
+ */
+export const getSignedUrlForDownload = async (req: FastifyRequest) => {
   requireAuthenticated(req)
-  const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  const { modelType } = req.params
-  const id = parseInt(hashIdToId(req.params.id), 10)
-  const { period, scope, minYears } = req.query
+  const { reportType, modelType, period, scope, format, minYears } = req.body
+  const id = parseInt(hashIdToId(req.body.id), 10)
   const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
+
+  joiValidate(
+    {
+      reportType: Joi.string()
+        .valid('profitLoss', 'cashFlow', 'balanceSheet')
+        .required(),
+      modelType: Joi.string()
+        .valid('project', 'flow')
+        .required(),
+      format: Joi.string()
+        .valid('csv', 'xls')
+        .required(),
+      period: Joi.alternatives()
+        .try([Joi.string(), Joi.number()])
+        .optional(),
+      scopeId: Joi.number().optional(),
+      minYears: Joi.number().optional(),
+    },
+    { reportType, modelType, format, period, scopeId, minYears },
+  )
+
   let project: Project
   if (modelType === 'project') {
-    project = await projectService.getProject(id, tenant, membership)
+    project = await projectService.getProject(id, tenant)
   } else {
-    project = await projectService.getProjectByFlowId(id, tenant, membership)
+    project = await projectService.getProjectByFlowId(id, tenant)
   }
   // ACCESS CHECK
   await can(getTokenOrKey(req))
@@ -242,10 +203,6 @@ export const getCashFlowCsvExport = async (req: FastifyRequest, rep: FastifyRepl
     .of(req.tenant?.id)
     .orThrow()
 
-  const reportData = await reportService.getCashFlowReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
-  const rawOutput = await exportService.getCashFlowAsCSV(reportData, req.id)
-  const filename = 'report-cf-project.csv'
-  rep.header('Content-Disposition', `attachment; filename=${filename}`)
-  rep.header('Content-type', 'text/csv')
-  rep.send(rawOutput)
+  const signedUrl = await reportService.getSignedDownloadUrlForReport(id, reportType, modelType, format, period, tenant, scopeId, minYears)
+  return { url: signedUrl }
 }

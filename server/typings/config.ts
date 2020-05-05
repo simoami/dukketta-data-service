@@ -31,6 +31,7 @@ export interface IConfigAuthService {
   renewIn: string | number
   maxTokenRenew: string | number
   acceptInviteExpiry: string | number
+  downloadExpiry: string | number
   emailVerificationExpiry: string | number
   approvedLocationExpiry: string | number
   apiKeyMaxExpiry: number

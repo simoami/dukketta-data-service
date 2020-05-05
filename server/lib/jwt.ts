@@ -12,6 +12,7 @@ import moment from 'moment'
 import { User } from '@models/User'
 import { ApiKey } from '@models/ApiKey'
 import { IRequestLocals } from '@plugins/locals'
+import { KeyValue } from '@typings/globals'
 import { IConfigAuthService } from '../typings/config'
 import { Token } from './enums'
 import { removeFalsyValues, includesDomainInCommaList } from './common'
@@ -214,6 +215,11 @@ export const twoFactorToken = (user: User) => generateToken({ id: user.id }, aut
  * Generate a password reset token
  */
 export const acceptInviteToken = (id: number | string) => generateToken({ id }, authConfig.acceptInviteExpiry, Token.MEMBER_ACTIVATION)
+
+/**
+ * Generate a download token
+ */
+export const downloadToken = (obj: KeyValue) => generateToken(obj, authConfig.downloadExpiry, Token.DOWNLOAD)
 
 /**
  * Generate an API key JWT

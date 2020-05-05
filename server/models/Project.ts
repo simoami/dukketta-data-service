@@ -135,8 +135,10 @@ export class Project extends BaseModel {
     return json
   }
 
-  public $buildMembers(membership) {
-    this.isOwner = this.$isProjectOwner(membership)
+  public $buildMembers(membership?: Membership) {
+    if (membership) {
+      this.isOwner = this.$isProjectOwner(membership)
+    }
     return this
   }
 

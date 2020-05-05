@@ -55,7 +55,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   public getProjectByFlowId = async (
     flowId: number,
     tenant: Organization,
-    membership: Membership,
+    membership?: Membership,
     includes?: string[],
   ): Promise<Project> => {
     const flow = await this.flowService
@@ -65,7 +65,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     if (!flow) throw Errors.RESOURCE_NOT_FOUND('flow not found')
     return this.getProject(flow.group.entity.projectId, tenant, membership, includes)
   }
-  public getProject = async (id: number, tenant: Organization, membership: Membership, includes?: string[]): Promise<Project> => {
+  public getProject = async (id: number, tenant: Organization, membership?: Membership, includes?: string[]): Promise<Project> => {
     const project = await this.findById(id)
       .withTenant(tenant.id)
       .include(
