@@ -31,7 +31,7 @@ ENV APP_BUILD_DATE=${BUILD_DATE}
 
 # Downstream dependency install
 COPY package.json /usr/src/app/
-RUN yarn install --production=false
+RUN yarn install
 
 COPY . /usr/src/app
 RUN chown -R node:node /usr/src/app/
