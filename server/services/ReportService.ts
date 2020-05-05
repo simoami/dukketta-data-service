@@ -1,20 +1,37 @@
 import got from 'got'
 import config from 'config'
 import { injectable } from 'inversify'
+import slugify from 'slugify'
 import { Errors } from '@lib/errors'
 import { IConfigMicroservice } from '@typings/config'
 import { KeyValue } from '@typings/globals'
+import { downloadToken, decodeToken } from '@lib/jwt'
+import { Token } from '@lib/enums'
+import { Organization } from '@models/Organization'
 import { lazyInject } from '../inversify.config'
 import { IReportService } from './IReportService'
 import { TYPES } from '../typings/inversify'
 import { IProjectService } from './IProjectService'
 import { IFlowService } from './IFlowService'
 import packageJson from '../../package.json'
+import { IExportService } from './IExportService'
+
+interface DownloadReportPayload {
+  id: number
+  reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet'
+  modelType: 'project' | 'flow'
+  format: 'csv' | 'xls'
+  period: string
+  scopeId?: number
+  minYears?: number
+  organizationId: number
+}
 
 @injectable()
 export class ReportService implements IReportService {
   @lazyInject(TYPES.ProjectService) private projectService: IProjectService
   @lazyInject(TYPES.FlowService) private flowService: IFlowService
+  @lazyInject(TYPES.ExportService) private exportService: IExportService
 
   async getBalanceSheetReport(
     modelType: 'project' | 'flow',
@@ -28,7 +45,7 @@ export class ReportService implements IReportService {
     const reportingServiceConfig = config.get<IConfigMicroservice>('services.reportingService')
     const url = `${reportingServiceConfig.url}/reporting/balanceSheet/${modelType}?period=${period}`
     const requestBody = await this.getRequestBody(modelType, id, scopeId, minYears, organizationId)
-    return await this.getFSReport(url, requestBody, reqId)
+    return await this.fetchReport(url, requestBody, reqId)
   }
 
   async getProfitLossReport(
@@ -43,7 +60,7 @@ export class ReportService implements IReportService {
     const reportingServiceConfig = config.get<IConfigMicroservice>('services.reportingService')
     const url = `${reportingServiceConfig.url}/reporting/profitLoss/${modelType}?period=${period}`
     const requestBody = await this.getRequestBody(modelType, id, scopeId, minYears, organizationId)
-    return await this.getFSReport(url, requestBody, reqId)
+    return await this.fetchReport(url, requestBody, reqId)
   }
 
   async getCashFlowReport(
@@ -58,7 +75,7 @@ export class ReportService implements IReportService {
     const reportingServiceConfig = config.get<IConfigMicroservice>('services.reportingService')
     const url = `${reportingServiceConfig.url}/reporting/cashFlow/${modelType}?period=${period}`
     const requestBody = await this.getRequestBody(modelType, id, scopeId, minYears, organizationId)
-    return await this.getFSReport(url, requestBody, reqId)
+    return await this.fetchReport(url, requestBody, reqId)
   }
 
   private async getRequestBody(
@@ -78,7 +95,7 @@ export class ReportService implements IReportService {
     return { ...requestBody, minYears: minYears || 0 }
   }
 
-  private async getFSReport(url: string, requestBody: KeyValue, reqId: string) {
+  private async fetchReport(url: string, requestBody: KeyValue, reqId: string) {
     try {
       // req.log.info(`Fetching report from ${url}`)
       // const start: number = new Date().getMilliseconds()
@@ -143,5 +160,46 @@ export class ReportService implements IReportService {
       project,
       flows,
     }
+  }
+
+  public async getSignedDownloadUrlForReport(
+    id: number,
+    reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet',
+    modelType: 'project' | 'flow',
+    format: 'csv' | 'xls',
+    period: string,
+    tenant: Organization,
+    scopeId?: number,
+    minYears?: number,
+  ): Promise<string> {
+    const token = await downloadToken({
+      id,
+      reportType,
+      modelType,
+      format,
+      period,
+      scopeId,
+      minYears,
+      organizationId: tenant.id,
+    })
+    const baseUrl = tenant.baseUrl()
+    const restApiRoot = config.get<string>('restApiRoot')
+    const downloadPath = `${restApiRoot}/v1/reports/download`
+    const url = `${baseUrl}${downloadPath}?token=${token}`
+    return url
+  }
+
+  async getReportDownloadByToken(token: string, reqId: string) {
+    const details = (await decodeToken(token, Token.DOWNLOAD)) as DownloadReportPayload
+    const { id, reportType, modelType, format, period, scopeId, minYears, organizationId } = details
+    const reportingServiceConfig = config.get<IConfigMicroservice>('services.reportingService')
+    const url = `${reportingServiceConfig.url}/reporting/${reportType}/${modelType}?period=${period}`
+    const requestBody = await this.getRequestBody(modelType, id, scopeId, minYears, organizationId)
+    const reportData = await this.fetchReport(url, requestBody, reqId)
+    const output = format === 'csv' ? await this.exportService.getExportAsCSV(reportType, reportData, reqId) : null
+    const filename = slugify(`report-${reportType}-${modelType}.csv`, {
+      lower: true,
+    })
+    return { output, filename }
   }
 }

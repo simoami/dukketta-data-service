@@ -955,6 +955,39 @@ components:
         - addToExistingProjects
         - addToFutureProjects
 
+    ReportRequestBody:
+      title: ReportRequestBody
+      type: object
+      required:
+        - reportType
+        - modelType
+        - format
+      properties:
+        reportType:
+          type: string
+          enum:
+            - profitLoss
+            - cashFlow
+            - balanceSheet
+        modelType:
+          type: string
+          enum:
+            - project
+            - flow        
+        format: 
+          type: string
+          enum:
+            - csv
+            - xls
+        period:
+          type: string
+          default: yearly
+        scope: 
+          type: string
+        minYears:
+          type: integer
+          default: 0
+
     RegistrationStatusResponse:
       title: RegistrationStatusResponse
       type: object

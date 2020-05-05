@@ -66,6 +66,7 @@ export enum Token {
   EMAIL_VERIFY = 'email-verify',
   MEMBER_ACTIVATION = 'member-activation',
   APPROVE_LOCATION = 'approve-location',
+  DOWNLOAD = 'download',
 }
 
 export enum CacheCategories {
