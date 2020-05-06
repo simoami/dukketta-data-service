@@ -1,4 +1,4 @@
-FROM node:10-alpine
+FROM node:12-alpine
 
 # Install Python, Global Yarn dependencies
 RUN apk --no-cache add --virtual native-deps \
@@ -30,18 +30,15 @@ ENV APP_COMMIT_REF=${COMMIT_REF}
 ENV APP_BUILD_DATE=${BUILD_DATE}
 
 # Downstream dependency install
-COPY package.json /usr/src/app/
-RUN yarn install --production=false
 
 COPY . /usr/src/app
 RUN chown -R node:node /usr/src/app/
 USER node
-
+RUN yarn install --production=false
 RUN yarn build
 
 # Expose ports needed to use Keymetrics.io
 EXPOSE 80 8080 3000  443 43554
-EXPOSE 3000
 
 #CMD ["node", "server/server.js"]
 CMD ["pm2-runtime", "start", "ecosystem.config.js"]
