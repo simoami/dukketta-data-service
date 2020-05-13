@@ -24,6 +24,12 @@ components:
           enum:
             - usd
             - eur
+        visibility:
+          type: string
+          enum:
+            - private
+            - team
+            - collaborators
         forecastYears:
           type: integer
           default: 1

@@ -1,7 +1,7 @@
 // implementation of the operations in the openapi specification
 import { injectable } from 'inversify'
 import { copy } from '@lib/common'
-import { ProjectRole } from '@lib/enums'
+import { ProjectRole, ProjectVisibility } from '@lib/enums'
 import { Errors } from '@lib/errors'
 import { Entity } from '@models/Entity'
 import { Membership } from '@models/Membership'
@@ -78,20 +78,11 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     if (!project) {
       throw Errors.RESOURCE_NOT_FOUND()
     }
-    // if (!project.$isProjectOwner(membership)) {
-    //   // check if current user allowed to load project
-    //   if (!project.public) {
-    //     throw Errors.RESOURCE_NOT_FOUND()
-    //   }
-    //   if (!membership.$hasAccess('projects:read') && !project.$hasAccess(membership, 'projects:read')) {
-    //     throw Errors.FORBIDDEN()
-    //   }
-    // }
     project.$buildMembers(membership)
     return project
   }
 
-  public async createItem(
+  public async createProject(
     data: Partial<Project>,
     tenant: Organization,
     membership: Membership,
@@ -117,8 +108,8 @@ export class ProjectService extends PersistenceService<Project> implements IProj
       .insertGraph(graph)
       .context({ userId: membership.userId })
 
-    // If project was created as public, add and notify team members.
-    if (data.public) {
+    // If project was created with visibility as collaborators, add and notify team members.
+    if (data.visibility === ProjectVisibility.COLLABORATORS) {
       const memberships = await this.membershipService
         .findAll()
         .withTenant(tenant.id)
@@ -214,11 +205,11 @@ export class ProjectService extends PersistenceService<Project> implements IProj
       .include(includes, '[project,groups]')
   }
 
-  public async changeVisibility(project: Project, visible: boolean, membership: Membership) {
-    if (project.public === visible) {
+  public async changeVisibility(project: Project, visibility: ProjectVisibility, membership: Membership) {
+    if (project.visibility === visibility) {
       throw Errors.VALIDATION_ERROR('visibility is already in the requested state')
     }
-    await this.patch(project, { public: visible }, { userId: membership.userId })
+    await this.patch(project, { visibility }, { userId: membership.userId })
     project.$buildMembers(membership)
   }
 

@@ -1,4 +1,4 @@
-import { ProjectRole } from '@lib/enums'
+import { ProjectRole, ProjectVisibility } from '@lib/enums'
 import { BaseModel, mergeSchemas } from './BaseModel'
 import { ProjectMembership } from './ProjectMembership'
 import { Entity } from './Entity'
@@ -13,7 +13,7 @@ export interface Project {
   currency?: 'usd' | 'eur'
   forecastYears?: number
   fiscalStartMonth?: number
-  public: boolean
+  visibility: 'private' | 'team' | 'collaborators'
   isOwner?: boolean
   templateId?: number
   organizationId: number
@@ -59,8 +59,10 @@ export class Project extends BaseModel {
         maximum: 12,
         default: 1,
       },
-      public: {
-        type: 'boolean',
+      visibility: {
+        type: 'string',
+        enum: ['private', 'team', 'collaborators'],
+        default: 'private',
       },
       templateId: { type: 'integer' },
       organizationId: { type: 'integer' },
@@ -157,7 +159,7 @@ export class Project extends BaseModel {
 
   public $canAccess(membership: Membership, ...permissions: string[]) {
     if (this.$isProjectOwner(membership)) return true
-    if (!this.public || !permissions.length) return false
+    if (this.visibility === ProjectVisibility.PRIVATE || !permissions.length) return false
     // no access when member neither have access to projects view nor the project specifically
     return membership.$hasAccess(...permissions) || this.$hasAccess(membership, ...permissions)
   }
