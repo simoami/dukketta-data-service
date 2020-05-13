@@ -12,6 +12,12 @@ export enum ProjectRole {
   GUEST = 'guest',
 }
 
+export enum ProjectVisibility {
+  PRIVATE = 'private',
+  TEAM = 'team',
+  COLLABORATORS = 'collaborators',
+}
+
 export enum NotificationEmails {
   SECURITY = 0,
   ACCOUNT = 1,

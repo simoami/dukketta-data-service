@@ -117,8 +117,8 @@ paths:
                 allOf:
                   - type: object
                     properties:
-                      visible:
-                        type: boolean
+                      visibility:
+                        type: string
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
                 type: object
       operationId: changeVisibility
@@ -134,10 +134,14 @@ paths:
             schema:
               type: object
               required:
-                - visible
+                - visibility
               properties:
-                visible:
-                  type: boolean
+                visibility:
+                  type: string
+                  enum:
+                    - private
+                    - team
+                    - collaborators
       tags:
         - projects
   "/v1/projects/{id}/entities":

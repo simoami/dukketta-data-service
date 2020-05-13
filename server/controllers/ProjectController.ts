@@ -104,7 +104,9 @@ export const create = async (req: FastifyRequest) => {
       currency: Joi.string()
         .valid('usd', 'eur')
         .required(),
-      public: Joi.boolean().required(),
+      visibility: Joi.string()
+        .valid('private', 'team', 'collaborators')
+        .required(),
       templateId: Joi.string().allow('', null),
     },
     req.body,
@@ -126,7 +128,7 @@ export const create = async (req: FastifyRequest) => {
     .of(req.tenant?.id)
     .orThrow()
 
-  const project = await projectService.createItem(data, tenant, membership, templateOptions)
+  const project = await projectService.createProject(data, tenant, membership, templateOptions)
   return { project }
 }
 
@@ -145,7 +147,7 @@ export const update = async (req: FastifyRequest) => {
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
 
-  const data = omit(req.body as Project, 'id', 'templateId', 'public')
+  const data = omit(req.body as Project, 'id', 'templateId', 'visibility')
 
   joiValidate<Partial<Project>>(
     {
@@ -296,14 +298,16 @@ export const changeVisibility = async (req: FastifyRequest) => {
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
-  const { visible } = req.body
+  const { visibility } = req.body
 
   joiValidate(
     {
       id: Joi.number().required(),
-      visible: Joi.boolean().required(),
+      visibility: Joi.string()
+        .valid(['private', 'team', 'collaborators'])
+        .required(),
     },
-    { id, visible },
+    { id, visibility },
   )
 
   const project = await projectService.getProject(id, tenant, membership, include)
@@ -314,7 +318,7 @@ export const changeVisibility = async (req: FastifyRequest) => {
     .of(req.tenant?.id)
     .orThrow()
 
-  await projectService.changeVisibility(project, visible, membership)
+  await projectService.changeVisibility(project, visibility, membership)
   return { project }
 }
 

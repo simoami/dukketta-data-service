@@ -4,7 +4,7 @@ import { Membership } from '@models/Membership'
 import { Organization } from '@models/Organization'
 import { User } from '@models/User'
 import { IMembershipService } from '@services/IMembershipService'
-import { OrgScopes, UserScopes, ProjectScopes, MembershipRole } from './enums'
+import { OrgScopes, UserScopes, ProjectScopes, MembershipRole, ProjectVisibility } from './enums'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 import { pick, isApiKeyResponse } from './common'
@@ -210,7 +210,7 @@ function getPoliciesForUser(user: IUser): RawRule[] {
         subject: Subject.PROJECT,
         action: Action.MANAGE,
         conditions: {
-          public: true,
+          visibility: { $ne: ProjectVisibility.PRIVATE },
         },
       },
       {
@@ -250,7 +250,7 @@ function getPoliciesForUser(user: IUser): RawRule[] {
         subject: Subject.PROJECT,
         action: Action.MANAGE,
         conditions: {
-          public: true,
+          visibility: { $ne: ProjectVisibility.PRIVATE },
         },
       },
       {
@@ -289,7 +289,7 @@ function getPoliciesForUser(user: IUser): RawRule[] {
         subject: Subject.PROJECT,
         action: [Action.READ, Action.EXPORT],
         conditions: {
-          public: true,
+          visibility: ProjectVisibility.COLLABORATORS,
           projectMemberships: {
             $elemMatch: {
               'role.slug': { $in: ['collaborator', 'observer'] },
@@ -300,9 +300,16 @@ function getPoliciesForUser(user: IUser): RawRule[] {
       },
       {
         subject: Subject.PROJECT,
+        action: [Action.READ, Action.UPDATE, Action.EXPORT],
+        conditions: {
+          visibility: ProjectVisibility.TEAM,
+        },
+      },
+      {
+        subject: Subject.PROJECT,
         action: Action.UPDATE,
         conditions: {
-          public: true,
+          visibility: ProjectVisibility.COLLABORATORS,
           projectMemberships: {
             $elemMatch: { 'role.slug': 'collaborator', membershipId: user.membershipId },
           },

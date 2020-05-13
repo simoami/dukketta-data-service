@@ -66,6 +66,8 @@ export interface KeyValue {
   [index: string]: any
 }
 
+export type ValueOf<T> = T[keyof T]
+
 export interface Dict<T = any> {
   [key: string]: T
   [key: number]: T
