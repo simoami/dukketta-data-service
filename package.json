@@ -45,7 +45,7 @@
     "@sendgrid/mail": "^6.4.0",
     "@sentry/node": "5.15.0",
     "accesscontrol": "^2.2.1",
-    "bcrypt": "^3.0.6",
+    "bcrypt": "^5.0.0",
     "config": "^3.1.0",
     "crypto-random-string": "^3.1.0",
     "disposable-email-domains": "^1.0.51",
@@ -125,7 +125,7 @@
     "tslint-no-circular-imports": "^0.7.0",
     "typedoc": "^0.16.7",
     "typedoc-plugin-markdown": "^2.2.16",
-    "typescript": "^3.8.3",
+    "typescript": "^3.9.2",
     "utility-types": "^3.10.0"
   },
   "engines": {
