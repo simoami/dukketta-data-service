@@ -87,6 +87,8 @@ export const create = async (req: FastifyRequest) => {
   const tenant = getTenantFromRequest(req)
   const options: string = req.query.options || ''
 
+  const templateId = parseInt(hashIdToId(req.body.templateId), 10)
+
   joiValidate<Partial<Project>>(
     {
       name: Joi.string().required(),
@@ -107,14 +109,17 @@ export const create = async (req: FastifyRequest) => {
       visibility: Joi.string()
         .valid('private', 'team', 'collaborators')
         .required(),
-      templateId: Joi.string().allow('', null),
+      templateId: Joi.number()
+        .integer()
+        .allow(null),
     },
-    req.body,
+    { ...req.body, templateId },
   )
 
   const data: Partial<Project> = {
     ...(req.body as Project),
     organizationId: tenant.id,
+    templateId,
   }
 
   const templateOptions = {
