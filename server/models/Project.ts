@@ -64,7 +64,7 @@ export class Project extends BaseModel {
         enum: ['private', 'team', 'collaborators'],
         default: 'private',
       },
-      templateId: { type: 'integer' },
+      templateId: { type: ['integer', null] },
       organizationId: { type: 'integer' },
       sortOrder: { type: 'integer', minimum: 0, default: 0 },
     },
