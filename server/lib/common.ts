@@ -124,6 +124,7 @@ export const generateHashId = (id: number) => (id && !isNaN(id) ? `${config.get<
  * @param id the hash id to decode
  */
 export const hashIdToId = (id: number | string): string => {
+  if (!id) return ''
   if (typeof id === 'number') return id.toString()
   const hashIdPrefix = config.get<string>('hashIdPrefix')
   if (!hashIdPrefix || id.startsWith(hashIdPrefix)) {
