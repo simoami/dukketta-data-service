@@ -75,10 +75,10 @@ export const createOrganization = async (req: FastifyRequest) => {
   )
 
   // restrict ownership to a single organization
-  const ownerMemberships = await membershipService.getMembershipsAsOwner(userId)
-  if (ownerMemberships.length > 0) {
-    throw Errors.RESOURCE_LIMIT('maximum allowed organizations reached')
-  }
+  // const ownerMemberships = await membershipService.getMembershipsAsOwner(userId)
+  // if (ownerMemberships.length > 0) {
+  //   throw Errors.RESOURCE_LIMIT('maximum allowed organizations reached')
+  // }
 
   let userSubdomain = subdomain
   // prevent duplicate subdomains
