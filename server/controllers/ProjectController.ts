@@ -111,7 +111,7 @@ export const create = async (req: FastifyRequest) => {
         .required(),
       templateId: Joi.number()
         .integer()
-        .allow(null),
+        .allow('', null),
     },
     { ...req.body, templateId },
   )

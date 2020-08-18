@@ -267,6 +267,7 @@ export class MembershipService extends PersistenceService<Membership> implements
         )
         return recipient.email
       } catch (err) {
+        console.error(err)
         return null
       }
     })
