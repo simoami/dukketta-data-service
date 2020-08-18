@@ -121,7 +121,8 @@ export const generateHashId = (id: number) => (id && !isNaN(id) ? `${config.get<
 
 /**
  * Decode a hashid back to a plain string id
- * @param id the hash id to decode
+ * @param {number | string} id the hash id to decode
+ * @returns {string} The decoded id
  */
 export const hashIdToId = (id: number | string): string => {
   if (!id) return ''
