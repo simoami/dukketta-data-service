@@ -87,7 +87,7 @@ export const create = async (req: FastifyRequest) => {
   const tenant = getTenantFromRequest(req)
   const options: string = req.query.options || ''
 
-  const templateId = req.body.templateId != null ? parseInt(hashIdToId(req.body.templateId), 10) : undefined
+  const templateId = req.body.templateId ? parseInt(hashIdToId(req.body.templateId), 10) : undefined
 
   joiValidate<Partial<Project>>(
     {
@@ -111,7 +111,7 @@ export const create = async (req: FastifyRequest) => {
         .required(),
       templateId: Joi.number()
         .integer()
-        .allow('', null),
+        .allow(null),
     },
     { ...req.body, templateId },
   )
