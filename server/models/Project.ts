@@ -13,7 +13,7 @@ export interface Project {
   currency?: 'usd' | 'eur'
   forecastYears?: number
   fiscalStartMonth?: number
-  visibility: 'private' | 'team' | 'collaborators'
+  visibility: ProjectVisibility
   isOwner?: boolean
   templateId?: number
   organizationId: number

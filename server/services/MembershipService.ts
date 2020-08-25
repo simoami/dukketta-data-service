@@ -1,6 +1,6 @@
 // implementation of the operations in the openapi specification
 import { injectable } from 'inversify'
-import { MembershipRole, ProjectRole } from '@lib/enums'
+import { MembershipRole, ProjectRole, ProjectVisibility } from '@lib/enums'
 import { Membership } from '@models/Membership'
 import { Errors } from '@lib/errors'
 import { User } from '@models/User'
@@ -330,7 +330,7 @@ export class MembershipService extends PersistenceService<Membership> implements
         const projects = await this.projectService
           .findAll()
           .withTenant(organization.id)
-          .where('public', true)
+          .where('visibility', ProjectVisibility.COLLABORATORS)
         // add user as collaborator to existing projects
         const roleCollaborator = await this.roleService.getRoleBySlug(ProjectRole.COLLABORATOR)
         const rows = projects.map(p => {
