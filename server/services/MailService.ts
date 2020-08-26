@@ -1,5 +1,6 @@
 // implementation of the operations in the openapi specification
 import sg from '@sendgrid/mail'
+import ms from 'ms'
 import disposableDomains from 'disposable-email-domains'
 import wildcardDomains from 'disposable-email-domains/wildcard.json'
 import Joi from 'joi'
@@ -13,19 +14,21 @@ import { IRequestLocals } from '@plugins/locals'
 import { Membership } from '@models/Membership'
 import { lazyInject } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
-import { IConfigSendgrid } from '../typings/config'
+import { IConfigSendgrid, IConfigAuthService } from '../typings/config'
 import { emailVerificationToken, passwordResetToken, approveLocationToken, acceptInviteToken } from '../lib/jwt'
 import { joiValidate, capitalize } from '../lib/common'
 import { Templates } from '../lib/enums'
 import { Errors } from '../lib/errors'
 import { IMailService, ISendParams } from './IMailService'
 import { ILocationService } from './ILocationService'
+import { IEmailService } from './IEmailService'
 
 const sgConfig = config.get<IConfigSendgrid>('services.sendgrid')
 
 @injectable()
 export class MailService implements IMailService {
   @lazyInject(TYPES.LocationService) private locationService: ILocationService
+  @lazyInject(TYPES.EmailService) private emailService: IEmailService
   constructor() {
     sg.setApiKey(sgConfig.key)
     sg.setSubstitutionWrappers('{{', '}}')
@@ -185,15 +188,20 @@ export class MailService implements IMailService {
    * @param membership  the target membership
    * @param isReinvite  Flag to change the subject when resending an invite
    */
-  public sendMembershipInvite = async (email: string, inviter: string, membership: Membership, isReinvite?: boolean) => {
+  public sendMembershipInvite = async (email: string, inviter: User, membership: Membership, isReinvite?: boolean) => {
     const { user, organization } = membership
     const { name: orgName } = organization
     const token = await acceptInviteToken(String(membership.id))
     const nickname = (user ? user.toJSON().nickname : '') || capitalize(email.split('@')[0])
     const toName = user ? user.name : nickname
+    const fromName = inviter.toJSON().nickname || inviter.toJSON().name
+    const fromEmail = await this.emailService.getUserPrimaryEmail(inviter)
+
     const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const link = `${baseUrl}${verifyTokenUrl}?subject=accept-invite&token=${token}`
+    const authConfig = config.get<IConfigAuthService>('services.auth')
+    const expiresIn = ms(ms(authConfig.acceptInviteExpiry), { long: true })
 
     const msg = {
       to: {
@@ -201,19 +209,21 @@ export class MailService implements IMailService {
         email,
       },
       from: {
-        name: `${inviter} via Dukketta`,
+        name: `${fromName} via Dukketta`,
         email: 'noreply@dukketta.com',
       },
       html: ' ',
       templateId: Templates.INVITED_TO_TEAM,
       dynamicTemplateData: {
         toName,
-        fromName: inviter,
+        fromName,
+        fromEmail,
         org: orgName,
         link,
         subject: isReinvite
-          ? `Reminder: ${inviter} invited you to join Dukketta`
-          : `Action Required: ${inviter} invited you to join Dukketta`,
+          ? `Reminder: ${fromName} invited you to join Dukketta`
+          : `Action Required: ${fromName} invited you to join Dukketta`,
+        expiresIn,
       },
       category: 'transactional',
     }

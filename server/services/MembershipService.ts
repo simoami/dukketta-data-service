@@ -357,12 +357,14 @@ export class MembershipService extends PersistenceService<Membership> implements
   }
 
   private sendEmailInvite = async (user: number | User, email: string, membership: Membership, isReinvite?: boolean) => {
-    let inviter = 'Someone'
+    let inviter: User
     if (user instanceof User) {
-      inviter = user.toJSON().nickname
+      inviter = user
     } else if (user) {
-      user = await this.userService.findById(user)
-      inviter = user.toJSON().nickname
+      inviter = await this.userService.findById(user)
+    } else {
+      inviter = new User()
+      inviter.name = 'Someone'
     }
     if (email) await this.mailService.sendMembershipInvite(email, inviter, membership, isReinvite)
   }

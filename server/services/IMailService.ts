@@ -1,4 +1,5 @@
 import { Membership } from '@models/Membership'
+import { User } from '@models/User'
 
 export interface ISendParams {
   to: string | { name?: string; email: string }
@@ -38,7 +39,7 @@ export interface IMailService {
   /**
    * Send email notification for a membership invite
    */
-  sendMembershipInvite: (email: string, inviter: string, membership: Membership, isReinvite?: boolean) => void
+  sendMembershipInvite: (email: string, inviter: User, membership: Membership, isReinvite?: boolean) => void
   /**
    * Send email notification for a shared project
    */
