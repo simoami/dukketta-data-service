@@ -35,7 +35,8 @@ export interface IConfigAuthService {
   emailVerificationExpiry: string | number
   approvedLocationExpiry: string | number
   apiKeyMaxExpiry: number
-  passwordResetIn: string | number
+  passwordResetExpiry: string | number
+  newPasswordExpiry: string | number
   lockoutDuration: number
   maxFailedLoginAttempts: number
   version: number

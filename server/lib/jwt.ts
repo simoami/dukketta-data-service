@@ -199,7 +199,12 @@ export const emailVerificationToken = (id: number) => generateToken({ id }, auth
 /**
  * Generate a password reset token
  */
-export const passwordResetToken = (id: number) => generateToken({ id }, authConfig.passwordResetIn, Token.RESET_PASSWORD)
+export const passwordResetToken = (id: number) => generateToken({ id }, authConfig.passwordResetExpiry, Token.RESET_PASSWORD)
+
+/**
+ * Generate a password token for new users
+ */
+export const newPasswordToken = (id: number) => generateToken({ id }, authConfig.newPasswordExpiry, Token.RESET_PASSWORD)
 
 /**
  * Generate a new login JWT
