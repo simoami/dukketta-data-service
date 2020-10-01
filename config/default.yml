@@ -33,7 +33,7 @@ services:
     approvedLocationExpiry: 10m # token expiry for approved locations
     apiKeyMaxExpiry: 10413685800000 # 2299-12-31 is the default maximum expiry (also what Microsoft uses)
     passwordResetExpiry: 30m # token validity for password reset: 15m
-    newPasswordExpiry: 30m # token validity for setting new password for new users: 15m
+    newPasswordExpiry: 24h # token validity for setting new password for new users: 15m
     lockoutDuration: 5m # lockout duration in seconds after multiple failed login attempts: 5 mins
     maxFailedLoginAttempts: 5 # Maximum failed attempts before lockout: 5
     version: 1 # the current token version
