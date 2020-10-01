@@ -15,7 +15,7 @@ import { Membership } from '@models/Membership'
 import { lazyInject } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 import { IConfigSendgrid, IConfigAuthService } from '../typings/config'
-import { emailVerificationToken, passwordResetToken, approveLocationToken, acceptInviteToken } from '../lib/jwt'
+import { emailVerificationToken, passwordResetToken, approveLocationToken, acceptInviteToken, newPasswordToken } from '../lib/jwt'
 import { joiValidate, capitalize } from '../lib/common'
 import { Templates } from '../lib/enums'
 import { Errors } from '../lib/errors'
@@ -154,11 +154,13 @@ export class MailService implements IMailService {
    * @param user  The user record
    */
   public sendNewPassword = async (email, user) => {
-    const token = await passwordResetToken(user.id)
+    const token = await newPasswordToken(user.id)
+    const authConfig = config.get<IConfigAuthService>('services.auth')
     const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const url = `${baseUrl}${verifyTokenUrl}?subject=reset-password&token=${token}&secondary=new-password`
     const { name, nickname } = user.toJSON()
+    const expiresIn = ms(ms(authConfig.newPasswordExpiry), { long: true })
 
     const msg = {
       to: {
@@ -174,6 +176,7 @@ export class MailService implements IMailService {
       dynamicTemplateData: {
         fname: nickname,
         link: url,
+        expiresIn,
         subject: 'Set a password for your account',
       },
       category: 'transactional',
