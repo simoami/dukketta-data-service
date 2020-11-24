@@ -80,7 +80,7 @@
     "rate-limiter-flexible": "^2.1.3",
     "reflect-metadata": "^0.1.13",
     "slugify": "^1.3.6",
-    "snyk": "^1.316.1",
+    "snyk": "^1.425.4",
     "ua-parser-js": "^0.7.21",
     "uuid": "^3.3.2"
   },
