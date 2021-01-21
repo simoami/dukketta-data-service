@@ -63,6 +63,12 @@ export interface IConfigSentry {
   dsn: string
   environment?: string
 }
+export interface IConfigStripe {
+  defaultTaxRateId: string
+  secretKey: string
+  productId: string
+  webhookSecret: string
+}
 
 export interface IConfigMicroservice {
   url: string

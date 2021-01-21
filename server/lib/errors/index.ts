@@ -69,10 +69,14 @@ export const Errors = {
   }),
   AUTH_ERROR: wrapError('authentication error'),
   AUTH_CRYPT_ERROR: wrapError('encryption error'),
-  RESOURCE_FETCH: wrapError('error fetching resource'),
-  RESOURCE_DELETE: wrapError('error deleting resource'),
-  RESOURCE_INSERT: wrapError('error creating resource'),
-  RESOURCE_UPDATE: wrapError('error updating resource'),
+  SUBSCRIPTION_NOT_FOUND: wrapError({
+    message: 'subscription not found',
+    statusCode: 404,
+  }),
+  INVOICE_NOT_FOUND: wrapError({
+    message: 'invoice not found',
+    statusCode: 404,
+  }),
   RESOURCE_NOT_FOUND: wrapError({
     message: 'resource not found',
     statusCode: 404,
@@ -89,6 +93,10 @@ export const Errors = {
     message: 'resource is not in a valid state for this action',
     statusCode: 409,
   }),
+  RESOURCE_FETCH: wrapError('error fetching resource'),
+  RESOURCE_DELETE: wrapError('error deleting resource'),
+  RESOURCE_INSERT: wrapError('error creating resource'),
+  RESOURCE_UPDATE: wrapError('error updating resource'),
   MAILER_ERROR: wrapError('mailer error'),
   CONFIG_ERROR: wrapError('config validation error'),
   DISPOSABLE_EMAIL: wrapError({

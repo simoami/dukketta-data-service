@@ -13,6 +13,7 @@ export interface IOrganizationService extends IPersistenceService<Organization> 
 
   getIdBySubdomain: (id: string) => Promise<number>
 
+  createOrganization: (userId: number, data: Partial<Organization>) => Promise<Organization>
   patchOrganization: (id: number, data: Partial<Organization>) => Promise<Organization>
   deleteOrganization: (id: number) => Promise<void>
 }

@@ -60,3 +60,8 @@ services:
   sentry:
     dsn: sentry-dsn
     environment: local
+  stripe:
+    defaultTaxRateId: txr_1HbInjAkuxXk2aLZvNskWF5w
+    secretKey: 
+    productId: 
+    webhookSecret: 

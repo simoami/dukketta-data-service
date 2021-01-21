@@ -32,4 +32,9 @@ services:
     url: REPORTING_SERVICE_URL
   exportService:
     url: EXPORT_SERVICE_URL
+  stripe:
+    defaultTaxRateId: STRIPE_DEFAULT_TAX_RATE_ID
+    secretKey: STRIPE_SECRET_KEY
+    productId: STRIPE_PRODUCT_ID
+    webhookSecret: STRIPE_WEBHOOK_SECRET
 

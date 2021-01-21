@@ -4,18 +4,15 @@
  */
 
 import Joi from 'joi'
-import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
-import { createSlug, getIdentityFromRequest, joiValidate, getTokenOrKey } from '@lib/common'
+import { getIdentityFromRequest, joiValidate, getTokenOrKey } from '@lib/common'
 import { IOrganizationService } from '@services/IOrganizationService'
-import { IMembershipService } from '@services/IMembershipService'
-import { MembershipRole, OrgScopes } from '@lib/enums'
+import { OrgScopes } from '@lib/enums'
 import { can } from '@lib/policy'
 import { container } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 
 const organizationService = container.get<IOrganizationService>(TYPES.OrganizationService)
-const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
 
 /**
  * Lists organizations
@@ -56,6 +53,11 @@ export const createOrganization = async (req: FastifyRequest) => {
   const userId = getIdentityFromRequest(req)
   const { name, subdomain } = req.body
 
+  const data = {
+    name,
+    subdomain,
+  }
+
   joiValidate(
     {
       name: Joi.string().required(),
@@ -71,42 +73,15 @@ export const createOrganization = async (req: FastifyRequest) => {
       ipRestrictions: Joi.string().optional(),
       logoUrl: Joi.string().optional(),
     },
-    { name, subdomain },
+    data,
   )
-
   // restrict ownership to a single organization
   // const ownerMemberships = await membershipService.getMembershipsAsOwner(userId)
   // if (ownerMemberships.length > 0) {
   //   throw Errors.RESOURCE_LIMIT('maximum allowed organizations reached')
   // }
+  const organization = await organizationService.createOrganization(userId, data)
 
-  let userSubdomain = subdomain
-  // prevent duplicate subdomains
-  if (userSubdomain) {
-    if (await organizationService.checkOrganizationExists(userSubdomain)) {
-      throw Errors.RESOURCE_DUPLICATE('subdomain already taken')
-    }
-  } else {
-    userSubdomain = createSlug(name)
-    // to prevent subdomain collision, run a second check if subdomain exists
-    if (await organizationService.checkOrganizationExists(userSubdomain)) {
-      userSubdomain = createSlug(name)
-    }
-  }
-  const payload = {
-    name,
-    subdomain: userSubdomain.toLowerCase(),
-    active: true,
-  }
-  const organization = await organizationService.create(payload)
-  await membershipService.createMembership(
-    {
-      organizationId: organization.id,
-      userId,
-      accepted: true,
-    },
-    MembershipRole.ACCOUNT_OWNER,
-  )
   return { organization }
 }
 
