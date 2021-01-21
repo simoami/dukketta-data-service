@@ -10,12 +10,12 @@ RUN apk --no-cache add --virtual native-deps \
 RUN mkdir -p /usr/src/app
 WORKDIR /usr/src/app
 
-ARG NODE_ENV
-ENV NODE_ENV ${NODE_ENV:-production}
+ARG NODE_ENV=production
+ENV NODE_ENV $NODE_ENV
 ARG HOST
 ENV HOST ${HOST:-0.0.0.0}
-ARG PORT
-ENV PORT ${PORT:-8080}
+ARG PORT=8080
+ENV PORT $PORT
 ARG DB_HOST
 ENV DB_PORT ${DB_PORT:-5432}
 ARG DB_DATABASE
@@ -34,11 +34,11 @@ ENV APP_BUILD_DATE=${BUILD_DATE}
 COPY . /usr/src/app
 RUN chown -R node:node /usr/src/app/
 USER node
-RUN yarn install --production=false
+RUN yarn install --production=false --immutable
 RUN yarn build
 
 # Expose ports needed to use Keymetrics.io
-EXPOSE 80 8080 3000  443 43554
+EXPOSE $PORT 9229 9230
 
-#CMD ["node", "server/server.js"]
+#CMD ["node", "server/server"]
 CMD ["pm2-runtime", "start", "ecosystem.config.js"]
