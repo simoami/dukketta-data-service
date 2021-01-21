@@ -34,7 +34,7 @@ ENV APP_BUILD_DATE=${BUILD_DATE}
 COPY . /usr/src/app
 RUN chown -R node:node /usr/src/app/
 USER node
-RUN yarn install --production=false --immutable
+RUN yarn install --production=false
 RUN yarn build
 
 # Expose ports needed to use Keymetrics.io
