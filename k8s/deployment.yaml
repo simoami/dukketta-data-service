@@ -23,7 +23,7 @@ spec:
         tier: backend
     spec:
       containers:
-        - name: __DOCKER_IMAGE__
+        - name: __APPNAME__
           image: __DOCKER_IMAGE__
           env:
             - name: NODE_ENV
