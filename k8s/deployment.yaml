@@ -6,11 +6,14 @@ metadata:
     app: __APPNAME__
 spec:
   replicas: __REPLICA__
+  revisionHistoryLimit: 1
   selector:
     matchLabels:
-      service: __APPNAME__
-  revisionHistoryLimit: 1
+      app: __APPNAME__
   strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
     type: RollingUpdate
   template:
     metadata:
@@ -18,45 +21,37 @@ spec:
         app: __APPNAME__
         env: production
         tier: backend
-    #      annotations:
-    #        pod.beta.kubernetes.io/init-containers: '[
-    #          {
-    #            "name": "init-auth",
-    #            "image": "busybox",
-    #            "imagePullPolicy": "IfNotPresent",
-    #            "command": ["sh", "-c", "until nslookup auth; do echo waiting for auth service; sleep 2; done;"]
-    #          }
-    #        ]'
     spec:
       containers:
-        - name: __APPNAME__
+        - name: __DOCKER_IMAGE__
           image: __DOCKER_IMAGE__
+          env:
+            - name: NODE_ENV
+              value: production
           envFrom:
             - configMapRef:
                 name: service-config
             - secretRef:
                 name: postgres-secret
-          env:
-            - name: NODE_ENV
-              value: production
-          # - name: PORT
-          #   value: "80"
-          ports:
-            - containerPort: 8080
-              protocol: TCP
           livenessProbe:
             httpGet:
               path: /healthz
               port: 8080
+              scheme: HTTP
             initialDelaySeconds: 40
+            periodSeconds: 10
+            successThreshold: 1
             timeoutSeconds: 40
+          ports:
+            - containerPort: 8080
+              protocol: TCP
           resources:
-            requests:
-              cpu: 250m
-              memory: 250Mi
             limits:
               cpu: 500m
               memory: 300Mi
+            requests:
+              cpu: 250m
+              memory: 250Mi
 ---
 kind: Service
 apiVersion: v1
