@@ -18,6 +18,7 @@ import { IRoleService } from './IRoleService'
 import { IMailService } from './IMailService'
 import { IEmailService } from './IEmailService'
 import { IFlowService } from './IFlowService'
+import { INotificationService } from './INotificationService'
 
 @injectable()
 export class ProjectService extends PersistenceService<Project> implements IProjectService {
@@ -30,6 +31,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   @lazyInject(TYPES.RoleService) private roleService: IRoleService
   @lazyInject(TYPES.MailService) private mailService: IMailService
   @lazyInject(TYPES.EmailService) private emailService: IEmailService
+  @lazyInject(TYPES.NotificationService) private notificationService: INotificationService
 
   public getProjects = async (search: any, tenant: Organization, membership: Membership, includes: string[] = []): Promise<Project[]> => {
     const projects = await this.findAll(search)
@@ -128,6 +130,8 @@ export class ProjectService extends PersistenceService<Project> implements IProj
       // TODO send emails for the members added automatically
     }
     const project = await this.getProject(inserted.id, tenant, membership)
+    // Publish a project change message
+    await this.notificationService.notifyProjectUpdate(project)
     return project
   }
 
@@ -169,8 +173,12 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   }
 
   public async updateItem(project: Project, data: Partial<Project>, membership: Membership) {
-    await this.patch(project, data, { userId: membership.userId })
+    await this.patch(project, data, {
+      userId: membership.userId,
+    })
     project.$buildMembers(membership)
+    // Publish a project change message
+    await this.notificationService.notifyProjectUpdate(project)
   }
 
   public async getProjectGraph(id) {
@@ -185,16 +193,26 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   public async transferProject(id: number, membershipId: number) {
     const ownerRole = await this.roleService.getRoleBySlug(ProjectRole.PROJECT_OWNER)
     const collaboratorRole = await this.roleService.getRoleBySlug(ProjectRole.COLLABORATOR)
-    const currentOwnership = await this.projectMembershipService.findOne({ projectId: id, roleId: ownerRole.id })
+    const currentOwnership = await this.projectMembershipService.findOne({
+      projectId: id,
+      roleId: ownerRole.id,
+    })
     if (!currentOwnership) {
       throw Errors.FORBIDDEN()
     }
     // 1. create or update the target membership as project owner
-    const targetMembership = await this.projectMembershipService.findOne({ projectId: id, membershipId })
+    const targetMembership = await this.projectMembershipService.findOne({
+      projectId: id,
+      membershipId,
+    })
     if (targetMembership) {
       await this.projectMembershipService.patch(targetMembership, { roleId: ownerRole.id })
     } else {
-      await this.projectMembershipService.create({ membershipId, projectId: id, roleId: ownerRole.id })
+      await this.projectMembershipService.create({
+        membershipId,
+        projectId: id,
+        roleId: ownerRole.id,
+      })
     }
     // 2. downgrade the current owner to collaborator
     await this.projectMembershipService.patch(currentOwnership, { roleId: collaboratorRole.id })

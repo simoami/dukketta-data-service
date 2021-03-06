@@ -37,4 +37,8 @@ services:
     secretKey: STRIPE_SECRET_KEY
     productId: STRIPE_PRODUCT_ID
     webhookSecret: STRIPE_WEBHOOK_SECRET
-
+  gcloud:
+    projectId: GOOGLE_PROJECT_ID
+    keyFilename: GOOGLE_APPLICATION_CREDENTIALS
+    pubsubTopics:
+      projectUpdate: GOOGLE_PUBSUB_TOPIC_PROJECT_UPDATE

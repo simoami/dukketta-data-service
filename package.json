@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@casl/ability": "^4.0.6",
+    "@google-cloud/pubsub": "^2.10.0",
     "@hapi/boom": "^7.4.11",
     "@sendgrid/mail": "^6.4.0",
     "@sentry/node": "5.15.0",

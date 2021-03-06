@@ -28,6 +28,8 @@ spec:
           env:
             - name: NODE_ENV
               value: production
+            - name: GOOGLE_APPLICATION_CREDENTIALS
+              value: /etc/gcp/keyfile.json
           envFrom:
             - configMapRef:
                 name: service-config
@@ -52,6 +54,17 @@ spec:
             requests:
               cpu: 250m
               memory: 250Mi
+          volumeMounts:
+            - name: service-account-credentials-volume
+              mountPath: '/etc/gcp'
+              readOnly: true
+      volumes:
+        - name: service-account-credentials-volume
+          secret:
+            secretName: sa-data-service-credentials
+            items:
+              - key: KEYFILE
+                path: keyfile.json
 ---
 kind: Service
 apiVersion: v1

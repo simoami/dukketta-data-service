@@ -65,3 +65,8 @@ services:
     secretKey: 
     productId: 
     webhookSecret: 
+  gcloud:
+    projectId: wide-hexagon-233522
+    keyFilename: .credentials,
+    pubsubTopics:
+      projectUpdate: project-update
