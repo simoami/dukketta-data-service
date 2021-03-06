@@ -1,12 +1,12 @@
 // implementation of the operations in the openapi specification
 import { injectable } from 'inversify'
-import { copy } from '@lib/common'
+import { copy, mapAsync } from '@lib/common'
 import { ProjectRole, ProjectVisibility } from '@lib/enums'
 import { Errors } from '@lib/errors'
 import { Entity } from '@models/Entity'
 import { Membership } from '@models/Membership'
 import { Organization } from '@models/Organization'
-import { Project } from '@models/Project'
+import { Project, ProjectStats } from '@models/Project'
 import { lazyInject } from '../inversify.config'
 import { PersistenceService } from './PersistenceService'
 import { ICopyTemplateOptions, IProjectService } from './IProjectService'
@@ -18,6 +18,7 @@ import { IRoleService } from './IRoleService'
 import { IMailService } from './IMailService'
 import { IEmailService } from './IEmailService'
 import { IFlowService } from './IFlowService'
+import { INotificationService } from './INotificationService'
 
 @injectable()
 export class ProjectService extends PersistenceService<Project> implements IProjectService {
@@ -30,6 +31,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   @lazyInject(TYPES.RoleService) private roleService: IRoleService
   @lazyInject(TYPES.MailService) private mailService: IMailService
   @lazyInject(TYPES.EmailService) private emailService: IEmailService
+  @lazyInject(TYPES.NotificationService) private notificationService: INotificationService
 
   public getProjects = async (search: any, tenant: Organization, membership: Membership, includes: string[] = []): Promise<Project[]> => {
     const projects = await this.findAll(search)
@@ -46,8 +48,9 @@ export class ProjectService extends PersistenceService<Project> implements IProj
 
     // ACCESS CHECK
     // projects = projects.filter(project => project.$canAccess(membership, 'projects:read'))
-    projects.forEach(p => {
-      p.$buildMembers(membership)
+    await mapAsync<Project, void>(projects, async project => {
+      project.$buildMembers(membership)
+      await this.buildStats(project)
     })
     return projects
   }
@@ -65,6 +68,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     if (!flow) throw Errors.RESOURCE_NOT_FOUND('flow not found')
     return this.getProject(flow.group.entity.projectId, tenant, membership, includes)
   }
+
   public getProject = async (id: number, tenant: Organization, membership?: Membership, includes?: string[]): Promise<Project> => {
     const project = await this.findById(id)
       .withTenant(tenant.id)
@@ -126,6 +130,8 @@ export class ProjectService extends PersistenceService<Project> implements IProj
       // TODO send emails for the members added automatically
     }
     const project = await this.getProject(inserted.id, tenant, membership)
+    // Publish a project change message
+    await this.notificationService.notifyProjectUpdate(project)
     return project
   }
 
@@ -167,8 +173,12 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   }
 
   public async updateItem(project: Project, data: Partial<Project>, membership: Membership) {
-    await this.patch(project, data, { userId: membership.userId })
+    await this.patch(project, data, {
+      userId: membership.userId,
+    })
     project.$buildMembers(membership)
+    // Publish a project change message
+    await this.notificationService.notifyProjectUpdate(project)
   }
 
   public async getProjectGraph(id) {
@@ -183,16 +193,26 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   public async transferProject(id: number, membershipId: number) {
     const ownerRole = await this.roleService.getRoleBySlug(ProjectRole.PROJECT_OWNER)
     const collaboratorRole = await this.roleService.getRoleBySlug(ProjectRole.COLLABORATOR)
-    const currentOwnership = await this.projectMembershipService.findOne({ projectId: id, roleId: ownerRole.id })
+    const currentOwnership = await this.projectMembershipService.findOne({
+      projectId: id,
+      roleId: ownerRole.id,
+    })
     if (!currentOwnership) {
       throw Errors.FORBIDDEN()
     }
     // 1. create or update the target membership as project owner
-    const targetMembership = await this.projectMembershipService.findOne({ projectId: id, membershipId })
+    const targetMembership = await this.projectMembershipService.findOne({
+      projectId: id,
+      membershipId,
+    })
     if (targetMembership) {
       await this.projectMembershipService.patch(targetMembership, { roleId: ownerRole.id })
     } else {
-      await this.projectMembershipService.create({ membershipId, projectId: id, roleId: ownerRole.id })
+      await this.projectMembershipService.create({
+        membershipId,
+        projectId: id,
+        roleId: ownerRole.id,
+      })
     }
     // 2. downgrade the current owner to collaborator
     await this.projectMembershipService.patch(currentOwnership, { roleId: collaboratorRole.id })
@@ -272,6 +292,55 @@ export class ProjectService extends PersistenceService<Project> implements IProj
       throw Errors.FORBIDDEN('owner cannot be removed from the project')
     }
     await this.projectMembershipService.delete(projectMembership.id, { userId: membership.userId })
+  }
+
+  public async buildStats(project: Project) {
+    let needRelations = false
+    let newProject = project
+    // determine if we need to load project relations
+    if (Array.isArray(project.entities)) {
+      if (project.entities.length > 0) {
+        const entity = project.entities[0]
+        if (Array.isArray(entity.groups)) {
+          const group = entity.groups[0]
+          if (!Array.isArray(group.flows)) {
+            // doesn't have flows relation
+            needRelations = true
+          }
+        } else {
+          // doesn't have groups relation
+          needRelations = true
+        }
+      }
+    } else {
+      // doesn't have entities relation
+      needRelations = true
+    }
+
+    if (needRelations) {
+      newProject = await this.findById(project.id).withGraphFetched('entities.groups.flows')
+    }
+
+    const stats: ProjectStats = {
+      entityCount: newProject.entities.length,
+      groupCount: 0,
+      flowCount: 0,
+      flowStats: {
+        inflow: 0,
+        outflow: 0,
+        loan: 0,
+      },
+    }
+    newProject.entities.forEach(entity => {
+      stats.groupCount += entity.groups.length
+      entity.groups.forEach(group => {
+        stats.flowCount += group.flows.length
+        group.flows.forEach(flow => {
+          stats.flowStats[flow.type] += 1
+        })
+      })
+    })
+    project.stats = stats
   }
 }
 

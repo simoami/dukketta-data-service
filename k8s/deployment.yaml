@@ -1,4 +1,4 @@
-apiVersion: extensions/v1beta1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: __APPNAME__
@@ -7,7 +7,13 @@ metadata:
 spec:
   replicas: __REPLICA__
   revisionHistoryLimit: 1
+  selector:
+    matchLabels:
+      app: __APPNAME__
   strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
     type: RollingUpdate
   template:
     metadata:
@@ -15,45 +21,50 @@ spec:
         app: __APPNAME__
         env: production
         tier: backend
-#      annotations:
-#        pod.beta.kubernetes.io/init-containers: '[
-#          {
-#            "name": "init-auth",
-#            "image": "busybox",
-#            "imagePullPolicy": "IfNotPresent",
-#            "command": ["sh", "-c", "until nslookup auth; do echo waiting for auth service; sleep 2; done;"]
-#          }
-#        ]'
     spec:
       containers:
-      - name: __APPNAME__
-        image: __DOCKER_IMAGE__
-        envFrom:
-          - configMapRef:
-              name: service-config
-          - secretRef:
-              name: postgres-secret
-        env:
-        - name: NODE_ENV
-          value: production
-        # - name: PORT
-        #   value: "80"
-        ports:
-        - containerPort: 8080
-          protocol: TCP
-        livenessProbe:
-          httpGet:
-            path: /healthz
-            port: 8080
-          initialDelaySeconds: 40
-          timeoutSeconds: 40
-        resources:
-          requests:
-            cpu: 250m
-            memory: 250Mi
-          limits:
-            cpu: 500m
-            memory: 300Mi
+        - name: __APPNAME__
+          image: __DOCKER_IMAGE__
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: GOOGLE_APPLICATION_CREDENTIALS
+              value: /etc/gcp/keyfile.json
+          envFrom:
+            - configMapRef:
+                name: service-config
+            - secretRef:
+                name: postgres-secret
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 40
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 40
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 500m
+              memory: 300Mi
+            requests:
+              cpu: 250m
+              memory: 250Mi
+          volumeMounts:
+            - name: service-account-credentials-volume
+              mountPath: '/etc/gcp'
+              readOnly: true
+      volumes:
+        - name: service-account-credentials-volume
+          secret:
+            secretName: sa-data-service-credentials
+            items:
+              - key: KEYFILE
+                path: keyfile.json
 ---
 kind: Service
 apiVersion: v1

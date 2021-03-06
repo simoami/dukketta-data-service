@@ -21,7 +21,7 @@ export interface Organization {
   maxProjects: number
   maxUsers: number
   maxForecastYears: number
-  features?: string
+  features?: string[]
   sortOrder: number
   memberships?: Membership[]
 }

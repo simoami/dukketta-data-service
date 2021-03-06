@@ -5,6 +5,17 @@ import { Entity } from './Entity'
 import { Role } from './Role'
 import { Membership } from './Membership'
 
+export interface ProjectFlowStats {
+  inflow: number
+  outflow: number
+  loan: number
+}
+export interface ProjectStats {
+  entityCount: number
+  groupCount: number
+  flowCount: number
+  flowStats: ProjectFlowStats
+}
 export interface Project {
   readonly id: number
   name: string
@@ -21,6 +32,7 @@ export interface Project {
   entities?: Entity[]
   projectMembership?: ProjectMembership
   projectMemberships?: ProjectMembership[]
+  stats?: ProjectStats
 }
 
 export class Project extends BaseModel {

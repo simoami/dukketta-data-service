@@ -188,7 +188,7 @@ export const update = async (req: FastifyRequest) => {
 }
 
 /**
- * Update a project
+ * Transfer a project to a new owner
  * @async
  * @param {Request} request the request object
  * @param {Reply} reply the response object

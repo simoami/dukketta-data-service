@@ -18,4 +18,5 @@ export const TYPES = {
   LocationService: Symbol.for('LocationService'),
   ReportService: Symbol.for('ReportService'),
   ExportService: Symbol.for('ExportService'),
+  NotificationService: Symbol.for('NotificationService'),
 }

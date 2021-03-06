@@ -60,3 +60,13 @@ services:
   sentry:
     dsn: sentry-dsn
     environment: local
+  stripe:
+    defaultTaxRateId: txr_1HbInjAkuxXk2aLZvNskWF5w
+    secretKey: 
+    productId: 
+    webhookSecret: 
+  gcloud:
+    projectId: wide-hexagon-233522
+    keyFilename: .credentials,
+    pubsubTopics:
+      projectUpdate: project-update

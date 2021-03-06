@@ -42,6 +42,8 @@ import { ReportService } from '@services/ReportService'
 import { IReportService } from '@services/IReportService'
 import { ExportService } from '@services/ExportService'
 import { IExportService } from '@services/IExportService'
+import { NotificationService } from '@services/NotificationService'
+import { INotificationService } from '@services/INotificationService'
 import { TYPES } from './typings/inversify'
 
 container
@@ -119,4 +121,8 @@ container
 container
   .bind<IExportService>(TYPES.ExportService)
   .to(ExportService)
+  .inSingletonScope()
+container
+  .bind<INotificationService>(TYPES.NotificationService)
+  .to(NotificationService)
   .inSingletonScope()

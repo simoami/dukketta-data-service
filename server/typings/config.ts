@@ -63,6 +63,21 @@ export interface IConfigSentry {
   dsn: string
   environment?: string
 }
+export interface IConfigStripe {
+  defaultTaxRateId: string
+  secretKey: string
+  productId: string
+  webhookSecret: string
+}
+
+interface IConfigGCloudPubSubTopics {
+  projectUpdate: string
+}
+export interface IConfigGCloud {
+  projectId: string
+  keyFilename: string
+  pubsubTopics: IConfigGCloudPubSubTopics
+}
 
 export interface IConfigMicroservice {
   url: string
@@ -74,4 +89,6 @@ export interface IConfigServices {
   sendgrid: IConfigSendgrid
   sentry: IConfigSentry
   reportingService: IConfigMicroservice
+  stripe: IConfigStripe
+  gcloud: IConfigGCloud
 }
