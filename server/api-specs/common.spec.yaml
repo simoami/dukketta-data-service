@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Data Service API
-  version: "1.0"
+  version: '1.0'
   description: Service to manage db persisted models
 paths: {}
 components:
@@ -201,11 +201,11 @@ components:
         disabled:
           type: boolean
         pricing:
-          $ref: "#/components/schemas/FlowPricing"
+          $ref: '#/components/schemas/FlowPricing'
         forecast:
-          $ref: "#/components/schemas/FlowForecast"
+          $ref: '#/components/schemas/FlowForecast'
         seasonality:
-          $ref: "#/components/schemas/FlowSeasonality"
+          $ref: '#/components/schemas/FlowSeasonality'
         groupId:
           type: string
         createdAt:
@@ -320,7 +320,7 @@ components:
         schedule:
           type: array
           items:
-            $ref: "#/components/schemas/InstallmentSchedule"
+            $ref: '#/components/schemas/InstallmentSchedule'
 
     InstallmentSchedule:
       type: object
@@ -344,7 +344,7 @@ components:
         data:
           type: array
           items:
-            $ref: "#/components/schemas/ReportOutputCategory"
+            $ref: '#/components/schemas/ReportOutputCategory'
         dataLabels:
           type: array
           items:
@@ -396,14 +396,13 @@ components:
         - totalLabel
         - total
         - items
-        - collapsible
         - collapsed
 
     ReportOutputSectionOrItem:
       type: object
       oneOf:
-        - $ref: "#/components/schemas/ReportOutputSection"
-        - $ref: "#/components/schemas/ReportOutputItem"
+        - $ref: '#/components/schemas/ReportOutputSection'
+        - $ref: '#/components/schemas/ReportOutputItem'
 
     ReportOutputSection:
       type: object
@@ -426,7 +425,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/ReportOutputItem"
+            $ref: '#/components/schemas/ReportOutputItem'
         collapsible:
           type: boolean
           default: false
@@ -440,7 +439,6 @@ components:
         - totalLabel
         - total
         - items
-        - collapsible
         - collapsed
 
     ReportOutputItem:
@@ -467,7 +465,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/ReportEntity"
+            $ref: '#/components/schemas/ReportEntity'
         collapsible:
           type: boolean
           default: false
@@ -481,7 +479,6 @@ components:
         - totalLabel
         - total
         - items
-        - collapsible
         - collapsed
 
     ReportEntity:
@@ -529,7 +526,7 @@ components:
         flows:
           type: array
           items:
-            $ref: "#/components/schemas/ReportFlow"
+            $ref: '#/components/schemas/ReportFlow'
         total:
           type: array
           items:
@@ -632,14 +629,13 @@ components:
         memberships:
           type: array
           items:
-            $ref: "#/components/schemas/Membership"
+            $ref: '#/components/schemas/Membership'
         currentMembership:
-          $ref: "#/components/schemas/Membership"
+          $ref: '#/components/schemas/Membership'
       additionalProperties: true
       required:
         - name
         - username
-        - email
 
     Identity:
       type: object
@@ -728,9 +724,9 @@ components:
           type: string
           # format: date-time
         user:
-          $ref: "#/components/schemas/User"
+          $ref: '#/components/schemas/User'
         role:
-          $ref: "#/components/schemas/Role"
+          $ref: '#/components/schemas/Role'
         organization:
           type: object
           additionalProperties: true
@@ -814,7 +810,7 @@ components:
         permissions:
           type: array
           items:
-            $ref: "#/components/schemas/Permission"
+            $ref: '#/components/schemas/Permission'
       required:
         - name
         - slug
@@ -979,8 +975,8 @@ components:
           type: string
           enum:
             - project
-            - flow        
-        format: 
+            - flow
+        format:
           type: string
           enum:
             - csv
@@ -988,7 +984,7 @@ components:
         period:
           type: string
           default: yearly
-        scope: 
+        scope:
           type: string
         minYears:
           type: integer
@@ -1039,7 +1035,7 @@ components:
         memberships:
           type: array
           items:
-            $ref: "#/components/schemas/Membership"
+            $ref: '#/components/schemas/Membership'
       additionalProperties: true
       required:
         - name

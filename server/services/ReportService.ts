@@ -185,7 +185,7 @@ export class ReportService implements IReportService {
       minYears,
       organizationId: tenant.id,
     })
-    const baseUrl = tenant.baseUrl()
+    const baseUrl = tenant.baseUrl
     const restApiRoot = config.get<string>('restApiRoot')
     const downloadPath = `${restApiRoot}/v1/reports/download`
     const url = `${baseUrl}${downloadPath}?token=${token}`

@@ -15,7 +15,7 @@ export async function connect() {
 }
 
 export function disconnect() {
-  return new Promise((resolve, reject) => {
+  return new Promise<void>((resolve, reject) => {
     if (!knex) {
       resolve()
       return

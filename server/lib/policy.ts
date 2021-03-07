@@ -2,7 +2,7 @@ import { Ability, RawRule, createAliasResolver } from '@casl/ability'
 import { permittedFieldsOf } from '@casl/ability/extra'
 import { Membership } from '@models/Membership'
 import { Organization } from '@models/Organization'
-import { User } from '@models/User'
+// import { User as UserModel } from '@models/User'
 import { IMembershipService } from '@services/IMembershipService'
 import { OrgScopes, UserScopes, ProjectScopes, MembershipRole, ProjectVisibility } from './enums'
 import { container } from '../inversify.config'
@@ -75,7 +75,7 @@ interface IActionRule {
   field?: string
 }
 
-interface IUser {
+interface User {
   id: number
   membershipId: number
   organizationId: number
@@ -176,7 +176,7 @@ export function mapActionToAbilityParams(action: ProjectScopes | OrgScopes | Use
  * controlled e.g. on the model level (timecreated), some part in the controller and some part in the grants.
  */
 
-function getPoliciesForUser(user: IUser): RawRule[] {
+function getPoliciesForUser(user: User): RawRule[] {
   const allRules: { [k: string]: RawRule[] } = {
     [Role.ACCOUNT_OWNER]: [
       // MEMBERSHIPS
@@ -324,7 +324,7 @@ function getPoliciesForUser(user: IUser): RawRule[] {
   return []
 }
 
-export function getAbility(user: IUser) {
+export function getAbility(user: User) {
   const rules = getPoliciesForUser(user)
   const resolveAction = createAliasResolver({
     crud: ['create', 'read', 'update', 'delete'],

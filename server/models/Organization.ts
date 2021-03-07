@@ -80,7 +80,7 @@ export class Organization extends BaseModel {
     },
   }
 
-  public baseUrl() {
+  public get baseUrl() {
     return config.get<string>('frontendUrl').replace('{subdomain}', this.subdomain)
   }
 }
