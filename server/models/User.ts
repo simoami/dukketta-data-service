@@ -5,6 +5,10 @@ import { BaseModel, mergeSchemas } from './BaseModel'
 import { Identity } from './Identity'
 import { Membership } from './Membership'
 
+// interface with the same name as a class that is in the same file
+// https://www.typescriptlang.org/docs/handbook/declaration-merging.html
+// class/interface merging will automatically merge the interface properties with the class by the same name.
+
 export interface User {
   readonly id: number
   name: string
@@ -122,7 +126,32 @@ export class User extends BaseModel {
     return this
   }
 
-  public nickname() {
+  public get nickname() {
     return (this.name || '').split(' ')[0]
   }
+
+  // name: string
+  // // nickname: string
+  // username: string
+  // password?: string
+  // twoFactorEnabled?: boolean
+  // twoFactorSecret?: string
+  // primaryEmail: number
+  // lastLogin?: string
+  // lockoutSince?: string
+  // accessFailedCount: number
+  // active: boolean
+  // title?: string
+  // phone?: string
+  // language?: string
+  // countryCode?: string
+  // timezone?: string
+  // profilePicture?: string
+  // notificationEmails?: NotificationEmails
+  // checkLocationOnLogin?: boolean
+  // sortOrder: number
+  // identities?: Identity[]
+  // memberships?: Membership[]
+  // currentMembership?: Membership
+  // role?: Role
 }
