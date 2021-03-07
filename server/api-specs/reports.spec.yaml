@@ -1,8 +1,8 @@
 openapi: 3.0.0
 info:
-  title: Group Service
-  version: "1.0"
-  description: Service to manage groups
+  title: Reporting Service
+  version: '1.0'
+  description: Service to serve reports
 paths:
   /v1/reports/amortizationSchedule:
     post:
@@ -13,8 +13,8 @@ paths:
               $ref: ./server/api-specs/common.spec.yaml#/components/schemas/LoanData
         required: true
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -29,7 +29,7 @@ paths:
       operationId: getLoanAmortizationSchedule
       tags:
         - reports
-  "/v1/reports/balanceSheet/{modelType}/{id}/data":
+  '/v1/reports/balanceSheet/{modelType}/{id}/{format}':
     get:
       parameters:
         - name: modelType
@@ -48,6 +48,17 @@ paths:
           required: true
           schema:
             type: string
+        - name: format
+          in: path
+          description: The format of the report output
+          required: true
+          schema:
+            type: string
+            enum:
+              - json
+              - csv
+              - xls
+              - pdf
         - name: period
           in: query
           description: Indicates if the output should be yearly or monthly
@@ -65,9 +76,15 @@ paths:
           schema:
             type: integer
             default: 0
+        - name: meta
+          in: query
+          description: should the CSV export contain metadata in the header
+          schema:
+            type: boolean
+            default: true
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -82,7 +99,7 @@ paths:
       operationId: getBalanceSheet
       tags:
         - reports
-  "/v1/reports/profitLoss/{modelType}/{id}/data":
+  '/v1/reports/profitLoss/{modelType}/{id}/{format}':
     get:
       parameters:
         - name: modelType
@@ -101,6 +118,17 @@ paths:
           required: true
           schema:
             type: string
+        - name: format
+          in: path
+          description: The format of the report output
+          required: true
+          schema:
+            type: string
+            enum:
+              - json
+              - csv
+              - xls
+              - pdf
         - name: period
           in: query
           description: Indicates if the output should be yearly or monthly
@@ -118,9 +146,15 @@ paths:
           schema:
             type: integer
             default: 0
+        - name: meta
+          in: query
+          description: should the CSV export contain metadata in the header
+          schema:
+            type: boolean
+            default: true
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -135,7 +169,7 @@ paths:
       operationId: getProfitLoss
       tags:
         - reports
-  "/v1/reports/cashFlow/{modelType}/{id}/data":
+  '/v1/reports/cashFlow/{modelType}/{id}/{format}':
     get:
       parameters:
         - name: modelType
@@ -154,6 +188,17 @@ paths:
           required: true
           schema:
             type: string
+        - name: format
+          in: path
+          description: The format of the report output
+          required: true
+          schema:
+            type: string
+            enum:
+              - json
+              - csv
+              - xls
+              - pdf
         - name: period
           in: query
           description: Indicates if the output should be yearly or monthly
@@ -171,9 +216,15 @@ paths:
           schema:
             type: integer
             default: 0
+        - name: meta
+          in: query
+          description: should the CSV export contain metadata in the header
+          schema:
+            type: boolean
+            default: true
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -188,18 +239,17 @@ paths:
       operationId: getCashFlow
       tags:
         - reports
-
-  "/v1/reports/download":
+  '/v1/reports/download':
     get:
       parameters:
         - name: token
           in: query
-          description: The token for a particular download 
+          description: The token for a particular download
           required: true
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: Binary download of specified report
           headers:
             Content-Disposition:
@@ -224,7 +274,7 @@ paths:
               $ref: ./server/api-specs/common.spec.yaml#/components/schemas/ReportRequestBody
         required: true
       responses:
-        "200":
+        '200':
           description: Payload containing the signed download url. This url is short lived.
           content:
             application/json:
@@ -237,9 +287,8 @@ paths:
                         type: string
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
 
-        
 tags:
-  - name: groups
+  - name: reports
 servers:
   - url: '{protocol}://{server}/api'
     variables:

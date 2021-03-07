@@ -16,11 +16,14 @@ import { IFlowService } from './IFlowService'
 import packageJson from '../../package.json'
 import { IExportService } from './IExportService'
 
+export type ReportModelType = 'project' | 'flow'
+export type ReportFormat = 'json' | 'csv' | 'xls' | 'pdf'
+export type ReportType = 'profitLoss' | 'cashFlow' | 'balanceSheet'
 interface DownloadReportPayload {
   id: number
-  reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet'
-  modelType: 'project' | 'flow'
-  format: 'csv' | 'xls'
+  reportType: ReportType
+  modelType: ReportModelType
+  format: ReportFormat
   period: string
   scopeId?: number
   minYears?: number
@@ -34,7 +37,7 @@ export class ReportService implements IReportService {
   @lazyInject(TYPES.ExportService) private exportService: IExportService
 
   async getBalanceSheetReport(
-    modelType: 'project' | 'flow',
+    modelType: ReportModelType,
     id: number,
     scopeId: number,
     period: string,
@@ -49,7 +52,7 @@ export class ReportService implements IReportService {
   }
 
   async getProfitLossReport(
-    modelType: 'project' | 'flow',
+    modelType: ReportModelType,
     id: number,
     scopeId: number,
     period: string,
@@ -64,7 +67,7 @@ export class ReportService implements IReportService {
   }
 
   async getCashFlowReport(
-    modelType: 'project' | 'flow',
+    modelType: ReportModelType,
     id: number,
     scopeId: number,
     period: string,
@@ -79,7 +82,7 @@ export class ReportService implements IReportService {
   }
 
   private async getRequestBody(
-    modelType: 'project' | 'flow',
+    modelType: ReportModelType,
     id: number,
     scopeId: number,
     minYears: number,
@@ -164,9 +167,9 @@ export class ReportService implements IReportService {
 
   public async getSignedDownloadUrlForReport(
     id: number,
-    reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet',
-    modelType: 'project' | 'flow',
-    format: 'csv' | 'xls',
+    reportType: ReportType,
+    modelType: ReportModelType,
+    format: ReportFormat,
     period: string,
     tenant: Organization,
     scopeId?: number,
@@ -192,14 +195,31 @@ export class ReportService implements IReportService {
   async getReportDownloadByToken(token: string, reqId: string) {
     const details = (await decodeToken(token, Token.DOWNLOAD)) as DownloadReportPayload
     const { id, reportType, modelType, format, period, scopeId, minYears, organizationId } = details
+
+    const output = await this.getFormattedReport(id, reportType, modelType, format, period, organizationId, reqId, scopeId, minYears)
+    const filename = slugify(`report-${reportType}-${modelType}.${format}`, {
+      lower: true,
+    })
+    return { output, filename }
+  }
+
+  async getFormattedReport(
+    id: number,
+    reportType: ReportType,
+    modelType: ReportModelType,
+    format: ReportFormat,
+    period: string,
+    organizationId: number,
+    reqId: string,
+    scopeId?: number,
+    minYears?: number,
+    includeMeta?: boolean,
+  ) {
     const reportingServiceConfig = config.get<IConfigMicroservice>('services.reportingService')
     const url = `${reportingServiceConfig.url}/reporting/${reportType}/${modelType}?period=${period}`
     const requestBody = await this.getRequestBody(modelType, id, scopeId, minYears, organizationId)
     const reportData = await this.fetchReport(url, requestBody, reqId)
-    const output = format === 'csv' ? await this.exportService.getExportAsCSV(reportType, reportData, reqId) : null
-    const filename = slugify(`report-${reportType}-${modelType}.csv`, {
-      lower: true,
-    })
-    return { output, filename }
+    const output = format === 'csv' ? await this.exportService.getExportAsCSV(reportType, reportData, includeMeta, reqId) : null
+    return output
   }
 }
