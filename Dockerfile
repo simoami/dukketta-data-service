@@ -1,9 +1,7 @@
-FROM node:12-alpine
+FROM node:14-buster
 
 # Install Python, Global Yarn dependencies
-RUN apk --no-cache add --virtual native-deps \
-  g++ gcc libgcc libstdc++ linux-headers make python curl && \
-  yarn global add pm2
+RUN yarn global add pm2
 # apk del native-deps
 
 # Prepare workspace
@@ -30,9 +28,8 @@ ENV APP_COMMIT_REF=${COMMIT_REF}
 ENV APP_BUILD_DATE=${BUILD_DATE}
 
 # Downstream dependency install
-
-COPY . /usr/src/app
-RUN chown -R node:node /usr/src/app/
+RUN chown node:node /usr/src/app
+COPY --chown=node:node . /usr/src/app
 USER node
 RUN yarn install --production=false --immutable
 RUN yarn build
