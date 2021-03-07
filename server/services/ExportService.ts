@@ -9,9 +9,14 @@ import packageJson from '../../package.json'
 
 @injectable()
 export class ExportService implements IExportService {
-  public async getExportAsCSV(reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet', reportData: KeyValue, reqId: string) {
+  public async getExportAsCSV(
+    reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet',
+    reportData: KeyValue,
+    includeMeta = true,
+    reqId: string,
+  ) {
     const exportServiceConfig = config.get<IConfigMicroservice>('services.exportService')
-    const url = `${exportServiceConfig.url}/api/v1/reports/${reportType}/csv`
+    const url = `${exportServiceConfig.url}/api/v1/reports/${reportType}/csv?include_meta=${includeMeta}`
     return await this.fetchExport(url, reportData, reqId)
   }
 

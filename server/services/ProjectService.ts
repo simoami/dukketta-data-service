@@ -26,7 +26,8 @@ export class ProjectService extends PersistenceService<Project> implements IProj
 
   @lazyInject(TYPES.MembershipService) private membershipService: IMembershipService
   @lazyInject(TYPES.FlowService) private flowService: IFlowService
-  @lazyInject(TYPES.ProjectMembershipService) private projectMembershipService: IProjectMembershipService
+  @lazyInject(TYPES.ProjectMembershipService)
+  private projectMembershipService: IProjectMembershipService
   @lazyInject(TYPES.ProjectTemplateService) private projectTemplateService: IProjectTemplateService
   @lazyInject(TYPES.RoleService) private roleService: IRoleService
   @lazyInject(TYPES.MailService) private mailService: IMailService
@@ -172,7 +173,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     }
   }
 
-  public async updateItem(project: Project, data: Partial<Project>, membership: Membership) {
+  public async updateProject(project: Project, data: Partial<Project>, membership: Membership) {
     await this.patch(project, data, {
       userId: membership.userId,
     })
@@ -181,7 +182,13 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     await this.notificationService.notifyProjectUpdate(project)
   }
 
-  public async getProjectGraph(id) {
+  public async deleteProject(project: Project) {
+    await this.delete(project.id)
+    // Publish a project change message
+    await this.notificationService.notifyProjectDelete(project)
+  }
+
+  public async getProjectGraph(id: number) {
     const project = await this.findById(id).include('entities.groups.flows')
     const json = {
       ...copy(project, ['name', 'description', 'sortOrder', 'forecastYears', 'fiscalStartMonth']),
@@ -218,7 +225,7 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     await this.projectMembershipService.patch(currentOwnership, { roleId: collaboratorRole.id })
   }
 
-  public async getProjectEntities(id, includes) {
+  public async getProjectEntities(id: number, includes) {
     return this.model
       .relatedQuery('entities')
       .for(id)

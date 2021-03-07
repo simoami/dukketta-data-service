@@ -31,4 +31,13 @@ export class NotificationService implements INotificationService {
       .topic(topic)
       .publish(buffer)
   }
+
+  // Publish a project delete message
+  public async notifyProjectDelete(project: Project) {
+    const topic: string = this.getConfig().pubsubTopics.projectDelete
+    const buffer = Buffer.from(JSON.stringify({ id: project.id }))
+    return this.getPubSub()
+      .topic(topic)
+      .publish(buffer)
+  }
 }

@@ -8,4 +8,5 @@ import { Project } from '@models/Project'
 export interface INotificationService {
   getPubSub: () => PubSub
   notifyProjectUpdate(project: Project): Promise<string>
+  notifyProjectDelete(project: Project): Promise<string>
 }

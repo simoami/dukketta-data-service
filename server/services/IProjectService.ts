@@ -17,10 +17,11 @@ export interface IProjectService extends IPersistenceService<Project> {
   getProjectByFlowId: (flowId: number, tenant: any, membership?: any, includes?: {}) => Promise<Project>
   createProject(data: Partial<Project>, tenant: Organization, membership: Membership, templateOptions?: ICopyTemplateOptions): any
   buildFromTemplate(templateData, membership: Membership, options: ICopyTemplateOptions): { entities: {} }
-  updateItem(project: Project, data: Partial<Project>, membership: Membership): any
+  updateProject(project: Project, data: Partial<Project>, membership: Membership): void
+  deleteProject(project: Project): void
   transferProject(id: number, membershipId: number): Promise<void>
-  getProjectGraph(id): {}
-  getProjectEntities(id, includes): {}
+  getProjectGraph(id: number): {}
+  getProjectEntities(id: number, includes): {}
   changeVisibility(project: Project, visibility: ProjectVisibility, membership: Membership): any
   addMembers(project: Project, membershipIds: string[], tenant: Organization, membership: Membership): {}
   removeMember(project: Project, membershipId: number, membership: Membership): any

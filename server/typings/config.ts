@@ -72,6 +72,7 @@ export interface IConfigStripe {
 
 interface IConfigGCloudPubSubTopics {
   projectUpdate: string
+  projectDelete: string
 }
 export interface IConfigGCloud {
   projectId: string

@@ -183,7 +183,7 @@ export const update = async (req: FastifyRequest) => {
     .of(req.tenant?.id)
     .orThrow()
 
-  await projectService.updateItem(project, data, membership)
+  await projectService.updateProject(project, data, membership)
   return { project }
 }
 
@@ -250,7 +250,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .of(req.tenant?.id)
     .orThrow()
 
-  await projectService.delete(project.id)
+  await projectService.deleteProject(project)
   rep.code(204).send()
 }
 

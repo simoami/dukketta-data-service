@@ -42,5 +42,17 @@ export interface IReportService {
     scopeId?: number,
     minYears?: number,
   ): Promise<string>
+  getFormattedReport(
+    id: number,
+    reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet',
+    modelType: 'project' | 'flow',
+    format: 'csv' | 'xls',
+    period: string,
+    organizationId: number,
+    reqId: string,
+    scopeId?: number,
+    minYears?: number,
+    includeMeta?: boolean,
+  ): Promise<any>
   getReportDownloadByToken(token: string, reqId: string): Promise<any>
 }

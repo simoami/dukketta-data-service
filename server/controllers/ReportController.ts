@@ -66,9 +66,9 @@ export const getBalanceSheet = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  const { modelType } = req.params
+  const { modelType, format } = req.params
   const id = parseInt(hashIdToId(req.params.id), 10)
-  const { period, scope, minYears } = req.query
+  const { period, scope, minYears, meta } = req.query
   const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
   let project: Project
   if (modelType === 'project') {
@@ -82,7 +82,11 @@ export const getBalanceSheet = async (req: FastifyRequest) => {
     .of(req.tenant?.id)
     .orThrow()
 
-  return reportService.getBalanceSheetReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+  if (format === 'json') {
+    return reportService.getBalanceSheetReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+  } else {
+    return reportService.getFormattedReport(id, 'balanceSheet', modelType, format, period, tenant.id, req.id, scopeId, minYears, meta)
+  }
 }
 
 /**
@@ -96,9 +100,9 @@ export const getProfitLoss = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  const { modelType } = req.params
+  const { modelType, format } = req.params
   const id = parseInt(hashIdToId(req.params.id), 10)
-  const { period, scope, minYears } = req.query
+  const { period, scope, minYears, meta } = req.query
   const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
   let project: Project
   if (modelType === 'project') {
@@ -112,7 +116,11 @@ export const getProfitLoss = async (req: FastifyRequest) => {
     .of(req.tenant?.id)
     .orThrow()
 
-  return reportService.getProfitLossReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+  if (format === 'json') {
+    return reportService.getProfitLossReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+  } else {
+    return reportService.getFormattedReport(id, 'profitLoss', modelType, format, period, tenant.id, req.id, scopeId, minYears, meta)
+  }
 }
 
 /**
@@ -126,9 +134,9 @@ export const getCashFlow = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
   const tenant = getTenantFromRequest(req)
-  const { modelType } = req.params
+  const { modelType, format } = req.params
   const id = parseInt(hashIdToId(req.params.id), 10)
-  const { period, scope, minYears } = req.query
+  const { period, scope, minYears, meta } = req.query
   const scopeId = scope ? parseInt(hashIdToId(scope), 10) : undefined
   let project: Project
   if (modelType === 'project') {
@@ -142,11 +150,15 @@ export const getCashFlow = async (req: FastifyRequest) => {
     .of(req.tenant?.id)
     .orThrow()
 
-  return reportService.getCashFlowReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+  if (format === 'json') {
+    return reportService.getCashFlowReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+  } else {
+    return reportService.getFormattedReport(id, 'cashFlow', modelType, format, period, tenant.id, req.id, scopeId, minYears, meta)
+  }
 }
 
 /**
- * Get the cash flow cvs export
+ * Get a report as downloadable file by token
  * @async
  * @param {Request} request the request object
  * @param {Reply} reply the response object
