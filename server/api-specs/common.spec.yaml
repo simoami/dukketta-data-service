@@ -396,7 +396,6 @@ components:
         - totalLabel
         - total
         - items
-        - collapsible
         - collapsed
 
     ReportOutputSectionOrItem:
@@ -440,7 +439,6 @@ components:
         - totalLabel
         - total
         - items
-        - collapsible
         - collapsed
 
     ReportOutputItem:
@@ -481,7 +479,6 @@ components:
         - totalLabel
         - total
         - items
-        - collapsible
         - collapsed
 
     ReportEntity:
