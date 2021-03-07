@@ -28,7 +28,7 @@ ENV APP_COMMIT_REF=${COMMIT_REF}
 ENV APP_BUILD_DATE=${BUILD_DATE}
 
 # Downstream dependency install
-
+RUN chown node:node /usr/src/app
 COPY --chown=node:node . /usr/src/app
 USER node
 RUN yarn install --production=false --immutable
