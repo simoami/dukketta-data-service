@@ -193,8 +193,11 @@ export const update = async (req: FastifyRequest) => {
   const { include } = req.query
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
 
-  joiValidate<Flow>(
+  const data = omit(req.body as Flow, 'id', 'groupId', 'organizationId', 'group', 'createdAt', 'updatedAt')
+
+  joiValidate<Partial<Flow>>(
     {
+      id: Joi.number().required(),
       name: Joi.string()
         .required()
         .optional(),
@@ -252,26 +255,23 @@ export const update = async (req: FastifyRequest) => {
       sortOrder: Joi.number().optional(),
       groupId: Joi.string().optional(),
     },
-    req.body,
+    { ...data, id },
   )
 
-  const data = omit(req.body as Flow, 'id', 'groupId', 'organizationId', 'group', 'createdAt', 'updatedAt')
-
-  const flow = await flowService
-    .findById(id)
-    .withTenant(tenant.id)
-    .include(['group.entity'].concat(includes || []), '[group.entity.project]')
-
-  if (!flow) {
+  const project = await projectService.getProjectByFlowId(id, tenant, membership)
+  if (!project) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(flow.group.entity.projectId, tenant, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.UPDATE_PROJECTS, project)
     .of(req.tenant?.id)
     .orThrow()
 
+  const flow = await flowService
+    .findById(id)
+    .withTenant(tenant.id)
+    .include(['group.entity'].concat(includes || []), '[group.entity.project]')
   await flowService.patch(flow, data, { userId: membership.userId })
   return { flow }
 }
@@ -290,14 +290,10 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
-  const flow = await flowService
-    .findById(id)
-    .withTenant(tenant.id)
-    .withGraphFetched('group.entity')
-  if (!flow) {
+  const project = await projectService.getProjectByFlowId(id, tenant, membership)
+  if (!project) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(flow.group.entity.projectId, tenant, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.READ_PROJECTS, project)
@@ -306,4 +302,49 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
 
   await flowService.delete(id)
   rep.code(204).send()
+}
+
+/**
+ * Duplicate an existing flow
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the created flow
+ */
+export const duplicate = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
+  const tenant = getTenantFromRequest(req)
+
+  const flowId = parseInt(hashIdToId(req.params.id), 10)
+  const { name, description } = req.body
+
+  joiValidate<{ flowId: number; name: string; description?: string }>(
+    {
+      flowId: Joi.number().required(),
+      name: Joi.string()
+        .min(1)
+        .max(80)
+        .required(),
+      description: Joi.string()
+        .max(255)
+        .allow('')
+        .allow(null),
+    },
+    { flowId, name, description },
+  )
+
+  const project = await projectService.getProjectByFlowId(flowId, tenant, membership)
+  if (!project) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  // ACCESS CHECK
+  // create a group means you can edit the project
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
+  const flow = await flowService.duplicateFlow(flowId, name, description)
+  return { flow }
 }

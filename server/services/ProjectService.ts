@@ -78,7 +78,24 @@ export class ProjectService extends PersistenceService<Project> implements IProj
         '[projectMemberships.[user,role.permissions],entities.groups.flows]',
       )
       .modifyGraph('projectMemberships', qb => qb.orderBy('createdAt'))
-      .modifyGraph('entities', qb => qb.orderBy('createdAt'))
+      .modifyGraph('entities', qb =>
+        qb.orderBy([
+          { column: 'sortOrder', order: 'ASC' },
+          { column: 'createdAt', order: 'ASC' },
+        ]),
+      )
+      .modifyGraph('entities.groups', qb =>
+        qb.orderBy([
+          { column: 'sortOrder', order: 'ASC' },
+          { column: 'createdAt', order: 'ASC' },
+        ]),
+      )
+      .modifyGraph('entities.groups.flows', qb =>
+        qb.orderBy([
+          { column: 'sortOrder', order: 'ASC' },
+          { column: 'createdAt', order: 'ASC' },
+        ]),
+      )
 
     if (!project) {
       throw Errors.RESOURCE_NOT_FOUND()

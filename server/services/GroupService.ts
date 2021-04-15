@@ -1,12 +1,81 @@
 // implementation of the operations in the openapi specification
 import { injectable } from 'inversify'
 import { Group } from '@models/Group'
+import tables from '../db/lib/tables'
 import { PersistenceService } from './PersistenceService'
+import { IGroupService } from './IGroupService'
 
 @injectable()
-export class GroupService extends PersistenceService<Group> {
+export class GroupService extends PersistenceService<Group> implements IGroupService {
   public model = Group
 
+  async rearrange(id: number, entityId: number, position: number, organizationId: number) {
+    const group = await this.findById(id)
+    const groups = await this.findByCriteria([
+      {
+        name: 'groups.entityId',
+        value: entityId,
+      },
+      { name: 'groups.organizationId', value: organizationId },
+    ]).orderBy([
+      { column: 'sortOrder', order: 'ASC' },
+      { column: 'createdAt', order: 'ASC' },
+    ])
+    // if dropped in the same droppable entity group, pull from existing list first to reinsert at desired location
+    if (!entityId || group.entityId === entityId) {
+      const fromIndex = groups.findIndex(item => item.id === id)
+      // pull target item from collection to reinsert in proper position
+      groups.splice(fromIndex, 1)[0]
+    } else {
+      group.entityId = entityId
+    }
+    groups.splice(position, 0, group)
+
+    const data = groups.reduce((arr, obj, idx) => {
+      arr.push({
+        id: obj.id,
+        entity_id: obj.entityId,
+        sort_order: idx,
+      })
+      return arr
+    }, [])
+
+    const knex = Group.knex()
+    const tableName = tables.GROUPS
+    const columnTypes = {
+      id: 'int',
+      entity_id: 'int',
+      sort_order: 'int',
+    }
+    const columns = Object.keys(data[0])
+    const columnNames = columns.join(', ')
+    const valueBindings = generateValueBindings(columns.length, data.length)
+    const values = data.map(el => columns.map(c => el[c])).flat()
+    const whereColumns = ['id']
+    const setColumns = columns.filter(c => !whereColumns.includes(c))
+    const updateSetStatement = setColumns.map(c => `${c} = tmp.${c}::${columnTypes[c]}`).join(', ')
+    const whereCondition = whereColumns.map(c => `${tableName}.${c} = tmp.${c}::${columnTypes[c]}`).join(' AND ')
+    const stmt = `UPDATE ${tableName}
+      SET ${updateSetStatement}
+      FROM (VALUES ${valueBindings}) 
+      AS tmp(${columnNames})
+      WHERE ${whereCondition}`
+    // UPDATE ${tables.GROUPS} SET entityId=tmp.entityId, sortOrder=tmp.position FROM (values (1,1,1),(2,1,2)) AS tmp (id,entityId,position) WHERE groups.id=tmp.id
+    await knex.raw(stmt, values)
+
+    // const sql = knex
+    //   .into(`${tables.GROUPS} g`)
+    //   .update('entityId, tmp.entityId')
+    //   .update('sortOrder, tmp.position')
+    //   // .from(knex.raw('values(1, 1, 1), (2, 1, 1)'))
+    //   // .as('tmp (id,entityId,position)')
+    //   .where(knex.raw('tmp.id = g.id'))
+    //   .toQuery()
+    // console.log(sql)
+    // await knex.raw(
+    //   `UPDATE ${tables.GROUPS} SET entityId=tmp.entityId, sortOrder=tmp.position FROM (values (1,1,1),(2,1,2)) AS tmp (id,entityId,position) WHERE groups.id=tmp.id`
+    // )
+  }
   // getGroups = async (req: FastifyRequest, rep: FastifyReply) => {
   //   const userId = getIdentityFromRequest(req)
   //   if (!userId) throw Errors.AUTH_INVALID_TOKEN()
@@ -113,3 +182,34 @@ export class GroupService extends PersistenceService<Group> {
   //   return { flows: flows }
   // }
 }
+
+/**
+ * Generate dynamic 'VALUES (?, ?), (?, ?)' string for raw Knex binding.
+ * @param {number} columnCount
+ * @param {number} valuesCount
+ * @returns {string} ex: `(?, ?), (?, ?)`
+ */
+function generateValueBindings(columnCount, valuesCount) {
+  return Array(valuesCount)
+    .fill(
+      '(' +
+        Array(columnCount)
+          .fill('?')
+          .join(', ') +
+        ')',
+    )
+    .join(', ')
+}
+
+// /**
+//  * Splits an array into chunks of set size.
+//  * @param {*[]} arr
+//  * @param {number} size
+//  * @returns {*[][]}
+//  */
+// function chunkArray(arr, size = 1) {
+//   const chunks = []
+//   if (size <= 0) return []
+//   while (arr.length) chunks.push(arr.splice(0, size))
+//   return chunks
+// }
