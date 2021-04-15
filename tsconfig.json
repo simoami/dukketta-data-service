@@ -1,7 +1,6 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "jsx": "preserve",
     "allowJs": true,
     "alwaysStrict": true,
     "module": "commonjs",
