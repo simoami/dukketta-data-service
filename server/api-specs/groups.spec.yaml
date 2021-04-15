@@ -1,14 +1,14 @@
 openapi: 3.0.0
 info:
   title: Group Service
-  version: "1.0"
+  version: '1.0'
   description: Service to manage groups
 paths:
   /v1/groups:
     get:
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -26,8 +26,8 @@ paths:
         - groups
     post:
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -41,11 +41,11 @@ paths:
       operationId: create
       tags:
         - groups
-  "/v1/groups/{id}":
+  '/v1/groups/{id}':
     get:
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -56,7 +56,7 @@ paths:
                         $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Group
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
                 type: object
-      summary: ""
+      summary: ''
       operationId: get
       parameters:
         - in: path
@@ -64,12 +64,22 @@ paths:
           required: true
           schema:
             type: string
+        - name: position
+          in: query
+          description: the new index of record
+          schema:
+            type: number
+        - name: entityId
+          in: query
+          description: new index of record
+          schema:
+            type: string
       tags:
         - groups
     put:
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -91,8 +101,8 @@ paths:
         - groups
     delete:
       responses:
-        "204":
-          description: ""
+        '204':
+          description: ''
           content:
             application/json:
               schema:
@@ -106,11 +116,11 @@ paths:
             type: string
       tags:
         - groups
-  "/v1/groups/{id}/flows":
+  '/v1/groups/{id}/flows':
     get:
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -123,7 +133,7 @@ paths:
                           $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Flow
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
                 type: object
-      summary: ""
+      summary: ''
       operationId: getFlowsByGroupId
       parameters:
         - in: path
@@ -131,6 +141,34 @@ paths:
           required: true
           schema:
             type: string
+      tags:
+        - groups
+  '/v1/groups/{id}/rearrange':
+    put:
+      responses:
+        '204':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: rearrange
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: entityId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: position
+          required: true
+          schema:
+            type: number
       tags:
         - groups
 tags:

@@ -3,6 +3,9 @@ const { compilerOptions } = require('./tsconfig')
 
 module.exports = {
   preset: 'ts-jest',
+  transform: {
+    '^.+\\.js': 'babel-jest',
+  },
   moduleDirectories: ['.', 'server', 'node_modules'],
   modulePathIgnorePatterns: ['<rootDir>/build'],
   moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths),

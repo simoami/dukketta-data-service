@@ -75,6 +75,41 @@ export const get = async (req: FastifyRequest) => {
 }
 
 /**
+ * Get the parent project owning the specified flow id
+ * @async
+ * @param {Request} request the request object
+ * @param {Reply} reply the response object
+ * @returns {Response} the response object containing the project
+ */
+export const getProjectByFlowId = async (req: FastifyRequest) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
+  const tenant = getTenantFromRequest(req)
+
+  // path params are passed as strings
+  const flowId = parseInt(hashIdToId(req.params.flowId), 10)
+  const { include } = req.query
+  const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
+  joiValidate(
+    {
+      flowId: Joi.number().required(),
+    },
+    { flowId },
+  )
+
+  const project = await projectService.getProjectByFlowId(flowId, tenant, membership, includes)
+  if (!project) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.READ_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+  return { project }
+}
+
+/**
  * Create a new project
  * @async
  * @param {Request} request the request object

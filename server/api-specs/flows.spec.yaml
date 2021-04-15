@@ -106,6 +106,30 @@ paths:
             type: string
       tags:
         - flows
+  "/v1/flows/{id}/duplicate":
+    post:
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      flow:
+                        $ref: ./server/api-specs/common.spec.yaml#/components/schemas/Flow
+                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                type: object
+      operationId: duplicate
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      tags:
+        - flows
 tags:
   - name: flows
 servers:

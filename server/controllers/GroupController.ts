@@ -216,6 +216,45 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   rep.code(204).send()
 }
 
+export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
+  const tenant = getTenantFromRequest(req)
+
+  // path params are passed as strings
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const entityId = parseInt(hashIdToId(req.query.entityId) || '0', 10)
+  const position = parseInt(req.query.position, 10)
+
+  joiValidate(
+    {
+      id: Joi.number().required(),
+      position: Joi.number().required(),
+      entityId: Joi.number(),
+    },
+    { id, position, entityId },
+  )
+
+  const group = await groupService
+    .findById(id)
+    .withTenant(tenant.id)
+    .withGraphFetched('entity')
+
+  if (!group) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  const project = await projectService.getProject(group.entity.projectId, tenant, membership)
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
+  const entityIdOrDefault = entityId || group.entityId
+  await groupService.rearrange(id, entityIdOrDefault, position, tenant.id)
+  rep.code(204).send()
+}
+
 // /**
 //  * List a group's flows
 //  * @async

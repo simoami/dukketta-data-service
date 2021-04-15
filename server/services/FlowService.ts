@@ -1,21 +1,9 @@
 // implementation of the operations in the openapi specification
-import Joi from 'joi'
 import { injectable } from 'inversify'
-import { getIdentityFromRequest, hashIdToId } from '@lib/common'
 import { Errors } from '@lib/errors'
+import { omit } from '@lib/common'
 import { Flow } from '@models/Flow'
 import { PersistenceService } from './PersistenceService'
-
-const flowDuplicateSchema = Joi.object().keys({
-  name: Joi.string()
-    .min(1)
-    .max(80)
-    .required(),
-  description: Joi.string()
-    .max(255)
-    .allow('')
-    .allow(null),
-})
 
 @injectable()
 export class FlowService extends PersistenceService<Flow> {
@@ -65,33 +53,19 @@ export class FlowService extends PersistenceService<Flow> {
   //   return Promise.all(promises)
   // }
 
-  public duplicateFlowById = async (req: FastifyRequest) => {
-    const userId = getIdentityFromRequest(req)
-    if (!userId) {
-      throw Errors.AUTH_INVALID_TOKEN()
-    }
-
-    const id = parseInt(hashIdToId(req.params.id), 10)
-    const data = req.body
-    const { error } = Joi.validate(data, flowDuplicateSchema)
-    if (error) {
-      throw Errors.VALIDATION_ERROR(error.message)
-    }
-
-    const flow = await this.findById(id).withGraphJoined('group.entity.project')
+  public duplicateFlow = async (flowId: number, name: string, description?: string) => {
+    const flow = await this.findById(flowId)
     if (!flow) {
       throw Errors.RESOURCE_NOT_FOUND('flow not found')
     }
-    // if (flow.group.entity.project.userId !== userId) {
-    //   throw Errors.FORBIDDEN()
-    // }
+
+    const data = omit(flow, 'id', 'createdAt', 'updatedAt')
 
     const newFlow = {
-      ...flow,
-      name: data.name || `${flow.name} copy`,
-      description: data.description,
-      id: undefined,
-      userId,
+      ...data,
+      name: name || `${flow.name} copy`,
+      description: description || flow.description,
+      sortOrder: flow.sortOrder + 1,
     }
     const created = await Flow.query().insert(newFlow)
     return created
