@@ -1,6 +1,7 @@
 // implementation of the operations in the openapi specification
 import { injectable } from 'inversify'
 import { Group } from '@models/Group'
+import { bulkUpdate } from '@lib/db.utils'
 import tables from '../db/lib/tables'
 import { PersistenceService } from './PersistenceService'
 import { IGroupService } from './IGroupService'
@@ -39,29 +40,7 @@ export class GroupService extends PersistenceService<Group> implements IGroupSer
       })
       return arr
     }, [])
-
-    const knex = Group.knex()
-    const tableName = tables.GROUPS
-    const columnTypes = {
-      id: 'int',
-      entity_id: 'int',
-      sort_order: 'int',
-    }
-    const columns = Object.keys(data[0])
-    const columnNames = columns.join(', ')
-    const valueBindings = generateValueBindings(columns.length, data.length)
-    const values = data.map(el => columns.map(c => el[c])).flat()
-    const whereColumns = ['id']
-    const setColumns = columns.filter(c => !whereColumns.includes(c))
-    const updateSetStatement = setColumns.map(c => `${c} = tmp.${c}::${columnTypes[c]}`).join(', ')
-    const whereCondition = whereColumns.map(c => `${tableName}.${c} = tmp.${c}::${columnTypes[c]}`).join(' AND ')
-    const stmt = `UPDATE ${tableName}
-      SET ${updateSetStatement}
-      FROM (VALUES ${valueBindings}) 
-      AS tmp(${columnNames})
-      WHERE ${whereCondition}`
-    // UPDATE ${tables.GROUPS} SET entityId=tmp.entityId, sortOrder=tmp.position FROM (values (1,1,1),(2,1,2)) AS tmp (id,entityId,position) WHERE groups.id=tmp.id
-    await knex.raw(stmt, values)
+    await bulkUpdate(tables.GROUPS, data)
 
     // const sql = knex
     //   .into(`${tables.GROUPS} g`)
@@ -182,34 +161,3 @@ export class GroupService extends PersistenceService<Group> implements IGroupSer
   //   return { flows: flows }
   // }
 }
-
-/**
- * Generate dynamic 'VALUES (?, ?), (?, ?)' string for raw Knex binding.
- * @param {number} columnCount
- * @param {number} valuesCount
- * @returns {string} ex: `(?, ?), (?, ?)`
- */
-function generateValueBindings(columnCount, valuesCount) {
-  return Array(valuesCount)
-    .fill(
-      '(' +
-        Array(columnCount)
-          .fill('?')
-          .join(', ') +
-        ')',
-    )
-    .join(', ')
-}
-
-// /**
-//  * Splits an array into chunks of set size.
-//  * @param {*[]} arr
-//  * @param {number} size
-//  * @returns {*[][]}
-//  */
-// function chunkArray(arr, size = 1) {
-//   const chunks = []
-//   if (size <= 0) return []
-//   while (arr.length) chunks.push(arr.splice(0, size))
-//   return chunks
-// }

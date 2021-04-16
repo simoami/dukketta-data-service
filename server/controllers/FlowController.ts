@@ -348,3 +348,48 @@ export const duplicate = async (req: FastifyRequest) => {
   const flow = await flowService.duplicateFlow(flowId, name, description)
   return { flow }
 }
+
+export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
+  const tenant = getTenantFromRequest(req)
+
+  // path params are passed as strings
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const groupId = parseInt(hashIdToId(req.query.groupId) || '0', 10)
+  const position = parseInt(req.query.position, 10)
+
+  joiValidate(
+    {
+      id: Joi.number().required(),
+      position: Joi.number().required(),
+      groupId: Joi.number(),
+    },
+    { id, position, groupId: groupId },
+  )
+
+  const flow = await flowService.findById(id).withTenant(tenant.id)
+
+  if (!flow) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  const project = await projectService.getProjectByFlowId(id, tenant, membership)
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+  if (groupId && groupId !== flow.groupId) {
+    // check that the target group belongs to the current project
+    const group = await groupService
+      .findById(groupId)
+      .withTenant(tenant.id)
+      .withGraphFetched('entity')
+    if (group.entity.projectId !== project.id)
+      throw Errors.FORBIDDEN(`target group '${req.query.groupId}' does not exist in the current project`)
+  }
+
+  const groupIdOrDefault = groupId || flow.groupId
+  await flowService.rearrange(id, groupIdOrDefault, position, tenant.id)
+  rep.code(204).send()
+}

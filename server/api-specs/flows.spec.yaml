@@ -130,6 +130,34 @@ paths:
             type: string
       tags:
         - flows
+  '/v1/flows/{id}/rearrange':
+    put:
+      responses:
+        '204':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: rearrange
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: groupId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: position
+          required: true
+          schema:
+            type: number
+      tags:
+        - groups
 tags:
   - name: flows
 servers:

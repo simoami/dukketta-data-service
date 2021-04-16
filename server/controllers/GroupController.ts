@@ -249,6 +249,12 @@ export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
     .access(ProjectScopes.UPDATE_PROJECTS, project)
     .of(req.tenant?.id)
     .orThrow()
+  if (entityId && entityId !== group.entityId) {
+    // check that the target group belongs to the current project
+    const entity = await entityService.findById(entityId).withTenant(tenant.id)
+    if (entity.projectId !== project.id)
+      throw Errors.FORBIDDEN(`target entity '${req.query.entityId}' does not exist in the current project`)
+  }
 
   const entityIdOrDefault = entityId || group.entityId
   await groupService.rearrange(id, entityIdOrDefault, position, tenant.id)
