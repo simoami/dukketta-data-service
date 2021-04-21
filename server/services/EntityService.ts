@@ -5,13 +5,16 @@ import { Errors } from '@lib/errors'
 import { Entity } from '@models/Entity'
 import { Membership } from '@models/Membership'
 import { Organization } from '@models/Organization'
+import { bulkUpdate } from '@lib/db.utils'
+import tables from '../db/lib/tables'
 import { TYPES } from '../typings/inversify'
 import { PersistenceService } from './PersistenceService'
 import { IProjectService } from './IProjectService'
 import { lazyInject } from '../inversify.config'
+import { IEntityService } from './IEntityService'
 
 @injectable()
-export class EntityService extends PersistenceService<Entity> {
+export class EntityService extends PersistenceService<Entity> implements IEntityService {
   public model = Entity
 
   @lazyInject(TYPES.ProjectService) private projectService: IProjectService
@@ -26,6 +29,33 @@ export class EntityService extends PersistenceService<Entity> {
     // we fetch the project only to run permissions checks and throw errors if access is not allowed
     await this.projectService.getProject(entity.projectId, tenant, membership)
     return entity
+  }
+
+  public rearrange = async (id: number, position: number, organizationId: number) => {
+    const entity = await this.findById(id)
+    const entities = await this.findByCriteria([
+      {
+        name: 'entities.projectId',
+        value: entity.projectId,
+      },
+      { name: 'entities.organizationId', value: organizationId },
+    ]).orderBy([
+      { column: 'sortOrder', order: 'ASC' },
+      { column: 'createdAt', order: 'ASC' },
+    ])
+    const fromIndex = entities.findIndex(item => item.id === id)
+    // pull target item from collection to reinsert in proper position
+    entities.splice(fromIndex, 1)[0]
+    entities.splice(position, 0, entity)
+
+    const data = entities.reduce((arr, obj, idx) => {
+      arr.push({
+        id: obj.id,
+        sort_order: idx,
+      })
+      return arr
+    }, [])
+    await bulkUpdate(tables.ENTITIES, data)
   }
 
   // getEntities = async (req: FastifyRequest, rep: FastifyReply) => {

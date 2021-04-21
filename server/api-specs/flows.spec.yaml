@@ -157,7 +157,7 @@ paths:
           schema:
             type: number
       tags:
-        - groups
+        - flows
 tags:
   - name: flows
 servers:

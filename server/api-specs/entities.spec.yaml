@@ -134,6 +134,29 @@ paths:
       tags:
         - entities
         - groups
+  '/v1/entities/{id}/rearrange':
+    put:
+      responses:
+        '204':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+      operationId: rearrange
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: position
+          required: true
+          schema:
+            type: number
+      tags:
+        - entities
 tags:
   - name: entities
 servers:

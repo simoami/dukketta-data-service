@@ -3,7 +3,8 @@
  * @module
  */
 
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, getTokenOrKey } from '@lib/common'
+import Joi from 'joi'
+import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, getTokenOrKey, joiValidate } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
@@ -236,6 +237,39 @@ export const listEntityGroups = async (req: FastifyRequest) => {
 
   const groups = await getEntityGroups(id, includes, queryParams)
   return { groups }
+}
+
+export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
+  requireAuthenticated(req)
+  const membership = await getMembershipFromRequest(req, membershipService)
+  const tenant = getTenantFromRequest(req)
+
+  // path params are passed as strings
+  const id = parseInt(hashIdToId(req.params.id), 10)
+  const position = parseInt(req.query.position, 10)
+
+  joiValidate(
+    {
+      id: Joi.number().required(),
+      position: Joi.number().required(),
+    },
+    { id, position },
+  )
+
+  const entity = await entityService.findById(id).withTenant(tenant.id)
+
+  if (!entity) {
+    throw Errors.RESOURCE_NOT_FOUND()
+  }
+  const project = await projectService.getProject(entity.projectId, tenant, membership)
+  // ACCESS CHECK
+  await can(getTokenOrKey(req))
+    .access(ProjectScopes.UPDATE_PROJECTS, project)
+    .of(req.tenant?.id)
+    .orThrow()
+
+  await entityService.rearrange(id, position, tenant.id)
+  rep.code(204).send()
 }
 
 async function getEntityGroups(id, includes, queryParams) {

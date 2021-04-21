@@ -71,9 +71,10 @@ function generateValueBindings(columnCount, valuesCount) {
  * @param {number} size
  * @returns {*[][]}
  */
-function chunkArray(arr, size = 1) {
+function chunkArray(arr: unknown[], size = 1) {
+  const arrCopy = arr.slice(0)
   const chunks = []
   if (size <= 0) return []
-  while (arr.length) chunks.push(arr.splice(0, size))
+  while (arrCopy.length) chunks.push(arrCopy.splice(0, size))
   return chunks
 }
