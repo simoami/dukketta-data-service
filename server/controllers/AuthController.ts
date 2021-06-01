@@ -235,7 +235,9 @@ export const refresh = async (req: FastifyRequest, rep: FastifyReply) => {
     const { token, userId } = await authService.renewToken(refreshToken, ttl)
     if (stateless) {
       // api uses stateless auth (no cookies) and hence does not require csrf protection
-      return rep.header('Server-Authorization', token).send({ token, refreshToken, maxAge: ttl, userId })
+      return rep
+        .header('Server-Authorization', token)
+        .send({ token, refreshToken, maxAge: ttl, userId })
     }
 
     return rep

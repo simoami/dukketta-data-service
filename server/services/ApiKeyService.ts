@@ -42,7 +42,11 @@ export class ApiKeyService extends PersistenceService<ApiKey> implements IApiKey
     return key
   }
 
-  public patchApiKey = async (id: number, organizationId: number, data: Partial<ApiKey>): Promise<ApiKey> => {
+  public patchApiKey = async (
+    id: number,
+    organizationId: number,
+    data: Partial<ApiKey>,
+  ): Promise<ApiKey> => {
     const apiKey = await this.getApiKey(id, organizationId)
     // if (apiKey.jwtApiKey) await invalidateToken(apiKey.jwtApiKey);
     const exists = p => typeof p !== 'undefined'
@@ -57,7 +61,11 @@ export class ApiKeyService extends PersistenceService<ApiKey> implements IApiKey
     // queueWebhook(organizationId, Webhooks.DELETE_ORGANIZATION);
   }
 
-  public getApiKeyLogs = async (organizationId: number, apiKeyId: number, query: KeyValue): Promise<any[]> => {
+  public getApiKeyLogs = async (
+    organizationId: number,
+    apiKeyId: number,
+    query: KeyValue,
+  ): Promise<any[]> => {
     console.log('getApiKeyLogs', organizationId, apiKeyId, query)
     return []
   }

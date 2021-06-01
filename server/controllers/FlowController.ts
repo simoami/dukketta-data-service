@@ -4,7 +4,14 @@
  */
 
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, joiValidate, getTokenOrKey } from '@lib/common'
+import {
+  getMembershipFromRequest,
+  getTenantFromRequest,
+  hashIdToId,
+  omit,
+  joiValidate,
+  getTokenOrKey,
+} from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IFlowService } from '@services/IFlowService'
@@ -12,6 +19,7 @@ import { IProjectService } from '@services/IProjectService'
 import { IGroupService } from '@services/IGroupService'
 import { Flow } from '@models/Flow'
 import { IMembershipService } from '@services/IMembershipService'
+import { INotificationService, PubSubOperation } from '@services/INotificationService'
 import { can } from '@lib/policy'
 import { ProjectScopes } from '@lib/enums'
 import { container } from '../inversify.config'
@@ -21,6 +29,7 @@ const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const flowService = container.get<IFlowService>(TYPES.FlowService)
 const groupService = container.get<IGroupService>(TYPES.GroupService)
 const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
+const notificationService = container.get<INotificationService>(TYPES.NotificationService)
 
 /**
  * Lists flows
@@ -172,6 +181,7 @@ export const create = async (req: FastifyRequest) => {
     .orThrow()
 
   const flow = await flowService.create(data)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   return { flow }
 }
 
@@ -193,7 +203,15 @@ export const update = async (req: FastifyRequest) => {
   const { include } = req.query
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
 
-  const data = omit(req.body as Flow, 'id', 'groupId', 'organizationId', 'group', 'createdAt', 'updatedAt')
+  const data = omit(
+    req.body as Flow,
+    'id',
+    'groupId',
+    'organizationId',
+    'group',
+    'createdAt',
+    'updatedAt',
+  )
 
   joiValidate<Partial<Flow>>(
     {
@@ -273,6 +291,7 @@ export const update = async (req: FastifyRequest) => {
     .withTenant(tenant.id)
     .include(['group.entity'].concat(includes || []), '[group.entity.project]')
   await flowService.patch(flow, data, { userId: membership.userId })
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   return { flow }
 }
 
@@ -301,6 +320,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await flowService.delete(id)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   rep.code(204).send()
 }
 
@@ -346,6 +366,7 @@ export const duplicate = async (req: FastifyRequest) => {
     .orThrow()
 
   const flow = await flowService.duplicateFlow(flowId, name, description)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   return { flow }
 }
 
@@ -386,10 +407,13 @@ export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
       .withTenant(tenant.id)
       .withGraphFetched('entity')
     if (group.entity.projectId !== project.id)
-      throw Errors.FORBIDDEN(`target group '${req.query.groupId}' does not exist in the current project`)
+      throw Errors.FORBIDDEN(
+        `target group '${req.query.groupId}' does not exist in the current project`,
+      )
   }
 
   const groupIdOrDefault = groupId || flow.groupId
   await flowService.rearrange(id, groupIdOrDefault, position, tenant.id)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   rep.code(204).send()
 }

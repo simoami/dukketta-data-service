@@ -18,10 +18,16 @@ export interface IPersistenceService<M extends BaseModel> {
   findAll(queryParams?: QueryParams, context?: ContextType): M['QueryBuilderType']
   findById(id, context?: ContextType): M['QueryBuilderType']['SingleQueryBuilderType']
   findOne(obj, context?: ContextType): M['QueryBuilderType']['SingleQueryBuilderType']
-  findByField(field: { name: string; value: any; operation?: string }, context?: ContextType): M['QueryBuilderType']
+  findByField(
+    field: { name: string; value: any; operation?: string },
+    context?: ContextType,
+  ): M['QueryBuilderType']
   findByCriteria(filter, context?: ContextType): M['QueryBuilderType']
   create(data: Partial<M>, context?: ContextType): M['QueryBuilderType']['SingleQueryBuilderType']
-  createItems(items: Partial<M>[], context?: ContextType): M['QueryBuilderType']['ArrayQueryBuilderType']
+  createItems(
+    items: Partial<M>[],
+    context?: ContextType,
+  ): M['QueryBuilderType']['ArrayQueryBuilderType']
   patch(record, data, context?: ContextType)
   delete(id, context?: ContextType)
   count(criteria, context?: ContextType)

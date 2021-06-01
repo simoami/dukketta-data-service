@@ -4,7 +4,14 @@
  */
 
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, joiValidate, getTokenOrKey } from '@lib/common'
+import {
+  getMembershipFromRequest,
+  getTenantFromRequest,
+  hashIdToId,
+  omit,
+  joiValidate,
+  getTokenOrKey,
+} from '@lib/common'
 import { Errors } from '@lib/errors'
 // import FlowService from '@services/FlowService'
 import { requireAuthenticated } from '@services/AuthService'
@@ -13,6 +20,7 @@ import { IEntityService } from '@services/IEntityService'
 import { IGroupService } from '@services/IGroupService'
 import { Group } from '@models/Group'
 import { IMembershipService } from '@services/IMembershipService'
+import { INotificationService, PubSubOperation } from '@services/INotificationService'
 import { ProjectScopes } from '@lib/enums'
 import { can } from '@lib/policy'
 import { TYPES } from '../typings/inversify'
@@ -22,6 +30,7 @@ const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const entityService = container.get<IEntityService>(TYPES.EntityService)
 const groupService = container.get<IGroupService>(TYPES.GroupService)
 const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
+const notificationService = container.get<INotificationService>(TYPES.NotificationService)
 // const flowService = new FlowService()
 
 // /**
@@ -213,6 +222,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await groupService.delete(id)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   rep.code(204).send()
 }
 
@@ -253,11 +263,14 @@ export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
     // check that the target group belongs to the current project
     const entity = await entityService.findById(entityId).withTenant(tenant.id)
     if (entity.projectId !== project.id)
-      throw Errors.FORBIDDEN(`target entity '${req.query.entityId}' does not exist in the current project`)
+      throw Errors.FORBIDDEN(
+        `target entity '${req.query.entityId}' does not exist in the current project`,
+      )
   }
 
   const entityIdOrDefault = entityId || group.entityId
   await groupService.rearrange(id, entityIdOrDefault, position, tenant.id)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   rep.code(204).send()
 }
 

@@ -9,7 +9,12 @@ export interface IEmailService extends IPersistenceService<Email> {
    * @param sendVerification  Whether to send an email verification link to new email
    * @param isVerified  Whether this email is verified by default
    */
-  createEmail: (email: any, sendVerification?: boolean, sendPasswordSet?: boolean, ctx?: any) => Promise<Email>
+  createEmail: (
+    email: any,
+    sendVerification?: boolean,
+    sendPasswordSet?: boolean,
+    ctx?: any,
+  ) => Promise<Email>
   /**
    * Send an email verification link
    */

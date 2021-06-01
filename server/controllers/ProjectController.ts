@@ -3,12 +3,21 @@
  * @module
  */
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, joiValidate, omit, hashIdToId, getTokenOrKey, filterAsync } from '@lib/common'
+import {
+  getMembershipFromRequest,
+  getTenantFromRequest,
+  joiValidate,
+  omit,
+  hashIdToId,
+  getTokenOrKey,
+  filterAsync,
+} from '@lib/common'
 import { Errors } from '@lib/errors'
 import { Project } from '@models/Project'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
 import { IMembershipService } from '@services/IMembershipService'
+import { INotificationService, PubSubOperation } from '@services/INotificationService'
 import { can } from '@lib/policy'
 import { ProjectScopes } from '@lib/enums'
 import { container } from '../inversify.config'
@@ -16,6 +25,7 @@ import { TYPES } from '../typings/inversify'
 
 const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
+const notificationService = container.get<INotificationService>(TYPES.NotificationService)
 /**
  * Lists projects
  * @async
@@ -169,6 +179,7 @@ export const create = async (req: FastifyRequest) => {
     .orThrow()
 
   const project = await projectService.createProject(data, tenant, membership, templateOptions)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.CREATE)
   return { project }
 }
 
@@ -219,6 +230,7 @@ export const update = async (req: FastifyRequest) => {
     .orThrow()
 
   await projectService.updateProject(project, data, membership)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   return { project }
 }
 
@@ -286,6 +298,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await projectService.deleteProject(project)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.DELETE)
   rep.code(204).send()
 }
 

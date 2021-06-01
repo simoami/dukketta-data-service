@@ -11,7 +11,9 @@ export async function bulkUpdate(
   const columnTypes = getPGDataTypes(data[0])
   const columns = Object.keys(data[0])
   const columnNames = columns.join(', ')
-  const whereCondition = whereColumns.map(c => `${tableName}.${c} = tmp.${c}::${columnTypes[c]}`).join(' AND ')
+  const whereCondition = whereColumns
+    .map(c => `${tableName}.${c} = tmp.${c}::${columnTypes[c]}`)
+    .join(' AND ')
   if (!updateSetStatement) {
     const setColumns = columns.filter(c => !whereColumns.includes(c))
     updateSetStatement = setColumns.map(c => `${c} = tmp.${c}::${columnTypes[c]}`).join(', ')

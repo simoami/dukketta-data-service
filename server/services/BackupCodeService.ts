@@ -5,7 +5,8 @@ import { PersistenceService } from './PersistenceService'
 import { IBackupCodeService } from './IBackupCodeService'
 
 @injectable()
-export class BackupCodeService extends PersistenceService<BackupCode> implements IBackupCodeService {
+export class BackupCodeService extends PersistenceService<BackupCode>
+  implements IBackupCodeService {
   public model = BackupCode
 
   private randomInt = (min, max) => {

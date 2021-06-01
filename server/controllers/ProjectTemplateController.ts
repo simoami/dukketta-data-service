@@ -3,7 +3,12 @@
  * @module
  */
 
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, getTokenOrKey } from '@lib/common'
+import {
+  getMembershipFromRequest,
+  getTenantFromRequest,
+  hashIdToId,
+  getTokenOrKey,
+} from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'

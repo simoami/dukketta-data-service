@@ -121,7 +121,9 @@ export class User extends BaseModel {
 
   public $addCurrentMembership(organizationId) {
     if (organizationId) {
-      this.currentMembership = (this.memberships || []).find(m => m.organization.id === organizationId)
+      this.currentMembership = (this.memberships || []).find(
+        m => m.organization.id === organizationId,
+      )
     }
     return this
   }

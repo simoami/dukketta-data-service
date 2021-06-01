@@ -39,9 +39,20 @@ export interface IMailService {
   /**
    * Send email notification for a membership invite
    */
-  sendMembershipInvite: (email: string, inviter: User, membership: Membership, isReinvite?: boolean) => void
+  sendMembershipInvite: (
+    email: string,
+    inviter: User,
+    membership: Membership,
+    isReinvite?: boolean,
+  ) => void
   /**
    * Send email notification for a shared project
    */
-  sendSharedProject: (email, user, member: Membership, projectName: string, projectLink: string) => Promise<void>
+  sendSharedProject: (
+    email,
+    user,
+    member: Membership,
+    projectName: string,
+    projectLink: string,
+  ) => Promise<void>
 }

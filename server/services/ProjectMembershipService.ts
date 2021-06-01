@@ -5,6 +5,7 @@ import { PersistenceService } from './PersistenceService'
 import { IProjectMembershipService } from './IProjectMembershipService'
 
 @injectable()
-export class ProjectMembershipService extends PersistenceService<ProjectMembership> implements IProjectMembershipService {
+export class ProjectMembershipService extends PersistenceService<ProjectMembership>
+  implements IProjectMembershipService {
   public model = ProjectMembership
 }

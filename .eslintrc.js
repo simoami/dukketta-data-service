@@ -11,6 +11,7 @@ module.exports = {
     tsconfigRootDir: __dirname
   },
   extends: [
+    'plugin:prettier/recommended',
     'plugin:@typescript-eslint/recommended',
     'plugin:import/errors',
     'plugin:import/warnings',
@@ -21,14 +22,7 @@ module.exports = {
     'node': true
   },
   rules: {
-    'prettier/prettier': [
-      'error',
-      {
-        singleQuote: true,
-        trailingComma: 'all',
-        printWidth: 140
-      },
-    ],
+    'prettier/prettier': 'error',
     'import/order': ['error', {
       'groups': [
         ['external', 'builtin'],

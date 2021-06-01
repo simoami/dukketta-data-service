@@ -4,7 +4,7 @@ import { ClientConfig, PubSub } from '@google-cloud/pubsub'
 import config from 'config'
 import { Project } from '@models/Project'
 import { IConfigGCloud } from '@typings/config'
-import { INotificationService } from './INotificationService'
+import { INotificationService, PubSubOperation } from './INotificationService'
 
 @injectable()
 export class NotificationService implements INotificationService {
@@ -24,18 +24,9 @@ export class NotificationService implements INotificationService {
   }
 
   // Publish a project change message
-  public async notifyProjectUpdate(project: Project) {
+  public async notifyProjectUpdate(project: Project, operation: PubSubOperation) {
     const topic: string = this.getConfig().pubsubTopics.projectUpdate
-    const buffer = Buffer.from(JSON.stringify({ project }))
-    return this.getPubSub()
-      .topic(topic)
-      .publish(buffer)
-  }
-
-  // Publish a project delete message
-  public async notifyProjectDelete(project: Project) {
-    const topic: string = this.getConfig().pubsubTopics.projectDelete
-    const buffer = Buffer.from(JSON.stringify({ id: project.id }))
+    const buffer = Buffer.from(JSON.stringify({ project, id: project.id, operation }))
     return this.getPubSub()
       .topic(topic)
       .publish(buffer)

@@ -4,7 +4,14 @@
  */
 
 import Joi from 'joi'
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, omit, getTokenOrKey, joiValidate } from '@lib/common'
+import {
+  getMembershipFromRequest,
+  getTenantFromRequest,
+  hashIdToId,
+  omit,
+  getTokenOrKey,
+  joiValidate,
+} from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
@@ -12,6 +19,7 @@ import { IEntityService } from '@services/IEntityService'
 import { IGroupService } from '@services/IGroupService'
 import { Entity } from '@models/Entity'
 import { IMembershipService } from '@services/IMembershipService'
+import { INotificationService, PubSubOperation } from '@services/INotificationService'
 import { ProjectScopes } from '@lib/enums'
 import { can } from '@lib/policy'
 import { container } from '../inversify.config'
@@ -21,6 +29,7 @@ const projectService = container.get<IProjectService>(TYPES.ProjectService)
 const entityService = container.get<IEntityService>(TYPES.EntityService)
 const groupService = container.get<IGroupService>(TYPES.GroupService)
 const membershipService = container.get<IMembershipService>(TYPES.MembershipService)
+const notificationService = container.get<INotificationService>(TYPES.NotificationService)
 
 /**
  * Lists entities
@@ -204,6 +213,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await entityService.delete(id)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   rep.code(204).send()
 }
 
@@ -269,6 +279,7 @@ export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await entityService.rearrange(id, position, tenant.id)
+  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
   rep.code(204).send()
 }
 

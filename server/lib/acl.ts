@@ -468,7 +468,11 @@ function acl(): AccessControl {
   return acInstance
 }
 
-export function can(membership: Membership, action: ProjectScopes | OrgScopes | UserScopes, target?: Membership) {
+export function can(
+  membership: Membership,
+  action: ProjectScopes | OrgScopes | UserScopes,
+  target?: Membership,
+) {
   const grantObject = mapActionToGrant(action)
 
   // First check if current role can create "ANY" (ANY > OWN)

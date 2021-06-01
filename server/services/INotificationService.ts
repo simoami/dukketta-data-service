@@ -5,8 +5,13 @@
 import { PubSub } from '@google-cloud/pubsub'
 import { Project } from '@models/Project'
 
+export enum PubSubOperation {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+}
+
 export interface INotificationService {
   getPubSub: () => PubSub
-  notifyProjectUpdate(project: Project): Promise<string>
-  notifyProjectDelete(project: Project): Promise<string>
+  notifyProjectUpdate(project: Project, operation: PubSubOperation): Promise<string>
 }

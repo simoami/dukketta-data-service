@@ -24,7 +24,8 @@ import { IMailService } from './IMailService'
 import { lazyInject } from '../inversify.config'
 
 @injectable()
-export class MembershipService extends PersistenceService<Membership> implements IMembershipService {
+export class MembershipService extends PersistenceService<Membership>
+  implements IMembershipService {
   public model = Membership
 
   @lazyInject(TYPES.UserService) private userService: IUserService
@@ -35,7 +36,8 @@ export class MembershipService extends PersistenceService<Membership> implements
   @lazyInject(TYPES.DomainService) private domainService: IDomainService
   @lazyInject(TYPES.AuthService) private authService: IAuthService
   @lazyInject(TYPES.ProjectService) private projectService: IProjectService
-  @lazyInject(TYPES.ProjectMembershipService) private projectMembershipService: IProjectMembershipService
+  @lazyInject(TYPES.ProjectMembershipService)
+  private projectMembershipService: IProjectMembershipService
 
   public getProfile = async (userId: number, organizationId: number) => {
     if (!userId) throw Errors.VALIDATION_ERROR()
@@ -66,14 +68,21 @@ export class MembershipService extends PersistenceService<Membership> implements
     return membership
   }
 
-  getMembershipsForOrganization = async (organizationId: number, query: QueryParams, includes: any): Promise<Membership[]> => {
+  getMembershipsForOrganization = async (
+    organizationId: number,
+    query: QueryParams,
+    includes: any,
+  ): Promise<Membership[]> => {
     if (!organizationId) throw Errors.VALIDATION_ERROR()
     return this.findAll(query)
       .withTenant(organizationId)
       .include(includes, '[user,role.permissions]')
   }
 
-  getMembershipForUserOrganization = async (userId: number, organizationId: number): Promise<Membership> => {
+  getMembershipForUserOrganization = async (
+    userId: number,
+    organizationId: number,
+  ): Promise<Membership> => {
     if (!userId || !organizationId) throw Errors.VALIDATION_ERROR()
     return (
       this.findOne({ userId })
@@ -98,7 +107,11 @@ export class MembershipService extends PersistenceService<Membership> implements
   /*
    * Patch a membership by id
    */
-  public patchMembership = async (membershipId: number, organizationId: number, data: Partial<Membership>): Promise<Membership> => {
+  public patchMembership = async (
+    membershipId: number,
+    organizationId: number,
+    data: Partial<Membership>,
+  ): Promise<Membership> => {
     if (!membershipId || !organizationId) throw Errors.VALIDATION_ERROR()
     return await this.model
       .query()
@@ -194,9 +207,12 @@ export class MembershipService extends PersistenceService<Membership> implements
     password: string,
     organizationId: number,
   ): Promise<void> => {
-    if (!sourceMembershipId || !targetMembershipId || !organizationId) throw Errors.VALIDATION_ERROR()
+    if (!sourceMembershipId || !targetMembershipId || !organizationId)
+      throw Errors.VALIDATION_ERROR()
 
-    const membership = await this.findById(sourceMembershipId).withGraphJoined('[user,role,organization]')
+    const membership = await this.findById(sourceMembershipId).withGraphJoined(
+      '[user,role,organization]',
+    )
     if (!membership || !membership.user || membership.organization.id !== organizationId) {
       throw Errors.RESOURCE_NOT_FOUND('source membership not found')
     }
@@ -207,8 +223,14 @@ export class MembershipService extends PersistenceService<Membership> implements
     const matching = await comparePassword(password, membership.user.password)
     if (!matching) throw Errors.AUTH_INVALID_CREDENTIALS('current password invalid')
 
-    const targetMembership = await this.findById(targetMembershipId).withGraphJoined('[user,role,organization]')
-    if (!targetMembership || !targetMembership.user || targetMembership.organization.id !== organizationId) {
+    const targetMembership = await this.findById(targetMembershipId).withGraphJoined(
+      '[user,role,organization]',
+    )
+    if (
+      !targetMembership ||
+      !targetMembership.user ||
+      targetMembership.organization.id !== organizationId
+    ) {
       throw Errors.RESOURCE_NOT_FOUND('target membership not found')
     }
     if (targetMembership.role.slug === MembershipRole.ACCOUNT_OWNER || !targetMembership.accepted) {
@@ -293,12 +315,16 @@ export class MembershipService extends PersistenceService<Membership> implements
     if (organization.onlyAllowDomain) {
       const emailDomain = newMemberEmail.split('@')[1]
       const domainDetails = await this.domainService.getDomainByName(emailDomain)
-      if (!domainDetails || domainDetails.organizationId != organization.id) throw Errors.FORBIDDEN('domain not allowed')
+      if (!domainDetails || domainDetails.organizationId != organization.id)
+        throw Errors.FORBIDDEN('domain not allowed')
     }
     let createdUserId: number
     const newUser = await this.userService.getUserByEmail(newMemberEmail)
     if (newUser) {
-      const isMemberAlready = !!(await this.getUserOrganizationMembership(newUser.id, organization.id))
+      const isMemberAlready = !!(await this.getUserOrganizationMembership(
+        newUser.id,
+        organization.id,
+      ))
       createdUserId = newUser.id
       if (isMemberAlready) throw Errors.RESOURCE_STATE('user already a member')
       await this.createMembership(
@@ -356,7 +382,12 @@ export class MembershipService extends PersistenceService<Membership> implements
     await this.sendEmailInvite(inviter, email, membership, true)
   }
 
-  private sendEmailInvite = async (user: number | User, email: string, membership: Membership, isReinvite?: boolean) => {
+  private sendEmailInvite = async (
+    user: number | User,
+    email: string,
+    membership: Membership,
+    isReinvite?: boolean,
+  ) => {
     let inviter: User
     if (user instanceof User) {
       inviter = user
@@ -369,7 +400,10 @@ export class MembershipService extends PersistenceService<Membership> implements
     if (email) await this.mailService.sendMembershipInvite(email, inviter, membership, isReinvite)
   }
 
-  private getUserOrganizationMembership = async (user: User | number, organization: Organization | number) => {
+  private getUserOrganizationMembership = async (
+    user: User | number,
+    organization: Organization | number,
+  ) => {
     if (user instanceof User) {
       if (user.id) user = user.id
       else throw Errors.RESOURCE_NOT_FOUND('user-not-found')
@@ -378,6 +412,8 @@ export class MembershipService extends PersistenceService<Membership> implements
       if (organization.id) organization = organization.id
       else throw Errors.RESOURCE_NOT_FOUND('organization not found')
     }
-    return this.findOne({ userId: user, organizationId: organization }).withGraphJoined('[user,organization]')
+    return this.findOne({ userId: user, organizationId: organization }).withGraphJoined(
+      '[user,organization]',
+    )
   }
 }

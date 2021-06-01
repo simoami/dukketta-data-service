@@ -15,7 +15,13 @@ import { Membership } from '@models/Membership'
 import { lazyInject } from '../inversify.config'
 import { TYPES } from '../typings/inversify'
 import { IConfigSendgrid, IConfigAuthService } from '../typings/config'
-import { emailVerificationToken, passwordResetToken, approveLocationToken, acceptInviteToken, newPasswordToken } from '../lib/jwt'
+import {
+  emailVerificationToken,
+  passwordResetToken,
+  approveLocationToken,
+  acceptInviteToken,
+  newPasswordToken,
+} from '../lib/jwt'
 import { joiValidate, capitalize } from '../lib/common'
 import { Templates } from '../lib/enums'
 import { Errors } from '../lib/errors'
@@ -191,7 +197,12 @@ export class MailService implements IMailService {
    * @param membership  the target membership
    * @param isReinvite  Flag to change the subject when resending an invite
    */
-  public sendMembershipInvite = async (email: string, inviter: User, membership: Membership, isReinvite?: boolean) => {
+  public sendMembershipInvite = async (
+    email: string,
+    inviter: User,
+    membership: Membership,
+    isReinvite?: boolean,
+  ) => {
     const { user, organization } = membership
     const { name: orgName } = organization
     const token = await acceptInviteToken(String(membership.id))
@@ -244,9 +255,13 @@ export class MailService implements IMailService {
     const ua = new UAParser(locals.userAgent).getResult()
     const browserName = `${ua.browser.name} ${ua.browser.major}`
     const osName = ua.os.name ? `${ua.os.name} ${ua.os.version}` : 'unknown'
-    const deviceName = ua.device.vendor ? `${ua.device.vendor} ${ua.device.model}` : 'unknown device'
+    const deviceName = ua.device.vendor
+      ? `${ua.device.vendor} ${ua.device.model}`
+      : 'unknown device'
     const location = await this.locationService.getGeolocationFromIp(locals.ipAddress)
-    const locationName = location ? `${location.city}, ${location.region_name}, ${location.country_code}` : 'unknown location'
+    const locationName = location
+      ? `${location.city}, ${location.region_name}, ${location.country_code}`
+      : 'unknown location'
     const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const url = `${baseUrl}${verifyTokenUrl}?subject=approve-location&token=${token}`
@@ -284,7 +299,13 @@ export class MailService implements IMailService {
   /**
    * Send email notification for a shared project
    */
-  public sendSharedProject = async (email, user, member: Membership, projectName: string, projectLink: string) => {
+  public sendSharedProject = async (
+    email,
+    user,
+    member: Membership,
+    projectName: string,
+    projectLink: string,
+  ) => {
     const { name, nickname } = user.toJSON()
 
     const msg = {

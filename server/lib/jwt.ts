@@ -48,7 +48,11 @@ export interface UserPayload extends User {
 //   version?: number
 //   ipAddress?: string
 // }
-type SignAsync = (payload: string | number | object | Buffer, secretOrPrivateKey: Secret, options?: SignOptions) => Promise<string>
+type SignAsync = (
+  payload: string | number | object | Buffer,
+  secretOrPrivateKey: Secret,
+  options?: SignOptions,
+) => Promise<string>
 
 const signAsync: SignAsync = Util.promisify(sign)
 
@@ -141,7 +145,11 @@ export const getId = token => {
  * @param {string} tokenType the type of token to sign
  * @returns {Promise<string>} the token
  */
-export const generateToken = (payload: Record<string, any>, expiresIn: string | number, subject = Token.AUTH_TOKEN) => {
+export const generateToken = (
+  payload: Record<string, any>,
+  expiresIn: string | number,
+  subject = Token.AUTH_TOKEN,
+) => {
   const secret = Buffer.from(authConfig.secret, 'base64')
   payload.version = payload.version || authConfig.version
   // if (subject === Token.AUTH_TOKEN && !payload.loggedInAt) {
@@ -194,37 +202,44 @@ export const decodeToken = <T>(token, subject = Token.AUTH_TOKEN): T => {
 /**
  * Generate a new email verification token
  */
-export const emailVerificationToken = (id: number) => generateToken({ id }, authConfig.emailVerificationExpiry, Token.EMAIL_VERIFY)
+export const emailVerificationToken = (id: number) =>
+  generateToken({ id }, authConfig.emailVerificationExpiry, Token.EMAIL_VERIFY)
 
 /**
  * Generate a password reset token
  */
-export const passwordResetToken = (id: number) => generateToken({ id }, authConfig.passwordResetExpiry, Token.RESET_PASSWORD)
+export const passwordResetToken = (id: number) =>
+  generateToken({ id }, authConfig.passwordResetExpiry, Token.RESET_PASSWORD)
 
 /**
  * Generate a password token for new users
  */
-export const newPasswordToken = (id: number) => generateToken({ id }, authConfig.newPasswordExpiry, Token.RESET_PASSWORD)
+export const newPasswordToken = (id: number) =>
+  generateToken({ id }, authConfig.newPasswordExpiry, Token.RESET_PASSWORD)
 
 /**
  * Generate a new login JWT
  */
-export const loginToken = (user: Partial<UserPayload>) => generateToken(user, authConfig.expiresIn, Token.AUTH_TOKEN)
+export const loginToken = (user: Partial<UserPayload>) =>
+  generateToken(user, authConfig.expiresIn, Token.AUTH_TOKEN)
 
 /**
  * Generate a new 2FA JWT
  */
-export const twoFactorToken = (user: User) => generateToken({ id: user.id }, authConfig.expiresIn, Token.TWO_FACTOR)
+export const twoFactorToken = (user: User) =>
+  generateToken({ id: user.id }, authConfig.expiresIn, Token.TWO_FACTOR)
 
 /**
  * Generate a password reset token
  */
-export const acceptInviteToken = (id: number | string) => generateToken({ id }, authConfig.acceptInviteExpiry, Token.MEMBER_ACTIVATION)
+export const acceptInviteToken = (id: number | string) =>
+  generateToken({ id }, authConfig.acceptInviteExpiry, Token.MEMBER_ACTIVATION)
 
 /**
  * Generate a download token
  */
-export const downloadToken = (obj: KeyValue) => generateToken(obj, authConfig.downloadExpiry, Token.DOWNLOAD)
+export const downloadToken = (obj: KeyValue) =>
+  generateToken(obj, authConfig.downloadExpiry, Token.DOWNLOAD)
 
 /**
  * Generate an API key JWT
@@ -240,7 +255,8 @@ export const apiKeyToken = (apiKey: Partial<ApiKey>) => {
   delete createApiKey.active
   return generateToken(
     createApiKey,
-    (apiKey.expiresAt ? moment(apiKey.expiresAt).valueOf() : authConfig.apiKeyMaxExpiry) - moment().valueOf(),
+    (apiKey.expiresAt ? moment(apiKey.expiresAt).valueOf() : authConfig.apiKeyMaxExpiry) -
+      moment().valueOf(),
     Token.API_KEY,
   )
 }
@@ -271,11 +287,13 @@ export const approveLocationToken = (id: number, ipAddress: string) =>
 /**
  * Generate a new refresh JWT
  */
-export const refreshToken = (id: number) => generateToken({ id }, authConfig.maxTokenRenew, Token.REFRESH_TOKEN)
+export const refreshToken = (id: number) =>
+  generateToken({ id }, authConfig.maxTokenRenew, Token.REFRESH_TOKEN)
 
 export const checkReferrerRestrictions = (apiKey: ApiKeyResponse, domain: string) => {
   if (!apiKey.referrerRestrictions || !domain) return
-  if (!includesDomainInCommaList(apiKey.referrerRestrictions, domain)) throw Errors.REFERRER_CHECK_FAIL()
+  if (!includesDomainInCommaList(apiKey.referrerRestrictions, domain))
+    throw Errors.REFERRER_CHECK_FAIL()
 }
 
 export const checkIpRestrictions = (apiKey: ApiKeyResponse, locals: IRequestLocals) => {

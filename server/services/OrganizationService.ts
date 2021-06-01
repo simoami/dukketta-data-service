@@ -11,7 +11,8 @@ import { IOrganizationService } from './IOrganizationService'
 import { TYPES } from '../typings/inversify'
 
 @injectable()
-export class OrganizationService extends PersistenceService<Organization> implements IOrganizationService {
+export class OrganizationService extends PersistenceService<Organization>
+  implements IOrganizationService {
   public model = Organization
   @lazyInject(TYPES.MembershipService) private membershipService: IMembershipService
 
@@ -46,7 +47,10 @@ export class OrganizationService extends PersistenceService<Organization> implem
     return found ? found.id : null
   }
 
-  public createOrganization = async (userId: number, data: Partial<Organization>): Promise<Organization> => {
+  public createOrganization = async (
+    userId: number,
+    data: Partial<Organization>,
+  ): Promise<Organization> => {
     const { name, subdomain } = data
     let userSubdomain = subdomain
     // prevent duplicate subdomains
@@ -78,7 +82,10 @@ export class OrganizationService extends PersistenceService<Organization> implem
     )
     return organization
   }
-  public patchOrganization = async (id: number, data: Partial<Organization>): Promise<Organization> => {
+  public patchOrganization = async (
+    id: number,
+    data: Partial<Organization>,
+  ): Promise<Organization> => {
     return await this.model.query().patchAndFetchById(id, data)
   }
 

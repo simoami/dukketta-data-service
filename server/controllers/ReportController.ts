@@ -6,7 +6,13 @@ import got from 'got'
 import config from 'config'
 import Joi from 'joi'
 
-import { getMembershipFromRequest, getTenantFromRequest, hashIdToId, getTokenOrKey, joiValidate } from '@lib/common'
+import {
+  getMembershipFromRequest,
+  getTenantFromRequest,
+  hashIdToId,
+  getTokenOrKey,
+  joiValidate,
+} from '@lib/common'
 import { Errors } from '@lib/errors'
 import { requireAuthenticated } from '@services/AuthService'
 import { IProjectService } from '@services/IProjectService'
@@ -83,9 +89,28 @@ export const getBalanceSheet = async (req: FastifyRequest) => {
     .orThrow()
 
   if (format === 'json') {
-    return reportService.getBalanceSheetReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+    return reportService.getBalanceSheetReport(
+      modelType,
+      id,
+      scopeId,
+      period,
+      minYears,
+      req.tenant?.id,
+      req.id,
+    )
   } else {
-    return reportService.getFormattedReport(id, 'balanceSheet', modelType, format, period, tenant.id, req.id, scopeId, minYears, meta)
+    return reportService.getFormattedReport(
+      id,
+      'balanceSheet',
+      modelType,
+      format,
+      period,
+      tenant.id,
+      req.id,
+      scopeId,
+      minYears,
+      meta,
+    )
   }
 }
 
@@ -117,9 +142,28 @@ export const getProfitLoss = async (req: FastifyRequest) => {
     .orThrow()
 
   if (format === 'json') {
-    return reportService.getProfitLossReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+    return reportService.getProfitLossReport(
+      modelType,
+      id,
+      scopeId,
+      period,
+      minYears,
+      req.tenant?.id,
+      req.id,
+    )
   } else {
-    return reportService.getFormattedReport(id, 'profitLoss', modelType, format, period, tenant.id, req.id, scopeId, minYears, meta)
+    return reportService.getFormattedReport(
+      id,
+      'profitLoss',
+      modelType,
+      format,
+      period,
+      tenant.id,
+      req.id,
+      scopeId,
+      minYears,
+      meta,
+    )
   }
 }
 
@@ -151,9 +195,28 @@ export const getCashFlow = async (req: FastifyRequest) => {
     .orThrow()
 
   if (format === 'json') {
-    return reportService.getCashFlowReport(modelType, id, scopeId, period, minYears, req.tenant?.id, req.id)
+    return reportService.getCashFlowReport(
+      modelType,
+      id,
+      scopeId,
+      period,
+      minYears,
+      req.tenant?.id,
+      req.id,
+    )
   } else {
-    return reportService.getFormattedReport(id, 'cashFlow', modelType, format, period, tenant.id, req.id, scopeId, minYears, meta)
+    return reportService.getFormattedReport(
+      id,
+      'cashFlow',
+      modelType,
+      format,
+      period,
+      tenant.id,
+      req.id,
+      scopeId,
+      minYears,
+      meta,
+    )
   }
 }
 
@@ -215,6 +278,15 @@ export const getSignedUrlForDownload = async (req: FastifyRequest) => {
     .of(req.tenant?.id)
     .orThrow()
 
-  const signedUrl = await reportService.getSignedDownloadUrlForReport(id, reportType, modelType, format, period, tenant, scopeId, minYears)
+  const signedUrl = await reportService.getSignedDownloadUrlForReport(
+    id,
+    reportType,
+    modelType,
+    format,
+    period,
+    tenant,
+    scopeId,
+    minYears,
+  )
   return { url: signedUrl }
 }

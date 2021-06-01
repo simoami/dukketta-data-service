@@ -110,7 +110,10 @@ export class PersistenceService<M extends BaseModel> implements IPersistenceServ
    * @throws {GetByFieldFailed}
    * @returns {BasicModel[]}Promise that returns list of entities
    */
-  public findByField(field: { name: string; value: any; operation?: string }, context?: ContextType): M['QueryBuilderType'] {
+  public findByField(
+    field: { name: string; value: any; operation?: string },
+    context?: ContextType,
+  ): M['QueryBuilderType'] {
     return this.model
       .query()
       .skipUndefined()

@@ -3,7 +3,15 @@ import moment from 'moment'
 import config from 'config'
 import { injectable } from 'inversify'
 import { authenticator } from 'otplib'
-import { comparePassword, generateToken, decodeToken, loginToken, refreshToken, twoFactorToken, TokenResponse } from '@lib/jwt'
+import {
+  comparePassword,
+  generateToken,
+  decodeToken,
+  loginToken,
+  refreshToken,
+  twoFactorToken,
+  TokenResponse,
+} from '@lib/jwt'
 import { getIdentityFromRequest, createSlug } from '@lib/common'
 import { Errors } from '@lib/errors'
 import { User } from '@models/User'
@@ -144,7 +152,8 @@ export class AuthService implements IAuthService {
       accessFailedCount += 1
       const update = {
         accessFailedCount,
-        lockoutSince: accessFailedCount > authConfig.maxFailedLoginAttempts ? moment().toISOString() : null,
+        lockoutSince:
+          accessFailedCount > authConfig.maxFailedLoginAttempts ? moment().toISOString() : null,
       }
       await user.$query().patch(update)
       throw Errors.AUTH_INVALID_CREDENTIALS({
@@ -306,7 +315,8 @@ export class AuthService implements IAuthService {
     const user = await this.userService.findById(userId)
     if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     const userEmails = await this.emailService.getUserEmails(userId)
-    if (!userEmails.filter(userEmail => userEmail.email === email).length) throw Errors.RESOURCE_NOT_FOUND('email not found')
+    if (!userEmails.filter(userEmail => userEmail.email === email).length)
+      throw Errors.RESOURCE_NOT_FOUND('email not found')
     await this.mailService.sendNewPassword(email, user)
   }
 
@@ -324,7 +334,11 @@ export class AuthService implements IAuthService {
     }
     if (locals) {
       if (!(await this.checkApprovedLocation(user.id, locals.ipAddress))) {
-        await this.mailService.sendUnapprovedLocation(await this.emailService.getUserPrimaryEmail(user), user, locals)
+        await this.mailService.sendUnapprovedLocation(
+          await this.emailService.getUserPrimaryEmail(user),
+          user,
+          locals,
+        )
         throw Errors.FORBIDDEN('unapproved-location')
       }
     }

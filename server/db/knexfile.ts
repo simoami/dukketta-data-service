@@ -6,7 +6,18 @@ import { knexSnakeCaseMappers } from 'objection'
 import pg from 'pg'
 import { IConfigDBService } from '@typings/config'
 const dbConfig = config.get<IConfigDBService>('services.db')
-const { host, port, database, user, password, secure, poolMin = 2, poolMax = 10, debug = false, env = 'development' } = dbConfig
+const {
+  host,
+  port,
+  database,
+  user,
+  password,
+  secure,
+  poolMin = 2,
+  poolMax = 10,
+  debug = false,
+  env = 'development',
+} = dbConfig
 if (secure) {
   pg.ssl = true
 }

@@ -1,7 +1,13 @@
 import { FastifyInstance } from 'fastify'
 import fastifyPlugin from 'fastify-plugin'
 import { URL } from 'url'
-import { decodeToken, TokenResponse, ApiKeyResponse, checkReferrerRestrictions, checkIpRestrictions } from '@lib/jwt'
+import {
+  decodeToken,
+  TokenResponse,
+  ApiKeyResponse,
+  checkReferrerRestrictions,
+  checkIpRestrictions,
+} from '@lib/jwt'
 import { Token } from '@lib/enums'
 import { Errors } from '@lib/errors'
 import { includesDomainInCommaList } from '@lib/common'
