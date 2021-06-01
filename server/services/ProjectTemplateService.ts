@@ -7,10 +7,15 @@ import { PersistenceService } from './PersistenceService'
 import { IProjectTemplateService } from './IProjectTemplateService'
 
 @injectable()
-export class ProjectTemplateService extends PersistenceService<ProjectTemplate> implements IProjectTemplateService {
+export class ProjectTemplateService extends PersistenceService<ProjectTemplate>
+  implements IProjectTemplateService {
   public model = ProjectTemplate
 
-  public getTemplates = async (search: any, tenant: Organization, membership: Membership): Promise<ProjectTemplate[]> => {
+  public getTemplates = async (
+    search: any,
+    tenant: Organization,
+    membership: Membership,
+  ): Promise<ProjectTemplate[]> => {
     const templates = await this.findAll(search)
       .withTenant(tenant.id)
       .where('userId', membership.userId)

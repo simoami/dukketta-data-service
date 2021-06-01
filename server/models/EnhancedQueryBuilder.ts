@@ -115,7 +115,9 @@ export class EnhancedQueryBuilder<M extends Model, R = M[]> extends QueryBuilder
 
   public delete(): NumberQueryBuilder<this> {
     const modelClass = this.baseModelClass()
-    return modelClass.softDeletes ? super.patch({ [this.deletedAtAttr]: modelClass.fn.now() } as any) : super.delete()
+    return modelClass.softDeletes
+      ? super.patch({ [this.deletedAtAttr]: modelClass.fn.now() } as any)
+      : super.delete()
   }
 
   public forceDelete(): NumberQueryBuilder<this> {

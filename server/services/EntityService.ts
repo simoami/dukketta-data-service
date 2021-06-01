@@ -19,7 +19,12 @@ export class EntityService extends PersistenceService<Entity> implements IEntity
 
   @lazyInject(TYPES.ProjectService) private projectService: IProjectService
 
-  public getEntity = async (id: number, tenant: Organization, membership: Membership, includes?: RelationExpression<Entity>) => {
+  public getEntity = async (
+    id: number,
+    tenant: Organization,
+    membership: Membership,
+    includes?: RelationExpression<Entity>,
+  ) => {
     const entity = await this.findById(id)
       .withTenant(tenant.id)
       .include(includes, '[project,groups]')

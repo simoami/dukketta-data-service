@@ -19,7 +19,7 @@ export const initAuditModelTable = (table, knex, noAuditUser = true) => {
  * Create default BasicModel properties
  * @param table {Knex.Table}
  */
-export const initBasicModelTable = (table, knex, noAuditUser) => {
+export const initBasicModelTable = (table, knex, noAuditUser = true) => {
   table.increments().primary()
   initAuditModelTable(table, knex, noAuditUser)
 }

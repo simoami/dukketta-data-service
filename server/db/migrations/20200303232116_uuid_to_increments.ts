@@ -24,7 +24,12 @@ async function removePrimaryAndForeignConstraints(
     table.string(pKey).alter()
   })
 }
-async function convertKeyToInteger(knex: Knex, primaryTable: string, foreignTables: { table: string; column: string }[], pKey = 'id') {
+async function convertKeyToInteger(
+  knex: Knex,
+  primaryTable: string,
+  foreignTables: { table: string; column: string }[],
+  pKey = 'id',
+) {
   await knex.schema.table(primaryTable, async table => {
     table.increments('pid').primary()
   })
@@ -45,7 +50,12 @@ async function convertKeyToInteger(knex: Knex, primaryTable: string, foreignTabl
   })
 }
 
-async function convertKeyToUUID(knex: Knex, primaryTable: string, foreignTables: { table: string; column: string }[], pKey = 'id') {
+async function convertKeyToUUID(
+  knex: Knex,
+  primaryTable: string,
+  foreignTables: { table: string; column: string }[],
+  pKey = 'id',
+) {
   await knex.schema.table(primaryTable, async table => {
     table.string('pid')
   })
@@ -91,7 +101,9 @@ async function restoreIntegerConstraints(
   for (let i = 0; i < foreignTables.length; i++) {
     const fTable = foreignTables[i]
     const columnSlug = camelToUnderscore(fTable.column)
-    await knex.raw(`ALTER TABLE ${fTable.table} ALTER COLUMN ${columnSlug} TYPE INTEGER USING CAST(${columnSlug} AS INT)`)
+    await knex.raw(
+      `ALTER TABLE ${fTable.table} ALTER COLUMN ${columnSlug} TYPE INTEGER USING CAST(${columnSlug} AS INT)`,
+    )
     await knex.schema.table(fTable.table, table => {
       table
         .foreign([columnSlug])
@@ -170,9 +182,13 @@ export async function up(knex: Knex): Promise<any> {
   await removeAuditUser(knex, TABLES.ACCOUNTS)
 
   // plan_id
-  await removePrimaryAndForeignConstraints(knex, TABLES.PLANS, [{ table: TABLES.ACCOUNTS, column: 'planId' }])
+  await removePrimaryAndForeignConstraints(knex, TABLES.PLANS, [
+    { table: TABLES.ACCOUNTS, column: 'planId' },
+  ])
   await convertKeyToInteger(knex, TABLES.PLANS, [{ table: TABLES.ACCOUNTS, column: 'planId' }])
-  await restoreIntegerConstraints(knex, TABLES.PLANS, [{ table: TABLES.ACCOUNTS, column: 'planId', onDelete: 'SET NULL' }])
+  await restoreIntegerConstraints(knex, TABLES.PLANS, [
+    { table: TABLES.ACCOUNTS, column: 'planId', onDelete: 'SET NULL' },
+  ])
   // account_id
   await removePrimaryAndForeignConstraints(knex, TABLES.ACCOUNTS, [
     { table: TABLES.MEMBERSHIPS, column: 'accountId' },
@@ -252,13 +268,21 @@ export async function up(knex: Knex): Promise<any> {
     { table: TABLES.GUEST_ACCESS, column: 'projectId', onDelete: 'CASCADE' },
   ])
   // entity_id
-  await removePrimaryAndForeignConstraints(knex, TABLES.ENTITIES, [{ table: TABLES.GROUPS, column: 'entityId' }])
+  await removePrimaryAndForeignConstraints(knex, TABLES.ENTITIES, [
+    { table: TABLES.GROUPS, column: 'entityId' },
+  ])
   await convertKeyToInteger(knex, TABLES.ENTITIES, [{ table: TABLES.GROUPS, column: 'entityId' }])
-  await restoreIntegerConstraints(knex, TABLES.ENTITIES, [{ table: TABLES.GROUPS, column: 'entityId', onDelete: 'CASCADE' }])
+  await restoreIntegerConstraints(knex, TABLES.ENTITIES, [
+    { table: TABLES.GROUPS, column: 'entityId', onDelete: 'CASCADE' },
+  ])
   // group_id
-  await removePrimaryAndForeignConstraints(knex, TABLES.GROUPS, [{ table: TABLES.FLOWS, column: 'groupId' }])
+  await removePrimaryAndForeignConstraints(knex, TABLES.GROUPS, [
+    { table: TABLES.FLOWS, column: 'groupId' },
+  ])
   await convertKeyToInteger(knex, TABLES.GROUPS, [{ table: TABLES.FLOWS, column: 'groupId' }])
-  await restoreIntegerConstraints(knex, TABLES.GROUPS, [{ table: TABLES.FLOWS, column: 'groupId', onDelete: 'CASCADE' }])
+  await restoreIntegerConstraints(knex, TABLES.GROUPS, [
+    { table: TABLES.FLOWS, column: 'groupId', onDelete: 'CASCADE' },
+  ])
   // flows: id
   await removePrimaryAndForeignConstraints(knex, TABLES.FLOWS, [])
   await convertKeyToInteger(knex, TABLES.FLOWS, [])
@@ -286,9 +310,13 @@ export async function down(knex: Knex): Promise<any> {
   await renameColumn(knex, TABLES.GROUPS, 'organizationId', 'accountId')
   await renameColumn(knex, TABLES.FLOWS, 'organizationId', 'accountId')
   // planId
-  await removePrimaryAndForeignConstraints(knex, TABLES.PLANS, [{ table: TABLES.ACCOUNTS, column: 'planId' }])
+  await removePrimaryAndForeignConstraints(knex, TABLES.PLANS, [
+    { table: TABLES.ACCOUNTS, column: 'planId' },
+  ])
   await convertKeyToUUID(knex, TABLES.PLANS, [{ table: TABLES.ACCOUNTS, column: 'planId' }])
-  await restoreUUIDConstraints(knex, TABLES.PLANS, [{ table: TABLES.ACCOUNTS, column: 'planId', onDelete: 'SET NULL' }])
+  await restoreUUIDConstraints(knex, TABLES.PLANS, [
+    { table: TABLES.ACCOUNTS, column: 'planId', onDelete: 'SET NULL' },
+  ])
   // accountId
   await removePrimaryAndForeignConstraints(knex, TABLES.ACCOUNTS, [
     { table: TABLES.MEMBERSHIPS, column: 'accountId' },
@@ -368,13 +396,21 @@ export async function down(knex: Knex): Promise<any> {
     { table: TABLES.GUEST_ACCESS, column: 'projectId', onDelete: 'CASCADE' },
   ])
   // entity_id
-  await removePrimaryAndForeignConstraints(knex, TABLES.ENTITIES, [{ table: TABLES.GROUPS, column: 'entityId' }])
+  await removePrimaryAndForeignConstraints(knex, TABLES.ENTITIES, [
+    { table: TABLES.GROUPS, column: 'entityId' },
+  ])
   await convertKeyToUUID(knex, TABLES.ENTITIES, [{ table: TABLES.GROUPS, column: 'entityId' }])
-  await restoreUUIDConstraints(knex, TABLES.ENTITIES, [{ table: TABLES.GROUPS, column: 'entityId', onDelete: 'CASCADE' }])
+  await restoreUUIDConstraints(knex, TABLES.ENTITIES, [
+    { table: TABLES.GROUPS, column: 'entityId', onDelete: 'CASCADE' },
+  ])
   // group_id
-  await removePrimaryAndForeignConstraints(knex, TABLES.GROUPS, [{ table: TABLES.FLOWS, column: 'groupId' }])
+  await removePrimaryAndForeignConstraints(knex, TABLES.GROUPS, [
+    { table: TABLES.FLOWS, column: 'groupId' },
+  ])
   await convertKeyToUUID(knex, TABLES.GROUPS, [{ table: TABLES.FLOWS, column: 'groupId' }])
-  await restoreUUIDConstraints(knex, TABLES.GROUPS, [{ table: TABLES.FLOWS, column: 'groupId', onDelete: 'CASCADE' }])
+  await restoreUUIDConstraints(knex, TABLES.GROUPS, [
+    { table: TABLES.FLOWS, column: 'groupId', onDelete: 'CASCADE' },
+  ])
   // flows: id
   await removePrimaryAndForeignConstraints(knex, TABLES.FLOWS, [])
   await convertKeyToUUID(knex, TABLES.FLOWS, [])

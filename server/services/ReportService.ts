@@ -196,7 +196,17 @@ export class ReportService implements IReportService {
     const details = (await decodeToken(token, Token.DOWNLOAD)) as DownloadReportPayload
     const { id, reportType, modelType, format, period, scopeId, minYears, organizationId } = details
 
-    const output = await this.getFormattedReport(id, reportType, modelType, format, period, organizationId, reqId, scopeId, minYears)
+    const output = await this.getFormattedReport(
+      id,
+      reportType,
+      modelType,
+      format,
+      period,
+      organizationId,
+      reqId,
+      scopeId,
+      minYears,
+    )
     const filename = slugify(`report-${reportType}-${modelType}.${format}`, {
       lower: true,
     })
@@ -219,7 +229,10 @@ export class ReportService implements IReportService {
     const url = `${reportingServiceConfig.url}/reporting/${reportType}/${modelType}?period=${period}`
     const requestBody = await this.getRequestBody(modelType, id, scopeId, minYears, organizationId)
     const reportData = await this.fetchReport(url, requestBody, reqId)
-    const output = format === 'csv' ? await this.exportService.getExportAsCSV(reportType, reportData, includeMeta, reqId) : null
+    const output =
+      format === 'csv'
+        ? await this.exportService.getExportAsCSV(reportType, reportData, includeMeta, reqId)
+        : null
     return output
   }
 }

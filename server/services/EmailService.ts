@@ -20,7 +20,12 @@ export class EmailService extends PersistenceService<Email> implements IEmailSer
    * @param sendVerification  Whether to send an email verification link to new email
    * @param isVerified  Whether this email is verified by default
    */
-  createEmail = async (email: Partial<Email>, sendVerification = true, sendPasswordSet = false, ctx = null) => {
+  createEmail = async (
+    email: Partial<Email>,
+    sendVerification = true,
+    sendPasswordSet = false,
+    ctx = null,
+  ) => {
     const lcEmail = email && email.email ? email.email.toLowerCase() : email.email
     const result = await this.create({ ...email, email: lcEmail }, ctx)
     if (sendVerification || sendPasswordSet) {

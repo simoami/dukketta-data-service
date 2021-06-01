@@ -65,17 +65,23 @@ export class UserService extends PersistenceService<User> implements IUserServic
     if (user.password) user.password = await hashPassword(user.password)
     // If you're updating your primary email, your Gravatar should reflect it
     if (user.primaryEmail) {
-      if (!originalUser.profilePicture || (originalUser.profilePicture || '').includes('gravatar.com')) {
+      if (
+        !originalUser.profilePicture ||
+        (originalUser.profilePicture || '').includes('gravatar.com')
+      ) {
         const emailDetails = await this.emailService.findById(user.primaryEmail)
         // https://www.gravatar.com/avatar/${md5(name)}?s=144&d=identicon
-        user.profilePicture = `https://www.gravatar.com/avatar/${md5(emailDetails.email)}?s=144&d=identicon`
+        user.profilePicture = `https://www.gravatar.com/avatar/${md5(
+          emailDetails.email,
+        )}?s=144&d=identicon`
         // d=${encodeURIComponent(`https://api.adorable.io/avatars/285/${md5(originalUser.name)}.png`)}
       }
     }
     // If you're updating your username, make sure it's available
     if (user.username) {
       const usernameOwner = await this.getUserByUsername(user.username)
-      if (usernameOwner && usernameOwner.id && usernameOwner.id != originalUser.id) throw Errors.RESOURCE_DUPLICATE('username exists')
+      if (usernameOwner && usernameOwner.id && usernameOwner.id != originalUser.id)
+        throw Errors.RESOURCE_DUPLICATE('username exists')
       // if (originalUser.username && user.username !== originalUser.username)
       //   deleteItemFromCache(CacheCategories.USER_USERNAME, originalUser.username)
     }
@@ -163,7 +169,11 @@ export class UserService extends PersistenceService<User> implements IUserServic
     const user = await this.findById(userId)
     if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     await this.patch(user, { twoFactorSecret: secret })
-    const authPath = authenticator.keyuri(user.username || `user-${userId}`, config.get<string>('service2FA'), secret)
+    const authPath = authenticator.keyuri(
+      user.username || `user-${userId}`,
+      config.get<string>('service2FA'),
+      secret,
+    )
     const qrCode = await toDataURL(authPath)
     return { qrCode, secret }
   }
@@ -173,7 +183,8 @@ export class UserService extends PersistenceService<User> implements IUserServic
     if (!user) throw Errors.RESOURCE_NOT_FOUND('user-not-found')
     const secret = user.twoFactorSecret
     if (!secret) throw Errors.RESOURCE_STATE('2fa not enabled')
-    if (!authenticator.check(verificationCode.toString(), secret)) throw Errors.VALIDATION_ERROR('invalid 2fa token')
+    if (!authenticator.check(verificationCode.toString(), secret))
+      throw Errors.VALIDATION_ERROR('invalid 2fa token')
     await this.backupCodeService.createBackupCodes(userId, 10)
     await this.patch(user, { twoFactorEnabled: true })
   }

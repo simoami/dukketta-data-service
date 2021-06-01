@@ -5,5 +5,10 @@
 import { KeyValue } from '@typings/globals'
 
 export interface IExportService {
-  getExportAsCSV(reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet', reportData: KeyValue, includeMeta: boolean, reqId: string): {}
+  getExportAsCSV(
+    reportType: 'profitLoss' | 'cashFlow' | 'balanceSheet',
+    reportData: KeyValue,
+    includeMeta: boolean,
+    reqId: string,
+  ): {}
 }

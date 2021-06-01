@@ -5,7 +5,9 @@ import { removeForeign } from '../lib/helpers'
 const columnSlug = 'template_id'
 
 export async function up(knex: Knex): Promise<any> {
-  await knex.raw(`ALTER TABLE ${TABLES.PROJECTS} ALTER COLUMN ${columnSlug} TYPE INTEGER USING CAST(nullif(${columnSlug}, '') AS INT)`)
+  await knex.raw(
+    `ALTER TABLE ${TABLES.PROJECTS} ALTER COLUMN ${columnSlug} TYPE INTEGER USING CAST(nullif(${columnSlug}, '') AS INT)`,
+  )
   await knex.schema.table(TABLES.PROJECTS, table => {
     table
       .foreign([columnSlug])

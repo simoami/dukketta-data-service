@@ -18,7 +18,6 @@ import { IRoleService } from './IRoleService'
 import { IMailService } from './IMailService'
 import { IEmailService } from './IEmailService'
 import { IFlowService } from './IFlowService'
-import { INotificationService } from './INotificationService'
 
 @injectable()
 export class ProjectService extends PersistenceService<Project> implements IProjectService {
@@ -32,9 +31,13 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   @lazyInject(TYPES.RoleService) private roleService: IRoleService
   @lazyInject(TYPES.MailService) private mailService: IMailService
   @lazyInject(TYPES.EmailService) private emailService: IEmailService
-  @lazyInject(TYPES.NotificationService) private notificationService: INotificationService
 
-  public getProjects = async (search: any, tenant: Organization, membership: Membership, includes: string[] = []): Promise<Project[]> => {
+  public getProjects = async (
+    search: any,
+    tenant: Organization,
+    membership: Membership,
+    includes: string[] = [],
+  ): Promise<Project[]> => {
     const projects = await this.findAll(search)
       .withTenant(tenant.id)
       .include(
@@ -70,7 +73,12 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     return this.getProject(flow.group.entity.projectId, tenant, membership, includes)
   }
 
-  public getProject = async (id: number, tenant: Organization, membership?: Membership, includes?: string[]): Promise<Project> => {
+  public getProject = async (
+    id: number,
+    tenant: Organization,
+    membership?: Membership,
+    includes?: string[],
+  ): Promise<Project> => {
     const project = await this.findById(id)
       .withTenant(tenant.id)
       .include(
@@ -148,12 +156,14 @@ export class ProjectService extends PersistenceService<Project> implements IProj
       // TODO send emails for the members added automatically
     }
     const project = await this.getProject(inserted.id, tenant, membership)
-    // Publish a project change message
-    await this.notificationService.notifyProjectUpdate(project)
     return project
   }
 
-  public buildFromTemplate(templateData, membership: Membership, options: ICopyTemplateOptions = {}) {
+  public buildFromTemplate(
+    templateData,
+    membership: Membership,
+    options: ICopyTemplateOptions = {},
+  ) {
     const { entities }: { entities: Entity[] } = templateData
     const { copyGroups = true, copyFlows = true, copyData = false } = options
     const appendAccountId = d => {
@@ -195,14 +205,10 @@ export class ProjectService extends PersistenceService<Project> implements IProj
       userId: membership.userId,
     })
     project.$buildMembers(membership)
-    // Publish a project change message
-    await this.notificationService.notifyProjectUpdate(project)
   }
 
   public async deleteProject(project: Project) {
     await this.delete(project.id)
-    // Publish a project change message
-    await this.notificationService.notifyProjectDelete(project)
   }
 
   public async getProjectGraph(id: number) {
@@ -249,7 +255,11 @@ export class ProjectService extends PersistenceService<Project> implements IProj
       .include(includes, '[project,groups]')
   }
 
-  public async changeVisibility(project: Project, visibility: ProjectVisibility, membership: Membership) {
+  public async changeVisibility(
+    project: Project,
+    visibility: ProjectVisibility,
+    membership: Membership,
+  ) {
     if (project.visibility === visibility) {
       throw Errors.VALIDATION_ERROR('visibility is already in the requested state')
     }
@@ -257,7 +267,12 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     project.$buildMembers(membership)
   }
 
-  public async addMembers(project: Project, membershipIds: string[], tenant: Organization, membership: Membership) {
+  public async addMembers(
+    project: Project,
+    membershipIds: string[],
+    tenant: Organization,
+    membership: Membership,
+  ) {
     const existingMembers = project.projectMemberships.map(m => m.membershipId)
     // load/filter target members to ensure they are allowed to be team members
     const filteredMemberships = await this.membershipService
@@ -308,7 +323,9 @@ export class ProjectService extends PersistenceService<Project> implements IProj
   }
 
   public async removeMember(project: Project, membershipId: number, membership: Membership) {
-    const projectMembership = project.projectMemberships.filter(m => m.membershipId === membershipId)[0]
+    const projectMembership = project.projectMemberships.filter(
+      m => m.membershipId === membershipId,
+    )[0]
     if (!projectMembership) {
       throw Errors.VALIDATION_ERROR('not a member of the project')
     }

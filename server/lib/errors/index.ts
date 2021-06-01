@@ -9,7 +9,8 @@ interface IError {
 
 const isObject = obj => obj != null && typeof obj === 'object'
 
-const boomFromStr = (message: string, statusCode = 500): Boom => boomFromObj({ message, statusCode })
+const boomFromStr = (message: string, statusCode = 500): Boom =>
+  boomFromObj({ message, statusCode })
 
 function boomFromObj(error: { message: string; statusCode: number }): Boom {
   return (message, code?: string | KeyValue, data?: KeyValue) => {
@@ -32,7 +33,9 @@ function boomFromObj(error: { message: string; statusCode: number }): Boom {
 
 function wrapError(error: IError | string): Boom {
   const isString = typeof error === 'string'
-  const wrappedError: Boom = isString ? boomFromStr(error as string) : boomFromObj(error as { message: string; statusCode: number })
+  const wrappedError: Boom = isString
+    ? boomFromStr(error as string)
+    : boomFromObj(error as { message: string; statusCode: number })
   wrappedError.match = match => {
     if (match instanceof Error && match.message) {
       return isString ? error === match.message : (error as IError).message === match.message

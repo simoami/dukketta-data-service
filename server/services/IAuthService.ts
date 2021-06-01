@@ -33,7 +33,11 @@ export interface IAuthService {
    * @param  {} password
    * @param  {} expiresIn
    */
-  authenticate: (usernameOrEmail: any, password: any, locals: IRequestLocals) => Promise<LoginResponse>
+  authenticate: (
+    usernameOrEmail: any,
+    password: any,
+    locals: IRequestLocals,
+  ) => Promise<LoginResponse>
   /**
    * authentication using two-factor authentication
    * @param  {} code

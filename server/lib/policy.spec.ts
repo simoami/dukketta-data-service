@@ -86,24 +86,42 @@ describe('RolePolicy', () => {
   describe('Subject: Membership', () => {
     it('any record', async () => {
       // MEMBER -> ANY
-      await expect(memberPolicy.access(OrgScopes.CREATE_ORG_MEMBERSHIPS).granted).resolves.toBe(false)
+      await expect(memberPolicy.access(OrgScopes.CREATE_ORG_MEMBERSHIPS).granted).resolves.toBe(
+        false,
+      )
       await expect(memberPolicy.access(OrgScopes.READ_ORG_MEMBERSHIPS).granted).resolves.toBe(false)
-      await expect(memberPolicy.access(OrgScopes.UPDATE_ORG_MEMBERSHIPS).granted).resolves.toBe(false)
-      await expect(memberPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, admin).granted).resolves.toBe(false)
-      await expect(memberPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, member).granted).resolves.toBe(true)
+      await expect(memberPolicy.access(OrgScopes.UPDATE_ORG_MEMBERSHIPS).granted).resolves.toBe(
+        false,
+      )
+      await expect(
+        memberPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, admin).granted,
+      ).resolves.toBe(false)
+      await expect(
+        memberPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, member).granted,
+      ).resolves.toBe(true)
       // ADMIN -> ANY
       await expect(adminPolicy.access(OrgScopes.CREATE_ORG_MEMBERSHIPS).granted).resolves.toBe(true)
       await expect(adminPolicy.access(OrgScopes.READ_ORG_MEMBERSHIPS).granted).resolves.toBe(true)
       await expect(adminPolicy.access(OrgScopes.UPDATE_ORG_MEMBERSHIPS).granted).resolves.toBe(true)
-      await expect(adminPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, member).granted).resolves.toBe(true)
-      await expect(adminPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, admin).granted).resolves.toBe(true)
-      await expect(adminPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, owner).granted).resolves.toBe(false)
+      await expect(
+        adminPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, member).granted,
+      ).resolves.toBe(true)
+      await expect(
+        adminPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, admin).granted,
+      ).resolves.toBe(true)
+      await expect(
+        adminPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, owner).granted,
+      ).resolves.toBe(false)
       // ADMIN -> ACCOUNT_OWNER
       await expect(ownerPolicy.access(OrgScopes.CREATE_ORG_MEMBERSHIPS).granted).resolves.toBe(true)
       await expect(ownerPolicy.access(OrgScopes.READ_ORG_MEMBERSHIPS).granted).resolves.toBe(true)
       await expect(ownerPolicy.access(OrgScopes.UPDATE_ORG_MEMBERSHIPS).granted).resolves.toBe(true)
-      await expect(ownerPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, admin).granted).resolves.toBe(true)
-      await expect(ownerPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, owner).granted).resolves.toBe(false)
+      await expect(
+        ownerPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, admin).granted,
+      ).resolves.toBe(true)
+      await expect(
+        ownerPolicy.access(OrgScopes.DELETE_ORG_MEMBERSHIPS, owner).granted,
+      ).resolves.toBe(false)
     })
   })
 

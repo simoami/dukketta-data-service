@@ -24,7 +24,11 @@ const sentryEnabled = !!(sentryConfig && sentryConfig.environment !== 'local')
 process.send = process.send || (() => true)
 
 async function build(opts: any = {}) {
-  const server: fastify.FastifyInstance<http.Server, http.IncomingMessage, http.ServerResponse> = fastify(opts)
+  const server: fastify.FastifyInstance<
+    http.Server,
+    http.IncomingMessage,
+    http.ServerResponse
+  > = fastify(opts)
 
   /* PLUGIN */
   // augment reply object with http error code methods. Sets recommended prod defaults.
@@ -59,7 +63,9 @@ async function build(opts: any = {}) {
   server.setErrorHandler(async (error: boom & { validation: any }, req, rep) => {
     if (Array.isArray(error.validation)) {
       const validation = error.validation[0]
-      error = boom.preconditionFailed('Parameter `' + validation.dataPath.substr(1) + '` ' + validation.message) as any
+      error = boom.preconditionFailed(
+        'Parameter `' + validation.dataPath.substr(1) + '` ' + validation.message,
+      ) as any
     } else if (!error.isBoom) {
       error = boom.boomify(error)
     }

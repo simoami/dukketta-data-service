@@ -31,7 +31,11 @@ export const list = async (req: FastifyRequest) => {
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
   includes.push('role.permissions', 'user')
 
-  const memberships = await membershipService.getMembershipsForOrganization(req.tenant?.id, req.query, includes)
+  const memberships = await membershipService.getMembershipsForOrganization(
+    req.tenant?.id,
+    req.query,
+    includes,
+  )
   return { memberships }
 }
 
@@ -59,7 +63,10 @@ export const patchMembership = async function(req) {
     payload,
   )
   await can(getTokenOrKey(req))
-    .access(OrgScopes.UPDATE_ORG_MEMBERSHIPS, await membershipService.getMembership(id, req.tenant?.id))
+    .access(
+      OrgScopes.UPDATE_ORG_MEMBERSHIPS,
+      await membershipService.getMembership(id, req.tenant?.id),
+    )
     .of(req.tenant?.id)
     .orThrow()
 
@@ -77,7 +84,10 @@ export const reactivate = async (req: FastifyRequest, rep: FastifyReply) => {
   // requireAuthenticated(req)
   const id = parseInt(hashIdToId(req.params.id), 10)
   await can(getTokenOrKey(req))
-    .access(OrgScopes.UPDATE_ORG_MEMBERSHIPS, await membershipService.getMembership(id, req.tenant?.id))
+    .access(
+      OrgScopes.UPDATE_ORG_MEMBERSHIPS,
+      await membershipService.getMembership(id, req.tenant?.id),
+    )
     .of(req.tenant?.id)
     .orThrow()
 
@@ -109,7 +119,10 @@ export const deactivate = async (req: FastifyRequest, rep: FastifyReply) => {
   const id = parseInt(hashIdToId(req.params.id), 10)
 
   await can(getTokenOrKey(req))
-    .access(OrgScopes.DELETE_ORG_MEMBERSHIPS, await membershipService.getMembership(id, req.tenant?.id))
+    .access(
+      OrgScopes.DELETE_ORG_MEMBERSHIPS,
+      await membershipService.getMembership(id, req.tenant?.id),
+    )
     .of(req.tenant?.id)
     .orThrow()
   // const targetMembership = await membershipService
@@ -146,7 +159,10 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     { id },
   )
   await can(getTokenOrKey(req))
-    .access(OrgScopes.DELETE_ORG_MEMBERSHIPS, await membershipService.getMembership(id, req.tenant?.id))
+    .access(
+      OrgScopes.DELETE_ORG_MEMBERSHIPS,
+      await membershipService.getMembership(id, req.tenant?.id),
+    )
     .of(req.tenant?.id)
     .orThrow()
   await membershipService.deleteMembership(id, req.tenant?.id)
@@ -229,7 +245,10 @@ export const transferOwnership = async (req: FastifyRequest, rep: FastifyReply) 
   )
 
   await can(getTokenOrKey(req))
-    .access(OrgScopes.UPDATE_ORG_MEMBERSHIPS, await membershipService.getMembership(sourceId, req.tenant?.id))
+    .access(
+      OrgScopes.UPDATE_ORG_MEMBERSHIPS,
+      await membershipService.getMembership(sourceId, req.tenant?.id),
+    )
     .of(req.tenant?.id)
     .orThrow()
 

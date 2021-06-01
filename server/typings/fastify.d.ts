@@ -2,7 +2,11 @@
 import fastify = require('fastify')
 
 declare global {
-  type FastifyMiddleware = fastify.FastifyMiddleware<http.Server, http.IncomingMessage, http.ServerResponse>
+  type FastifyMiddleware = fastify.FastifyMiddleware<
+    http.Server,
+    http.IncomingMessage,
+    http.ServerResponse
+  >
   type FastifyRequest = fastify.FastifyRequest<http.IncomingMessage>
   type FastifyReply = fastify.FastifyReply<http.ServerResponse>
 }
