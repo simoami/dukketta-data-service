@@ -21,3 +21,9 @@ services:
 
   sentry:
     environment: dev
+
+  gcloud:
+    projectId: wide-hexagon-233522
+    keyFilename: .credentials,
+    pubsubTopics:
+      projectUpdate: dev-project-update
