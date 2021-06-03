@@ -20,7 +20,7 @@ export interface Membership {
 }
 
 export class Membership extends BaseModel {
-  public static LIMIT_DEFAULT = 10
+  public static LIMIT_DEFAULT = 100
   public static tableName = 'memberships'
   static SORT_ORDER = [{ field: 'createdAt', order: 'asc' }]
   public static softDeletes = true

@@ -21,3 +21,7 @@ services:
 
   sentry:
     environment: dev
+
+  gcloud:
+    pubsubTopics:
+      projectUpdate: dev-project-update
