@@ -31,7 +31,7 @@
     "db:rollback": "knex --knexfile server/db/knexfile.ts migrate:rollback --all",
     "db:migrate:up": "knex --knexfile server/db/knexfile.ts migrate:up",
     "db:migrate:down": "knex --knexfile server/db/knexfile.ts migrate:down",
-    "db:seed": "knex --knexfile server/db/knexfile.ts seed:run --specific=05-financial-statements.ts",
+    "db:seed": "knex --knexfile server/db/knexfile.ts seed:run",
     "auth:secret": "node build/bin/auth.js secret",
     "auth:token": "node build/bin/auth.js token",
     "auth:hash": "node build/bin/auth.js hash",
