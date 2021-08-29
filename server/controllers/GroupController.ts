@@ -222,7 +222,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await groupService.delete(id)
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
   rep.code(204).send()
 }
 
@@ -270,7 +270,7 @@ export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
 
   const entityIdOrDefault = entityId || group.entityId
   await groupService.rearrange(id, entityIdOrDefault, position, tenant.id)
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
   rep.code(204).send()
 }
 

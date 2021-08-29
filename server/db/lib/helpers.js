@@ -1,3 +1,8 @@
+/**
+ * @deprecated
+ * TODO remove in favor of the TS replacement file dbutils.ts
+ */
+
 import Knex from 'knex'
 import TABLES from './tables'
 
@@ -47,17 +52,34 @@ export function camelToUnderscore(key) {
 export async function removeForeign(knex, table, column) {
   const columnSlug = camelToUnderscore(column)
   const altSlug = columnSlug.replace('_', '')
-  await knex.raw(`ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${camelToUnderscore(table)}_${columnSlug}_foreign;`)
-  await knex.raw(`ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${camelToUnderscore(table)}_${altSlug}_foreign;`)
+  await knex.raw(
+    `ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${camelToUnderscore(
+      table,
+    )}_${columnSlug}_foreign;`,
+  )
+  await knex.raw(
+    `ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${camelToUnderscore(
+      table,
+    )}_${altSlug}_foreign;`,
+  )
 }
 
 export async function resetSequences(knex) {
   return await knex.transaction(async t => {
     try {
       // Retrieve table names (excluding migrations_lock)
-      const tables = (await knex.raw(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`).transacting(t)).rows
+      const tables = (
+        await knex
+          .raw(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`)
+          .transacting(t)
+      ).rows
         .map(r => r.table_name)
-        .filter(tableName => !['migrations', 'migrations_lock', 'backup_codes', 'roles_permissions'].includes(tableName))
+        .filter(
+          tableName =>
+            !['migrations', 'migrations_lock', 'backup_codes', 'roles_permissions'].includes(
+              tableName,
+            ),
+        )
 
       // reset serial sequence values
       await Promise.all(

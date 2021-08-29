@@ -181,7 +181,7 @@ export const create = async (req: FastifyRequest) => {
     .orThrow()
 
   const flow = await flowService.create(data)
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
   return { flow }
 }
 
@@ -291,7 +291,7 @@ export const update = async (req: FastifyRequest) => {
     .withTenant(tenant.id)
     .include(['group.entity'].concat(includes || []), '[group.entity.project]')
   await flowService.patch(flow, data, { userId: membership.userId })
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
   return { flow }
 }
 
@@ -320,7 +320,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await flowService.delete(id)
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
   rep.code(204).send()
 }
 
@@ -366,7 +366,7 @@ export const duplicate = async (req: FastifyRequest) => {
     .orThrow()
 
   const flow = await flowService.duplicateFlow(flowId, name, description)
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
   return { flow }
 }
 
@@ -414,6 +414,6 @@ export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
 
   const groupIdOrDefault = groupId || flow.groupId
   await flowService.rearrange(id, groupIdOrDefault, position, tenant.id)
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
   rep.code(204).send()
 }

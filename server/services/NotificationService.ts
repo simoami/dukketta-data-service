@@ -2,12 +2,16 @@
 import { injectable } from 'inversify'
 import { ClientConfig, PubSub } from '@google-cloud/pubsub'
 import config from 'config'
-import { Project } from '@models/Project'
-import { IConfigGCloud } from '@typings/config'
+import { Project } from '../models/Project'
+import { IConfigGCloud } from '../typings/config'
+import { TYPES } from '../typings/inversify'
+import { lazyInject } from '../inversify.config'
 import { INotificationService, PubSubOperation } from './INotificationService'
+import { IReportService } from './IReportService'
 
 @injectable()
 export class NotificationService implements INotificationService {
+  @lazyInject(TYPES.ReportService) private reportService: IReportService
   private pubsub: PubSub
 
   private getConfig = () => config.get<IConfigGCloud>('services.gcloud')
@@ -24,9 +28,16 @@ export class NotificationService implements INotificationService {
   }
 
   // Publish a project change message
-  public async notifyProjectUpdate(project: Project, operation: PubSubOperation) {
+  public async notifyProjectUpdate(projectId: number, operation: PubSubOperation) {
+    const scope = 0
+    const organizationId = 0
+    const data = await this.reportService.getFlowContainersByProjectId(
+      projectId.id,
+      scope,
+      organizationId,
+    )
     const topic: string = this.getConfig().pubsubTopics.projectUpdate
-    const buffer = Buffer.from(JSON.stringify({ project, id: project.id, operation }))
+    const buffer = Buffer.from(JSON.stringify({ data, id: projectId.id, operation }))
     return this.getPubSub()
       .topic(topic)
       .publish(buffer)

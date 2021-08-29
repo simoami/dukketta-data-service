@@ -55,4 +55,5 @@ export interface IReportService {
     includeMeta?: boolean,
   ): Promise<any>
   getReportDownloadByToken(token: string, reqId: string): Promise<any>
+  getFlowContainersByProjectId(id: number, scope: number, organizationId: number): Promise<any>
 }

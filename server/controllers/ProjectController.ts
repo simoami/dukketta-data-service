@@ -179,7 +179,7 @@ export const create = async (req: FastifyRequest) => {
     .orThrow()
 
   const project = await projectService.createProject(data, tenant, membership, templateOptions)
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.CREATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.CREATE)
   return { project }
 }
 
@@ -230,7 +230,7 @@ export const update = async (req: FastifyRequest) => {
     .orThrow()
 
   await projectService.updateProject(project, data, membership)
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
   return { project }
 }
 
@@ -298,7 +298,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await projectService.deleteProject(project)
-  await notificationService.notifyProjectUpdate(project, PubSubOperation.DELETE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.DELETE)
   rep.code(204).send()
 }
 
