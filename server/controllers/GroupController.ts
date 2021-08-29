@@ -108,7 +108,7 @@ const notificationService = container.get<INotificationService>(TYPES.Notificati
 export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   joiValidate<Partial<Group>>(
     {
@@ -124,12 +124,12 @@ export const create = async (req: FastifyRequest) => {
     entityId: parseInt(hashIdToId(req.body.entityId), 10),
   }
 
-  const entity = await entityService.findById(data.entityId).withTenant(tenant.id)
+  const entity = await entityService.findById(data.entityId).withTenant(organization.id)
 
   if (!entity) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(entity.projectId, tenant, membership)
+  const project = await projectService.getProject(entity.projectId, organization, membership)
   // ACCESS CHECK
   // create a group means you can edit the project
   await can(getTokenOrKey(req))
@@ -138,7 +138,7 @@ export const create = async (req: FastifyRequest) => {
     .orThrow()
 
   Object.assign(data, {
-    organizationId: tenant.id,
+    organizationId: organization.id,
   })
 
   const group = await groupService.create(data)
@@ -155,7 +155,7 @@ export const create = async (req: FastifyRequest) => {
 export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -176,13 +176,13 @@ export const update = async (req: FastifyRequest) => {
 
   const group = await groupService
     .findById(id)
-    .withTenant(tenant.id)
+    .withTenant(organization.id)
     .include(['entity'].concat(includes || []), '[flows,entity.project]')
 
   if (!group) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(group.entity.projectId, tenant, membership)
+  const project = await projectService.getProject(group.entity.projectId, organization, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.UPDATE_PROJECTS, project)
@@ -203,18 +203,18 @@ export const update = async (req: FastifyRequest) => {
 export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
   const group = await groupService
     .findById(id)
-    .withTenant(tenant.id)
+    .withTenant(organization.id)
     .withGraphFetched('entity')
   if (!group) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(group.entity.projectId, tenant, membership)
+  const project = await projectService.getProject(group.entity.projectId, organization, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.UPDATE_PROJECTS, project)
@@ -222,14 +222,14 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await groupService.delete(id)
-  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE, organization.id)
   rep.code(204).send()
 }
 
 export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -247,13 +247,13 @@ export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
 
   const group = await groupService
     .findById(id)
-    .withTenant(tenant.id)
+    .withTenant(organization.id)
     .withGraphFetched('entity')
 
   if (!group) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
-  const project = await projectService.getProject(group.entity.projectId, tenant, membership)
+  const project = await projectService.getProject(group.entity.projectId, organization, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.UPDATE_PROJECTS, project)
@@ -261,7 +261,7 @@ export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
   if (entityId && entityId !== group.entityId) {
     // check that the target group belongs to the current project
-    const entity = await entityService.findById(entityId).withTenant(tenant.id)
+    const entity = await entityService.findById(entityId).withTenant(organization.id)
     if (entity.projectId !== project.id)
       throw Errors.FORBIDDEN(
         `target entity '${req.query.entityId}' does not exist in the current project`,
@@ -269,8 +269,8 @@ export const rearrange = async (req: FastifyRequest, rep: FastifyReply) => {
   }
 
   const entityIdOrDefault = entityId || group.entityId
-  await groupService.rearrange(id, entityIdOrDefault, position, tenant.id)
-  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
+  await groupService.rearrange(id, entityIdOrDefault, position, organization.id)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE, organization.id)
   rep.code(204).send()
 }
 

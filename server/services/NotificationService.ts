@@ -28,16 +28,19 @@ export class NotificationService implements INotificationService {
   }
 
   // Publish a project change message
-  public async notifyProjectUpdate(projectId: number, operation: PubSubOperation) {
+  public async notifyProjectUpdate(
+    projectId: number,
+    operation: PubSubOperation,
+    organizationId: number,
+  ) {
     const scope = 0
-    const organizationId = 0
     const data = await this.reportService.getFlowContainersByProjectId(
-      projectId.id,
+      projectId,
       scope,
       organizationId,
     )
     const topic: string = this.getConfig().pubsubTopics.projectUpdate
-    const buffer = Buffer.from(JSON.stringify({ data, id: projectId.id, operation }))
+    const buffer = Buffer.from(JSON.stringify({ data, id: projectId, operation }))
     return this.getPubSub()
       .topic(topic)
       .publish(buffer)

@@ -12,5 +12,9 @@ export enum PubSubOperation {
 
 export interface INotificationService {
   getPubSub: () => PubSub
-  notifyProjectUpdate(projectId: number, operation: PubSubOperation): Promise<string>
+  notifyProjectUpdate(
+    projectId: number,
+    operation: PubSubOperation,
+    organizationId: number,
+  ): Promise<string>
 }

@@ -37,9 +37,9 @@ const notificationService = container.get<INotificationService>(TYPES.Notificati
 export const list = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
   const { include, search } = req.query
-  let projects = await projectService.getProjects(search, tenant, membership, include)
+  let projects = await projectService.getProjects(search, organization, membership, include)
   projects = await filterAsync(projects, async project => {
     return await can(getTokenOrKey(req))
       .access(ProjectScopes.READ_PROJECTS, project)
@@ -59,7 +59,7 @@ export const list = async (req: FastifyRequest) => {
 export const get = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -72,7 +72,7 @@ export const get = async (req: FastifyRequest) => {
     { id },
   )
 
-  const project = await projectService.getProject(id, tenant, membership, includes)
+  const project = await projectService.getProject(id, organization, membership, includes)
   if (!project) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
@@ -94,7 +94,7 @@ export const get = async (req: FastifyRequest) => {
 export const getProjectByFlowId = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const flowId = parseInt(hashIdToId(req.params.flowId), 10)
@@ -107,7 +107,12 @@ export const getProjectByFlowId = async (req: FastifyRequest) => {
     { flowId },
   )
 
-  const project = await projectService.getProjectByFlowId(flowId, tenant, membership, includes)
+  const project = await projectService.getProjectByFlowId(
+    flowId,
+    organization,
+    membership,
+    includes,
+  )
   if (!project) {
     throw Errors.RESOURCE_NOT_FOUND()
   }
@@ -129,7 +134,7 @@ export const getProjectByFlowId = async (req: FastifyRequest) => {
 export const create = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
   const options: string = req.query.options || ''
 
   const templateId = req.body.templateId ? parseInt(hashIdToId(req.body.templateId), 10) : undefined
@@ -163,7 +168,7 @@ export const create = async (req: FastifyRequest) => {
 
   const data: Partial<Project> = {
     ...(req.body as Project),
-    organizationId: tenant.id,
+    organizationId: organization.id,
     templateId,
   }
 
@@ -178,8 +183,13 @@ export const create = async (req: FastifyRequest) => {
     .of(req.tenant?.id)
     .orThrow()
 
-  const project = await projectService.createProject(data, tenant, membership, templateOptions)
-  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.CREATE)
+  const project = await projectService.createProject(
+    data,
+    organization,
+    membership,
+    templateOptions,
+  )
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.CREATE, organization.id)
   return { project }
 }
 
@@ -193,7 +203,7 @@ export const create = async (req: FastifyRequest) => {
 export const update = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
   const { include } = req.query
@@ -222,7 +232,7 @@ export const update = async (req: FastifyRequest) => {
     { ...data, id },
   )
 
-  const project = await projectService.getProject(id, tenant, membership, include)
+  const project = await projectService.getProject(id, organization, membership, include)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.UPDATE_PROJECTS, project)
@@ -230,7 +240,7 @@ export const update = async (req: FastifyRequest) => {
     .orThrow()
 
   await projectService.updateProject(project, data, membership)
-  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.UPDATE, organization.id)
   return { project }
 }
 
@@ -244,7 +254,7 @@ export const update = async (req: FastifyRequest) => {
 export const transferProject = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -258,7 +268,7 @@ export const transferProject = async (req: FastifyRequest) => {
     { id, membershipId },
   )
 
-  const project = await projectService.getProject(id, tenant, membership)
+  const project = await projectService.getProject(id, organization, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.TRANSFER_PROJECTS, project)
@@ -279,7 +289,7 @@ export const transferProject = async (req: FastifyRequest) => {
 export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -290,7 +300,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     { id },
   )
 
-  const project = await projectService.getProject(id, tenant, membership)
+  const project = await projectService.getProject(id, organization, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.DELETE_PROJECTS, project)
@@ -298,7 +308,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
     .orThrow()
 
   await projectService.deleteProject(project)
-  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.DELETE)
+  await notificationService.notifyProjectUpdate(project.id, PubSubOperation.DELETE, organization.id)
   rep.code(204).send()
 }
 
@@ -312,7 +322,7 @@ export const destroy = async (req: FastifyRequest, rep: FastifyReply) => {
 export const listProjectEntities = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -326,7 +336,7 @@ export const listProjectEntities = async (req: FastifyRequest) => {
   )
 
   const includes = include ? include.replace(/[\[\]]/g, '').split(',') : []
-  const project = await projectService.getProject(id, tenant, membership)
+  const project = await projectService.getProject(id, organization, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.READ_PROJECTS, project)
@@ -346,7 +356,7 @@ export const listProjectEntities = async (req: FastifyRequest) => {
 export const changeVisibility = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -363,7 +373,7 @@ export const changeVisibility = async (req: FastifyRequest) => {
     { id, visibility },
   )
 
-  const project = await projectService.getProject(id, tenant, membership, include)
+  const project = await projectService.getProject(id, organization, membership, include)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     // unlike EDIT, DELETE permission required owner. and only owner can switch visibility
@@ -384,7 +394,7 @@ export const changeVisibility = async (req: FastifyRequest) => {
 export const addMembers = async (req: FastifyRequest) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
   let { membershipIds } = req.body
@@ -400,14 +410,14 @@ export const addMembers = async (req: FastifyRequest) => {
   )
 
   membershipIds = membershipIds.map(id => parseInt(hashIdToId(id), 10))
-  const project = await projectService.getProject(id, tenant, membership)
+  const project = await projectService.getProject(id, organization, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.UPDATE_PROJECTS, project)
     .of(req.tenant?.id)
     .orThrow()
 
-  const members = await projectService.addMembers(project, membershipIds, tenant, membership)
+  const members = await projectService.addMembers(project, membershipIds, organization, membership)
   return { members }
 }
 
@@ -420,7 +430,7 @@ export const addMembers = async (req: FastifyRequest) => {
 export const removeMember = async (req: FastifyRequest, rep: FastifyReply) => {
   requireAuthenticated(req)
   const membership = await getMembershipFromRequest(req, membershipService)
-  const tenant = getTenantFromRequest(req)
+  const organization = getTenantFromRequest(req)
 
   // path params are passed as strings
   const id = parseInt(hashIdToId(req.params.id), 10)
@@ -434,7 +444,7 @@ export const removeMember = async (req: FastifyRequest, rep: FastifyReply) => {
     { id, membershipId },
   )
 
-  const project = await projectService.getProject(id, tenant, membership)
+  const project = await projectService.getProject(id, organization, membership)
   // ACCESS CHECK
   await can(getTokenOrKey(req))
     .access(ProjectScopes.UPDATE_PROJECTS, project)
