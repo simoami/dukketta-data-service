@@ -2,7 +2,6 @@
 import { injectable } from 'inversify'
 import { ClientConfig, PubSub } from '@google-cloud/pubsub'
 import config from 'config'
-import { Project } from '../models/Project'
 import { IConfigGCloud } from '../typings/config'
 import { TYPES } from '../typings/inversify'
 import { lazyInject } from '../inversify.config'
