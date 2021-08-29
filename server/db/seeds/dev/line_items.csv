@@ -1,0 +1,25 @@
+tag,name,statement_type,statement_template,sequence,parent_tag,type
+assets,Assets,balance_sheet_statement,commercial,1,,category
+cashandequivalents,Cash & Equivalents,balance_sheet_statement,commercial,2,assets,account
+accountsreceivable,Accounts Receivable,balance_sheet_statement,commercial,3,assets,account
+prepaidexpenses,Prepaid Expenses,balance_sheet_statement,commercial,4,assets,account
+accruedincome,Accrued Income,balance_sheet_statement,commercial,5,assets,account
+netppe,Capitalized Assets,balance_sheet_statement,commercial,6,assets,account
+netinventory,Inventory,balance_sheet_statement,commercial,7,assets,account
+securities,Securities,balance_sheet_statement,commercial,8,assets,account
+otherassets,Other Assets,balance_sheet_statement,commercial,9,assets,account
+totalassets,Total Assets,balance_sheet_statement,commercial,10,assets,total
+liabilitiesandequity,Liabilities and Equity,balance_sheet_statement,commercial,11,,category
+liabilities,Liabilities,balance_sheet_statement,commercial,12,liabilitiesandequity,category
+accruedexpenses,Accrued Expenses,balance_sheet_statement,commercial,13,liabilities,account
+accountspayable,Accounts Payable,balance_sheet_statement,commercial,14,liabilities,account
+deferredrevenue,Deferred Revenue,balance_sheet_statement,commercial,15,liabilities,account
+longtermdebt,Long-Term Debt,balance_sheet_statement,commercial,16,liabilities,account
+otherliabilities,Other Liabilities,balance_sheet_statement,commercial,17,liabilities,account
+totalliabilities,Total Liabilities,balance_sheet_statement,commercial,18,liabilities,total
+equity,Equity,balance_sheet_statement,commercial,19,liabilitiesandequity,category
+funding,Funding,balance_sheet_statement,commercial,20,equity,account
+otherequity,Other Equity,balance_sheet_statement,commercial,21,equity,account
+retainedearnings,Retained Earnings,balance_sheet_statement,commercial,22,equity,account
+totalequity,Total Equity,balance_sheet_statement,commercial,23,equity,total
+totalliabilitiesandequity,Liabilities & Equity Total,balance_sheet_statement,commercial,24,liabilitiesandequity,total
