@@ -24,5 +24,9 @@ exports.seed = async function(knex) {
   await knex(TABLES.DOMAINS).del()
   await knex(TABLES.API_KEYS).del()
   await knex(TABLES.APPROVED_LOCATIONS).del()
+  await knex(TABLES.FINANCIAL_STATEMENT_FACTS).del()
+  await knex(TABLES.FINANCIAL_STATEMENT_LINE_SEQUENCES).del()
+  await knex(TABLES.FINANCIAL_STATEMENT_LINES).del()
+  await knex(TABLES.FINANCIAL_STATEMENTS).del()
   await resetSequences(knex)
 }

@@ -23,4 +23,8 @@ export default {
   DOMAINS: 'domains',
   BACKUP_CODES: 'backup_codes',
   ORGANIZATIONS: 'organizations',
+  FINANCIAL_STATEMENTS: 'financial_statements',
+  FINANCIAL_STATEMENT_LINES: 'financial_statement_lines',
+  FINANCIAL_STATEMENT_LINE_SEQUENCES: 'financial_statement_line_sequences',
+  FINANCIAL_STATEMENT_FACTS: 'financial_statement_facts',
 }

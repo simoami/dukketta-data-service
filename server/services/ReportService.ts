@@ -139,7 +139,7 @@ export class ReportService implements IReportService {
     }
   }
 
-  private async getFlowContainersByProjectId(id: number, scope: number, organizationId: number) {
+  async getFlowContainersByProjectId(id: number, scope: number, organizationId: number) {
     const project = await this.projectService.findById(id).withTenant(organizationId)
     const criteria = [
       {

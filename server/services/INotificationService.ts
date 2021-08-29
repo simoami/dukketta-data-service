@@ -3,7 +3,6 @@
  * Date: 2021-03-06 04:05:57
  */
 import { PubSub } from '@google-cloud/pubsub'
-import { Project } from '@models/Project'
 
 export enum PubSubOperation {
   CREATE = 'create',
@@ -13,5 +12,9 @@ export enum PubSubOperation {
 
 export interface INotificationService {
   getPubSub: () => PubSub
-  notifyProjectUpdate(project: Project, operation: PubSubOperation): Promise<string>
+  notifyProjectUpdate(
+    projectId: number,
+    operation: PubSubOperation,
+    organizationId: number,
+  ): Promise<string>
 }

@@ -1,14 +1,14 @@
 openapi: 3.0.0
 info:
   title: Membership Service
-  version: "1.0"
+  version: '1.0'
   description: Service to manage members
 paths:
   /v1/memberships:
     get:
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -26,11 +26,11 @@ paths:
       tags:
         - members
 
-  "/v1/memberships/invite":
+  '/v1/memberships/invite':
     post:
       responses:
-        "204":
-          description: ""
+        '204':
+          description: ''
           content:
             application/json:
               schema:
@@ -42,18 +42,19 @@ paths:
                         type: array
                         items:
                           type: string
-                  - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
+                  - $ref: './server/api-specs/common.spec.yaml#/components/schemas/CommonResponse'
       operationId: invite
-      parameters:
-        - in: body
-          name: body
-          schema:
-            $ref: ./server/api-specs/common.spec.yaml#/components/schemas/InviteMembersRequest
-          description: Invite members request body
+      requestBody:
+        description: Invite members request body
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './server/api-specs/common.spec.yaml#/components/schemas/InviteMembersRequest'
       description: Invite new members via email or add existing users as members
       tags:
         - members
-  "/v1/memberships/{id}":
+  '/v1/memberships/{id}':
     put:
       parameters:
         - in: path
@@ -62,8 +63,8 @@ paths:
           schema:
             type: string
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -86,8 +87,8 @@ paths:
           schema:
             type: string
       responses:
-        "204":
-          description: ""
+        '204':
+          description: ''
           content:
             application/json:
               schema:
@@ -96,7 +97,7 @@ paths:
       description: Remove a user membership from a given organization
       tags:
         - members
-  "/v1/memberships/{id}/reactivate":
+  '/v1/memberships/{id}/reactivate':
     put:
       parameters:
         - in: path
@@ -105,8 +106,8 @@ paths:
           schema:
             type: string
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -117,7 +118,7 @@ paths:
       description: Reactive a previously removed membership (DEPRECATED)
       tags:
         - members
-  "/v1/memberships/{id}/deactivate":
+  '/v1/memberships/{id}/deactivate':
     put:
       parameters:
         - in: path
@@ -126,8 +127,8 @@ paths:
           schema:
             type: string
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -138,7 +139,7 @@ paths:
       description: Deactivate an existing membership (DEPRECATED)
       tags:
         - members
-  "/v1/memberships/{id}/reinvite":
+  '/v1/memberships/{id}/reinvite':
     put:
       parameters:
         - in: path
@@ -147,8 +148,8 @@ paths:
           schema:
             type: string
       responses:
-        "204":
-          description: ""
+        '204':
+          description: ''
           content:
             application/json:
               schema:
@@ -157,7 +158,7 @@ paths:
       description: Resend invite to a pending membership
       tags:
         - members
-  "/v1/memberships/{id}/transfer":
+  '/v1/memberships/{id}/transfer':
     put:
       parameters:
         - in: path
@@ -179,8 +180,8 @@ paths:
                 password:
                   ***REMOVED*** string
       responses:
-        "204":
-          description: ""
+        '204':
+          description: ''
           content:
             application/json:
               schema:
@@ -190,7 +191,7 @@ paths:
       tags:
         - members
 
-  "/v1/memberships/{id}/join":
+  '/v1/memberships/{id}/join':
     put:
       parameters:
         - in: path
@@ -199,14 +200,14 @@ paths:
           schema:
             type: string
       responses:
-        "204":
-          description: ""
+        '204':
+          description: ''
           content:
             application/json:
               schema:
                 $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
       operationId: joinMembership
-      description: Join a pending membership 
+      description: Join a pending membership
       tags:
         - members
 
@@ -227,4 +228,3 @@ servers:
           - app.dukketta.local
           - app.dev-dukketta.com
           - app.dukketta.com
-  
