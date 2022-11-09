@@ -1,3 +1,5 @@
+// "db:seed": "knex --knexfile server/db/knexfile.ts seed:run --specific=05-financial-statements.ts",
+
 import path from 'path'
 import { Row, parseFile, CsvParserStream } from '@fast-csv/parse'
 import TABLES from '../../lib/tables'

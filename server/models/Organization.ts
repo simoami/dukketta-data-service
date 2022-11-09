@@ -56,7 +56,7 @@ export class Organization extends BaseModel {
       maxProjects: { type: 'integer', default: 0 },
       maxUsers: { type: 'integer', default: 0 },
       maxForecastYears: { type: 'integer', default: 0 },
-      features: { type: 'json', default: [] },
+      features: { type: 'array', default: [], items: { type: 'string' } },
       sortOrder: { type: 'integer', minimum: 0, default: 0 },
     },
   })
@@ -82,5 +82,17 @@ export class Organization extends BaseModel {
 
   public get baseUrl() {
     return config.get<string>('frontendUrl').replace('{subdomain}', this.subdomain)
+  }
+
+  $formatDatabaseJson(json) {
+    // convert back to db format before storage
+    if ('features' in json) json.features = (json.features || []).join(',')
+    json = super.$formatDatabaseJson(json)
+    return json
+  }
+  $parseDatabaseJson(json) {
+    json = super.$parseDatabaseJson(json)
+    if ('features' in json) json.features = json.features ? String(json.features).split(',') : []
+    return json
   }
 }
