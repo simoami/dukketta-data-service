@@ -47,12 +47,12 @@ spec:
             - containerPort: 8080
               protocol: TCP
           resources:
-            limits:
-              cpu: 500m
-              memory: 300Mi
             requests:
-              cpu: 250m
+              cpu: 50m
               memory: 250Mi
+            limits:
+              cpu: 100m
+              memory: 300Mi
           volumeMounts:
             - name: service-account-credentials-volume
               mountPath: '/etc/gcp'
