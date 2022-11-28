@@ -2,8 +2,8 @@ host: 0.0.0.0
 port: 3000
 restApiRoot: /api
 serverTimeout: 600000 # Wait 10 mins for incoming request timeouts
-frontendUrl: https://{subdomain}.dukketta.local:3000 # how customer loads app
-publicServerUrl: https://{subdomain}.dukketta.local:3000 # direct api url
+frontendUrl: https://app.dukketta.local:3000/{tenant} # how customer loads app
+publicServerUrl: https://app.dukketta.local:3000/{tenant} # direct api url
 verifiedUrl: /auth/verified
 verifyTokenUrl: /auth/token
 # Allow users with disposable emails to sign up

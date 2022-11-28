@@ -81,7 +81,7 @@ export class Organization extends BaseModel {
   }
 
   public get baseUrl() {
-    return config.get<string>('frontendUrl').replace('{subdomain}', this.subdomain)
+    return config.get<string>('frontendUrl').replace('{tenant}', this.subdomain)
   }
 
   $formatDatabaseJson(json) {

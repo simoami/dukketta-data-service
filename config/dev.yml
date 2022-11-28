@@ -1,5 +1,5 @@
-frontendUrl: https://{subdomain}.dev-dukketta.com
-publicServerUrl: https://{subdomain}.dev-dukketta.com
+frontendUrl: https://app.dev-dukketta.com/{tenant}
+publicServerUrl: https://app.dev-dukketta.com/{tenant}
 services:
   auth:
     domain: dev-dukketta.com # used for session cookies

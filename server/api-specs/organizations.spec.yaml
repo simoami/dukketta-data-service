@@ -1,14 +1,14 @@
 openapi: 3.0.0
 info:
   title: Organization Service
-  version: "1.0"
+  version: '1.0'
   description: Service to manage organizations
 paths:
   /v1/organizations:
     get:
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -40,8 +40,8 @@ paths:
                 - name
 
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -60,8 +60,8 @@ paths:
   /v1/organizations/exists:
     post:
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -72,14 +72,14 @@ paths:
                       exists:
                         type: boolean
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
-      summary: Checks for an existing subdomain
+      summary: Checks for an existing organization name
       operationId: checkOrganizationExists
       tags:
         - organizations
   /v1/organizations/{id}:
     get:
       summary: Get an organization
-      description: Get an organization by id or subdomain
+      description: Get an organization by id or slug
       operationId: getOrganization
       tags:
         - organizations
@@ -89,10 +89,10 @@ paths:
           name: id
           in: path
           required: true
-          description: The organization id or subdomain
+          description: The organization id or slug
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -105,7 +105,7 @@ paths:
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
     put:
       summary: Update an organization
-      description: Update an organization by id or subdomain
+      description: Update an organization by id or slug
       operationId: patchOrganization
       tags:
         - organizations
@@ -115,7 +115,7 @@ paths:
           name: id
           in: path
           required: true
-          description: The organization id or subdomain
+          description: The organization id or slug
       requestBody:
         content:
           application/json:
@@ -129,8 +129,8 @@ paths:
               required:
                 - name
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -143,7 +143,7 @@ paths:
                   - $ref: ./server/api-specs/common.spec.yaml#/components/schemas/CommonResponse
     delete:
       summary: Delete an organization
-      description: Delete an organization by id or subdomain
+      description: Delete an organization by id or slug
       operationId: patchOrganization
       tags:
         - organizations
@@ -153,10 +153,10 @@ paths:
           name: id
           in: path
           required: true
-          description: The organization id or subdomain
+          description: The organization id or slug
       responses:
-        "200":
-          description: ""
+        '200':
+          description: ''
           content:
             application/json:
               schema:
@@ -165,7 +165,7 @@ paths:
 tags:
   - name: organizations
 servers:
-  - url: "{protocol}://{server}/api"
+  - url: '{protocol}://{server}/api'
     variables:
       protocol:
         enum:

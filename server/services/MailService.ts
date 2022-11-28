@@ -94,7 +94,7 @@ export class MailService implements IMailService {
    */
   public sendEmailVerification = async (id: number, email: string, user: User) => {
     const token = await emailVerificationToken(id)
-    const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
+    const baseUrl = config.get<string>('frontendUrl').replace('{tenant}', '')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const url = `${baseUrl}${verifyTokenUrl}?subject=email-verify&token=${token}`
     const { name, nickname } = user.toJSON()
@@ -127,7 +127,7 @@ export class MailService implements IMailService {
    */
   public sendPasswordReset = async (email, user) => {
     const token = await passwordResetToken(user.id)
-    const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
+    const baseUrl = config.get<string>('frontendUrl').replace('{tenant}', '')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const url = `${baseUrl}${verifyTokenUrl}?subject=reset-password&token=${token}`
     const { name, nickname } = user.toJSON()
@@ -162,7 +162,7 @@ export class MailService implements IMailService {
   public sendNewPassword = async (email, user) => {
     const token = await newPasswordToken(user.id)
     const authConfig = config.get<IConfigAuthService>('services.auth')
-    const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
+    const baseUrl = config.get<string>('frontendUrl').replace('{tenant}', '')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const url = `${baseUrl}${verifyTokenUrl}?subject=reset-password&token=${token}&secondary=new-password`
     const { name, nickname } = user.toJSON()
@@ -211,7 +211,7 @@ export class MailService implements IMailService {
     const fromName = inviter.toJSON().nickname || inviter.toJSON().name
     const fromEmail = await this.emailService.getUserPrimaryEmail(inviter)
 
-    const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
+    const baseUrl = config.get<string>('frontendUrl').replace('{tenant}', '')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const link = `${baseUrl}${verifyTokenUrl}?subject=accept-invite&token=${token}`
     const authConfig = config.get<IConfigAuthService>('services.auth')
@@ -262,7 +262,7 @@ export class MailService implements IMailService {
     const locationName = location
       ? `${location.city}, ${location.region_name}, ${location.country_code}`
       : 'unknown location'
-    const baseUrl = config.get<string>('frontendUrl').replace('{subdomain}', 'app')
+    const baseUrl = config.get<string>('frontendUrl').replace('{tenant}', '')
     const verifyTokenUrl = config.get<string>('verifyTokenUrl')
     const url = `${baseUrl}${verifyTokenUrl}?subject=approve-location&token=${token}`
     const { name, nickname, timezone } = user.toJSON()
