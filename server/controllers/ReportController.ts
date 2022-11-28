@@ -56,7 +56,7 @@ export const getLoanAmortizationSchedule = async (req: FastifyRequest) => {
     }
   } catch (err) {
     req.log.error(err)
-    const message = err.body && err.body.errors ? err.body.errors.toString() : err.message
+    const message = err.body?.error ? err.body.error : err.message
     throw Errors.INTERNAL_SERVER_ERROR(`${err.hostname}: ${message}`)
   }
 }

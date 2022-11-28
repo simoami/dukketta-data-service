@@ -4,7 +4,7 @@ restApiRoot: /api
 serverTimeout: 600000 # Wait 10 mins for incoming request timeouts
 frontendUrl: https://{subdomain}.dukketta.local:3000 # how customer loads app
 publicServerUrl: https://{subdomain}.dukketta.local:3000 # direct api url
-verifiedUrl: /verified
+verifiedUrl: /auth/verified
 verifyTokenUrl: /auth/token
 # Allow users with disposable emails to sign up
 allowDisposableEmails: false
