@@ -335,30 +335,17 @@ export class ProjectService extends PersistenceService<Project> implements IProj
     await this.projectMembershipService.delete(projectMembership.id, { userId: membership.userId })
   }
 
-  public async buildStats(project: Project) {
-    let needRelations = false
-    let newProject = project
-    // determine if we need to load project relations
-    if (Array.isArray(project.entities)) {
-      if (project.entities.length > 0) {
-        const entity = project.entities[0]
-        if (Array.isArray(entity.groups)) {
-          const group = entity.groups[0]
-          if (!Array.isArray(group.flows)) {
-            // doesn't have flows relation
-            needRelations = true
-          }
-        } else {
-          // doesn't have groups relation
-          needRelations = true
-        }
-      }
-    } else {
-      // doesn't have entities relation
-      needRelations = true
-    }
+  private hasRelation(entity: any, relations: string[]): boolean {
+    if (!relations.length) return true
+    const relation = relations.shift()
+    if (typeof entity[relation] == 'undefined') return false
+    const collection = entity[relation]
+    return collection.length ? this.hasRelation(collection[0], relations) : true
+  }
 
-    if (needRelations) {
+  public async buildStats(project: Project) {
+    let newProject = project
+    if (!this.hasRelation(project, ['entities', 'groups', 'flows'])) {
       newProject = await this.findById(project.id).withGraphFetched('entities.groups.flows')
     }
 

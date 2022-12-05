@@ -14,6 +14,11 @@ const boomFromStr = (message: string, statusCode = 500): Boom =>
 
 function boomFromObj(error: { message: string; statusCode: number }): Boom {
   return (message, code?: string | KeyValue, data?: KeyValue) => {
+    if (!data && isObject(message)) {
+      // case of ('User not found', { })
+      data = message as KeyValue
+      message = null
+    }
     if (!data && isObject(code)) {
       // case of ('User not found', { })
       data = code as KeyValue
