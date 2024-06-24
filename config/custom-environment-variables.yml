@@ -1,6 +1,6 @@
 host: HOST
 port: PORT
-publicUrl: FRONTEND_URL
+frontendUrl: FRONTEND_URL
 publicServerUrl: PUBLIC_SERVER_URL
 verifiedUrl: VERIFIED_URL
 allowDisposableEmails: DISPOSABLE_EMAIL
@@ -17,6 +17,7 @@ rateLimits:
 services:
   auth:
     jwtIssuer: JWT_ISSUER
+    domain: AUTH_DOMAIN
     secret: AUTH_SECRET
   db:
     host: DB_HOST

@@ -5,6 +5,7 @@ import config from 'config'
 import { knexSnakeCaseMappers } from 'objection'
 import pg from 'pg'
 import { IConfigDBService } from '@typings/config'
+
 const dbConfig = config.get<IConfigDBService>('services.db')
 const {
   host,

@@ -144,6 +144,7 @@ export default build
 if (require.main === module) {
   build({
     logger: {
+      prettyPrint: process.env.NODE_ENV !== 'production',
       level: 'info',
       redact: {
         paths: [

@@ -51,10 +51,10 @@ services:
     key: no key provided
 
   reportingService:
-    url: http://reporting-service:8080
+    url: http://reporting-service:8082
 
   exportService:
-    url: http://export-service:8082
+    url: http://export-service:8084
 
   # Error tracking using Sentry
   sentry:

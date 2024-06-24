@@ -11,17 +11,17 @@ import { IReportService } from './IReportService'
 @injectable()
 export class NotificationService implements INotificationService {
   @lazyInject(TYPES.ReportService) private reportService: IReportService
-  private pubsub: PubSub
+  private pubsub?: PubSub
 
   private getConfig = () => config.get<IConfigGCloud>('services.gcloud')
   public getPubSub = () => {
     if (!this.pubsub) {
-      const gcloudConfig = this.getConfig()
-      const pubsubConfig: ClientConfig = {
-        projectId: gcloudConfig.projectId,
-        keyFilename: gcloudConfig.keyFilename,
-      }
-      this.pubsub = new PubSub(pubsubConfig)
+      // const gcloudConfig = this.getConfig()
+      // const pubsubConfig: ClientConfig = {
+      //   projectId: gcloudConfig.projectId,
+      //   keyFilename: gcloudConfig.keyFilename,
+      // }
+      // this.pubsub = new PubSub(pubsubConfig)
     }
     return this.pubsub
   }
@@ -41,7 +41,7 @@ export class NotificationService implements INotificationService {
     const topic: string = this.getConfig().pubsubTopics.projectUpdate
     const buffer = Buffer.from(JSON.stringify({ data, id: projectId, operation }))
     return this.getPubSub()
-      .topic(topic)
+      ?.topic(topic)
       .publish(buffer)
   }
 }

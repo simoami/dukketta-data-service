@@ -1,0 +1,27 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:16
+    container_name: db
+    restart: always
+    volumes:
+      - db:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=dukketta-user
+      - POSTGRES_PASSWORD=***REMOVED***
+    ports:
+      - '5432:5432'
+  redis:
+    image: redis
+    container_name: redis
+    command: redis-server --appendonly yes
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis:/data
+    restart: always
+
+volumes:
+  db:
+  redis:
+    driver: local

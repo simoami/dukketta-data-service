@@ -1,7 +1,7 @@
 import { initPublicModelTable, initBasicModelTable } from '../lib/helpers'
 import TABLES from '../lib/tables'
 
-exports.up = function (knex) {
+exports.up = function(knex) {
   return knex.schema
     .createTable(TABLES.USERS, table => {
       initPublicModelTable(table, knex)
@@ -212,7 +212,7 @@ exports.up = function (knex) {
     })
 }
 
-exports.down = function (knex) {
+exports.down = function(knex) {
   return knex.schema
     .dropTableIfExists(TABLES.PROJECT_TEMPLATES)
     .dropTableIfExists(TABLES.FLOWS)
